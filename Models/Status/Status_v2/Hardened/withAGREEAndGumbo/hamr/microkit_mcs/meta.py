@@ -468,6 +468,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         Internet_IRQ = 79
         RX_Buffer = 0x50_000_000
         TX_Buffer = 0x50_002_000
+        Log_Buffer = 0x50_004_000
     elif board.name == "rpi4b_4gb":
         WIFI_RAM = 0x2000_0000
         STORAGE_RAM = 0x4000_0000  # To-Do
@@ -522,6 +523,15 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         storage_pcie_mmio = MemoryRegion(
             sdf, storage_vmm_prefix + "Guest_PCIe_MMIO", 0x4_000,
             paddr=0x1000_0000)
+        storage_log_buffer = MemoryRegion(
+            sdf, storage_vmm_prefix + "Guest_Log_Buffer", 0x2_000,
+            paddr=Log_Buffer)
+        sdf.add_mr(storage_log_buffer)
+        cpuSw_dataManager_dataStorage_dataStorage.add_map(Map(
+            storage_log_buffer, Log_Buffer, perms="rw",
+            setvar_vaddr=storage_vmm_prefix + "Guest_Log_Buffer_vaddr"))
+        cpuSw_dataManager_dataStorage_dataStorage_VM_vm.add_map(
+            Map(storage_log_buffer, Log_Buffer, perms="rw"))
         for region, address in ((storage_pcie_ecam, 0x3F00_0000),
                                 (storage_pcie_mmio, 0x1000_0000)):
             sdf.add_mr(region)
@@ -561,6 +571,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
       ts_cpuSw_firewall_firewall_MON,
       ts_cpuSw_dataAnalysis_dataAnalysis_MON,
       ts_cpuSw_dataManager_dataManager_dataManager_MON,
+      ts_cpuSw_dataManager_dataStorage_dataStorage_MON,
       ts_cpuSw_dataManager_dataStorage_dataStorage_MON,
       ts_cpuSw_logMonitor_logMonitor_MON,
       ts_cpuSw_encryptor_encryptor_MON,

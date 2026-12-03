@@ -6,6 +6,8 @@
 #include <libvmm/util/util.h>
 #include <libvmm/arch/aarch64/linux.h>
 #include <libvmm/arch/aarch64/fault.h>
+#include <stdio.h>
+#include <sddf/util/printf.h>
 
 // This file will not be overwritten if HAMR codegen is rerun
 
@@ -23,6 +25,9 @@ extern char _guest_initrd_image_end[];
 
 // Microkit will set this variable to the start of the guest RAM memory region.
 uintptr_t GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_RAM_vaddr;
+
+// Microkit will set this variable to the start of the Log memory buffer
+uintptr_t GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr;
 
 static bool is_passthrough_irq_ch(microkit_channel ch);
 
@@ -105,7 +110,56 @@ static void print_hex(const char *label, const uint8_t *data, size_t length)
 }
 
 void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
-  //printf("%s: cpuSw_dataManager_dataStorage_dataStorage_timeTriggered invoked\n", microkit_name);
+    Common_AnalysisRequest_Impl storage_request;
+    Common_StoredLogFile_Impl encrypted_log;
+
+     uint32_t status = *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr;
+     if (status == 0x0){ // dataStorage is not busy
+          if (get_storage_request(&storage_request)) {
+               char *request = (char *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x08);
+               int written = sddf_snprintf(request, 64, "guardID=%u, time=%llu",
+                         (unsigned)storage_request.payload.guardID,
+                         (unsigned long long)storage_request.payload.startTime);
+               if (written < 0 || written >= 64){
+                    printf("Write failed due to error with filename!");
+               }
+               printf("Request: %s\n", request);
+               *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr = 0x02; // Read
+
+
+               // Common_EncryptedAnalysisResponse_Impl dummy_response = {0};
+               // dummy_response.header = storage_request.header;
+               // dummy_response.payload.request = storage_request.payload;
+               // dummy_response.payload.validLogCount = 0;
+               // dummy_response.payload.moreAvailable = false;
+               // dummy_response.payload.nextStartTime = 0;
+
+               // put_encrypted_response(&dummy_response);
+               // printf("%s: sent dummy encrypted response with zero logs\n",
+               //           microkit_name);
+          } else if (get_encrypted_log(&encrypted_log)) {
+               char *file_to_write = (char *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x08);
+               int written = sddf_snprintf(file_to_write, 64, "g%u_d%u_t%llu.hmdlog",
+                                        (unsigned)encrypted_log.metadata.guardID,
+                                        (unsigned)encrypted_log.metadata.deviceID,
+                                        (unsigned long long)encrypted_log.metadata.timestamp);
+               if (written < 0 || written >= 64){
+                    printf("Write failed due to error with filename!");
+               }
+               printf("Filename: %s\n", file_to_write);
+               char *log_file = (char *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x300);
+               memcpy(log_file, &encrypted_log.encryptedLog, 4100);
+               *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr = 0x01; // Write
+          }
+     } else if (status == 0x03){ // A successful read has completed
+          printf("Read is complete!");
+          char *name = (char *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x08);
+          for (int i = 0; i < 10 && *name; ++i) {
+               printf("%s\n", name);
+               name += strlen(name) + 1;
+          }
+          *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr = 0x00; // Clear the read
+     }
 }
 
 void cpuSw_dataManager_dataStorage_dataStorage_notify(microkit_channel ch) {
