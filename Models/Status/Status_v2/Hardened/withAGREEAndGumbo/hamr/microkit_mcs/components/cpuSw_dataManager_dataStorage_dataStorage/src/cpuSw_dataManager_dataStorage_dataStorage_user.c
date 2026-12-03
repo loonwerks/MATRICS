@@ -8,6 +8,7 @@
 #include <libvmm/arch/aarch64/fault.h>
 #include <stdio.h>
 #include <sddf/util/printf.h>
+#include <string.h>
 
 // This file will not be overwritten if HAMR codegen is rerun
 
@@ -30,6 +31,10 @@ uintptr_t GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_
 uintptr_t GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr;
 
 static bool is_passthrough_irq_ch(microkit_channel ch);
+
+static Common_AnalysisRequest_Impl last_request;
+
+static bool parse_log_name(const char *name, Common_LogFileMetadata_Impl *meta);
 
 void cpuSw_dataManager_dataStorage_dataStorage_initialize(void) {
   // Initialise the VMM, the VCPU(s), and start the guest
@@ -124,6 +129,7 @@ void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
                     printf("Write failed due to error with filename!");
                }
                printf("Request: %s\n", request);
+               last_request = storage_request;
                *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr = 0x02; // Read
 
 
@@ -153,11 +159,50 @@ void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
           }
      } else if (status == 0x03){ // A successful read has completed
           printf("Read is complete!");
+          Common_EncryptedAnalysisResponse_Impl response = {0};
+          response.header = last_request.header;
+          response.payload.request = last_request.payload;
+          response.payload.validLogCount = 0;
+          response.payload.moreAvailable = false;
+          response.payload.nextStartTime = 0;
+          
           char *name = (char *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x08);
-          for (int i = 0; i < 10 && *name; ++i) {
+          for (int i = 0; i < Common_EncryptedResponseLog_Impl_DIM_0+1 && *name; ++i) {
                printf("%s\n", name);
+               if (i < Common_EncryptedResponseLog_Impl_DIM_0) {
+                    if (!parse_log_name(name, &response.payload.logs[i].metadata)) {
+                         printf("Invalid log filename: %s\n", name);
+                         break;
+                    }
+                    if (response.payload.logs[i].metadata.timestamp > last_request.payload.endTime) {
+                         break;
+                    }
+                    memcpy(&response.payload.logs[i].encryptedLog, (const void *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x300 + i * 0x1008), 4100);
+                    response.payload.validLogCount++;
+               } else {
+                    Common_LogFileMetadata_Impl meta;
+                    if (!parse_log_name(name, &meta)) {
+                         printf("Invalid log filename: %s\n", name);
+                         break;
+                    }
+                    if (meta.timestamp <= last_request.payload.endTime) {
+                         response.payload.moreAvailable = true;
+                         response.payload.nextStartTime = meta.timestamp;
+                         break;
+                    }
+               }
                name += strlen(name) + 1;
           }
+          put_encrypted_response(&response);
+          *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr = 0x00; // Clear the read
+     } else if (status == 0x04) { // An unsuccessful read was completed
+          Common_EncryptedAnalysisResponse_Impl dummy_response = {0};
+          dummy_response.header = last_request.header;
+          dummy_response.payload.request = last_request.payload;
+          dummy_response.payload.validLogCount = 0;
+          dummy_response.payload.moreAvailable = false;
+          dummy_response.payload.nextStartTime = 0;
+          put_encrypted_response(&dummy_response);
           *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr = 0x00; // Clear the read
      }
 }
@@ -198,4 +243,40 @@ static bool is_passthrough_irq_ch(microkit_channel ch) {
   }
 
   return false;
+}
+
+bool parse_number(const char **p, uint64_t limit, uint64_t *out) {
+    uint64_t n = 0;
+    const char *s = *p;
+    if (*s < '0' || *s > '9') return false;
+
+    do {
+        uint64_t digit = (uint64_t)(*s - '0');
+        if (n > (limit - digit) / 10) return false;
+        n = n * 10 + digit;
+        ++s;
+    } while (*s >= '0' && *s <= '9');
+
+    *p = s;
+    *out = n;
+    return true;
+}
+
+static bool parse_log_name(const char *name, Common_LogFileMetadata_Impl *meta) {
+    const char *p = name;
+    uint64_t guard, device, timestamp;
+
+    if (*p++ != 'g' || !parse_number(&p, UINT32_MAX, &guard) ||
+        strncmp(p, "_d", 2) != 0) return false;
+    p += 2;
+    if (!parse_number(&p, UINT32_MAX, &device) ||
+        strncmp(p, "_t", 2) != 0) return false;
+    p += 2;
+    if (!parse_number(&p, UINT64_MAX, &timestamp) ||
+        strcmp(p, ".hmdlog") != 0) return false;
+
+    meta->guardID = (uint32_t)guard;
+    meta->deviceID = (uint32_t)device;
+    meta->timestamp = timestamp;
+    return true;
 }

@@ -158,6 +158,7 @@ verus! {
      };
 
      let mut request: Common::Request_Impl = Common::Request_Impl::default();
+     request.endTime = u64::MAX;
 
      for parameter in query.split('&') {
           let Some((name, value)) = parameter.split_once('=') else {

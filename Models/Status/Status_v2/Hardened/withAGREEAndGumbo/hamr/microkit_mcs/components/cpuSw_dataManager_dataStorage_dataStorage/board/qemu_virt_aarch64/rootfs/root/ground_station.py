@@ -7,7 +7,7 @@ usb_path = Path("/mnt/usb")
 
 def main():
      memory_addr = 0x50004000
-     memory_size = 0x2000
+     memory_size = 0xB000
      with open("/dev/mem", "r+b") as f:
           mm = mmap.mmap(f.fileno(), memory_size, offset=memory_addr, flags = mmap.MAP_SHARED | mmap.MAP_POPULATE)
           try:
@@ -41,21 +41,31 @@ def main():
                                    parts = request.split(", ")
                                    guard_id = int(parts[0].split("=")[1])
                                    time_val = int(parts[1].split("=")[1])
-                                   print(f"")
+                                   mm[0x08:0xA350] = b"\x00" * (0xA350 - 0x08) # zero out read memory region
                                    if usb_path.is_mount():
                                         files = [f.name for f in usb_path.rglob("*.hmdlog") if f.is_file() and f.name.startswith(f"g{guard_id}_") and int(f.stem.rsplit("_t", 1)[1]) >= time_val]
                                         files = files[:11]
                                         file_names = ""
-                                        for file in files:
+                                        for i, file in enumerate(files[:10]):
                                              file_names += file + "\0"
-                                             print(file)
+                                             payload = (usb_path / file).read_bytes()
+                                             if len(payload) != 4100:
+                                                  raise ValueError(f"{file}: expected 4100 bytes, got {len(payload)}")
+
+                                             start = 0x300 + i * 0x1008
+                                             if start + 4100 > len(mm):
+                                                  raise ValueError("Shared buffer is too small")
+                                             mm[start:start + 4100] = payload
                                         data = file_names.encode("utf-8")
-                                        mm[0x08:0x300] = b"\x00" * (0x300 - 0x08)
                                         mm[0x08:0x08 + len(data)] = data
-                                   ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x03 # set read complete byte
-                                   print("Read is complete in VM")
+                                        ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x03 # set read complete byte
+                                   else:
+                                        ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x04 # set read failure byte
                               except Exception as e:
+                                   ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x04 # set read failure byte
                                    print(f"Exception {e} occurred")
+                         else:
+                              ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x04 # set read failure byte
                     # elif ctrl == 0x03:
                     #      if usb_path.is_mount():
                     #           files = [str(file) for file in usb_path.rglob("*") if file.is_file()]

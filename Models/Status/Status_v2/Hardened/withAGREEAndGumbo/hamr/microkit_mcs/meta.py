@@ -524,7 +524,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
             sdf, storage_vmm_prefix + "Guest_PCIe_MMIO", 0x4_000,
             paddr=0x1000_0000)
         storage_log_buffer = MemoryRegion(
-            sdf, storage_vmm_prefix + "Guest_Log_Buffer", 0x2_000,
+            sdf, storage_vmm_prefix + "Guest_Log_Buffer", 0xB_000,
             paddr=Log_Buffer)
         sdf.add_mr(storage_log_buffer)
         cpuSw_dataManager_dataStorage_dataStorage.add_map(Map(
