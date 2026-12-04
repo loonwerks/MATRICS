@@ -22,7 +22,7 @@ macro_rules! impliesL {
   * @param api_HMD_log_out outgoing event data port
   */
 pub fn compute_spec_Payload_Decrypted_guarantee(
-  api_HMD_log_in: Option<Common::EncryptedMessage_Impl>,
+  api_HMD_log_in: Option<Common::EncryptedLogMessage_Impl>,
   api_HMD_log_out: Option<Common::Log_Impl>) -> bool
 {
   impliesL!(
@@ -36,7 +36,7 @@ pub fn compute_spec_Payload_Decrypted_guarantee(
   * @param api_HMD_log_out outgoing event data port
   */
 pub fn compute_CEP_T_Guar(
-  api_HMD_log_in: Option<Common::EncryptedMessage_Impl>,
+  api_HMD_log_in: Option<Common::EncryptedLogMessage_Impl>,
   api_HMD_log_out: Option<Common::Log_Impl>) -> bool
 {
   let r0: bool = compute_spec_Payload_Decrypted_guarantee(api_HMD_log_in, api_HMD_log_out);
@@ -50,7 +50,7 @@ pub fn compute_CEP_T_Guar(
   * @param api_HMD_log_out outgoing event data port
   */
 pub fn compute_CEP_Post(
-  api_HMD_log_in: Option<Common::EncryptedMessage_Impl>,
+  api_HMD_log_in: Option<Common::EncryptedLogMessage_Impl>,
   api_HMD_log_out: Option<Common::Log_Impl>) -> bool
 {
   // CEP-Guar: guarantee clauses of decryptor's compute entrypoint

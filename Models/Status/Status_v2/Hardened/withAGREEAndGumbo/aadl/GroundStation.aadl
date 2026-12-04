@@ -51,7 +51,7 @@ public
 		features
 			wifiRecv: in event data port Common::IncomingWifiMessage.Impl;
 			wifiSend: out event data port Common::OutgoingWifiMessage.Impl;
-			HMD_log: out event data port Common::EncryptedMessage.Impl;
+			HMD_log: out event data port Common::EncryptedLogMessage.Impl;
 			analysis_report: in event data port Common::OutgoingWifiMessage.Impl;
 			analysis_request: out event data port Common::AnalysisRequest.Impl;
 			alert_in: in event port;
@@ -186,7 +186,7 @@ public
 			-- Abstract view of the persistent encrypted array reached through log_data.
 			eq cache: Common::EncryptedLogArray.Impl;
 			
-			fun IS_ZEROIZED_ENCRYPTED_MESSAGE(message: Common::EncryptedMessage.Impl): bool =
+			fun IS_ZEROIZED_ENCRYPTED_MESSAGE(message: Common::EncryptedLogMessage.Impl): bool =
 				(forall i in indices(message.nonce), message.nonce[i] = 0) and
 				(forall i in indices(message.ciphertext), message.ciphertext[i] = 0) and
 				(forall i in indices(message.tag), message.tag[i] = 0);
@@ -206,7 +206,7 @@ public
 				zeroize_cmd: Base_Types::Boolean;
 			functions
 				def IS_ZEROIZED_ENCRYPTED_MESSAGE(
-					message: Common::EncryptedMessage.Impl): Base_Types::Boolean :=
+					message: Common::EncryptedLogMessage.Impl): Base_Types::Boolean :=
 					(All (0 until message.nonce.size)(i => message.nonce(i) == u8"0")) &&
 					(All (0 until message.ciphertext.size)(j => message.ciphertext(j) == u8"0")) &&
 					(All (0 until message.tag.size)(k => message.tag(k) == u8"0"));

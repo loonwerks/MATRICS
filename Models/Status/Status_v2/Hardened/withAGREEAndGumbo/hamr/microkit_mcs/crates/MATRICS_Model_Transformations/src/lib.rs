@@ -51,12 +51,12 @@ pub fn FOUND_IN_ALLOW_LIST(src: u32) -> bool
 /// specification function that must have the following signature:
 /// 
 ///   pub exec fn AES_128_GCM_DECRYPTS_LOG__developer_gumbox(
-///         message: Common::EncryptedMessage_Impl,
+///         message: Common::EncryptedLogMessage_Impl,
 ///         decrypted: Common::Log_Impl) -> (res: bool) { ... }
 /// 
 /// The semantics of the GUMBO spec function are entirely defined by the developer-supplied implementation.
 pub fn AES_128_GCM_DECRYPTS_LOG(
-  message: Common::EncryptedMessage_Impl,
+  message: Common::EncryptedLogMessage_Impl,
   decrypted: Common::Log_Impl) -> bool
 {
   AES_128_GCM_DECRYPTS_LOG__developer_gumbox(message, decrypted)
@@ -67,12 +67,12 @@ pub fn AES_128_GCM_DECRYPTS_LOG(
 /// 
 ///   pub exec fn AES_128_GCM_ENCRYPTS_RESPONSE__developer_gumbox(
 ///         response: Common::Response_Impl,
-///         encrypted: Common::EncryptedMessage_Impl) -> (res: bool) { ... }
+///         encrypted: Common::EncryptedResponseMessage_Impl) -> (res: bool) { ... }
 /// 
 /// The semantics of the GUMBO spec function are entirely defined by the developer-supplied implementation.
 pub fn AES_128_GCM_ENCRYPTS_RESPONSE(
   response: Common::Response_Impl,
-  encrypted: Common::EncryptedMessage_Impl) -> bool
+  encrypted: Common::EncryptedResponseMessage_Impl) -> bool
 {
   AES_128_GCM_ENCRYPTS_RESPONSE__developer_gumbox(response, encrypted)
 }
@@ -132,12 +132,12 @@ verus! {
   /// specification function that must have the following signature:
   /// 
   ///   pub open spec fn AES_128_GCM_DECRYPTS_LOG__developer_verus(
-  ///         message: Common::EncryptedMessage_Impl,
+  ///         message: Common::EncryptedLogMessage_Impl,
   ///         decrypted: Common::Log_Impl) -> (res: bool) { ... }
   /// 
   /// The semantics of the GUMBO spec function are entirely defined by the developer-supplied implementation.
   pub open spec fn AES_128_GCM_DECRYPTS_LOG_spec(
-    message: Common::EncryptedMessage_Impl,
+    message: Common::EncryptedLogMessage_Impl,
     decrypted: Common::Log_Impl) -> bool
   {
     AES_128_GCM_DECRYPTS_LOG__developer_verus(message, decrypted)
@@ -148,12 +148,12 @@ verus! {
   /// 
   ///   pub open spec fn AES_128_GCM_ENCRYPTS_RESPONSE__developer_verus(
   ///         response: Common::Response_Impl,
-  ///         encrypted: Common::EncryptedMessage_Impl) -> (res: bool) { ... }
+  ///         encrypted: Common::EncryptedResponseMessage_Impl) -> (res: bool) { ... }
   /// 
   /// The semantics of the GUMBO spec function are entirely defined by the developer-supplied implementation.
   pub open spec fn AES_128_GCM_ENCRYPTS_RESPONSE_spec(
     response: Common::Response_Impl,
-    encrypted: Common::EncryptedMessage_Impl) -> bool
+    encrypted: Common::EncryptedResponseMessage_Impl) -> bool
   {
     AES_128_GCM_ENCRYPTS_RESPONSE__developer_verus(response, encrypted)
   }

@@ -20,7 +20,7 @@ verus! {
     #[verifier::external_body]
     fn unverified_put_HMD_log(
       &mut self,
-      value: Common::EncryptedMessage_Impl)
+      value: Common::EncryptedLogMessage_Impl)
     {
       extern_api::unsafe_put_HMD_log(&value);
     }
@@ -87,7 +87,7 @@ verus! {
     pub ghost analysis_report: Option<Common::OutgoingWifiMessage_Impl>,
     pub ghost alert_in: Option<u8>,
     pub ghost wifiSend: Option<Common::OutgoingWifiMessage_Impl>,
-    pub ghost HMD_log: Option<Common::EncryptedMessage_Impl>,
+    pub ghost HMD_log: Option<Common::EncryptedLogMessage_Impl>,
     pub ghost analysis_request: Option<Common::AnalysisRequest_Impl>,
   }
 
@@ -108,7 +108,7 @@ verus! {
     }
     pub fn put_HMD_log(
       &mut self,
-      value: Common::EncryptedMessage_Impl)
+      value: Common::EncryptedLogMessage_Impl)
       ensures
         old(self).wifiRecv == final(self).wifiRecv,
         old(self).wifiSend == final(self).wifiSend,

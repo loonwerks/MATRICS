@@ -1601,11 +1601,11 @@
           <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
             <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
             <ownedValue>
-              <ownedValue xsi:type="aadl2:IntegerLiteral" value="4100">
+              <ownedValue xsi:type="aadl2:IntegerLiteral" value="4096">
                 <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
               </ownedValue>
             </ownedValue>
-            <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedPropertyAssociation.0"/>
+            <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedPropertyAssociation.0"/>
           </ownedPropertyAssociation>
           <feature xsi:type="aadl2:EventDataPort" href="../Hardened_SW.aadl#/0/@ownedPublicSection/@ownedClassifier.22/@ownedEventDataPort.0"/>
         </featureInstance>
@@ -1685,11 +1685,11 @@
             <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
               <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
               <ownedValue>
-                <ownedValue xsi:type="aadl2:IntegerLiteral" value="4100">
+                <ownedValue xsi:type="aadl2:IntegerLiteral" value="4096">
                   <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
                 </ownedValue>
               </ownedValue>
-              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedPropertyAssociation.0"/>
+              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedPropertyAssociation.0"/>
             </ownedPropertyAssociation>
             <feature xsi:type="aadl2:EventDataPort" href="../Hardened_SW.aadl#/0/@ownedPublicSection/@ownedClassifier.21/@ownedEventDataPort.0"/>
           </featureInstance>
@@ -2322,11 +2322,11 @@
           <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
             <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
             <ownedValue>
-              <ownedValue xsi:type="aadl2:IntegerLiteral" value="4100">
+              <ownedValue xsi:type="aadl2:IntegerLiteral" value="4096">
                 <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
               </ownedValue>
             </ownedValue>
-            <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedPropertyAssociation.0"/>
+            <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedPropertyAssociation.0"/>
           </ownedPropertyAssociation>
           <feature xsi:type="aadl2:EventDataPort" href="../Hardened_SW.aadl#/0/@ownedPublicSection/@ownedClassifier.30/@ownedEventDataPort.2"/>
         </featureInstance>
@@ -2372,11 +2372,11 @@
             <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
               <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
               <ownedValue>
-                <ownedValue xsi:type="aadl2:IntegerLiteral" value="4100">
+                <ownedValue xsi:type="aadl2:IntegerLiteral" value="4096">
                   <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
                 </ownedValue>
               </ownedValue>
-              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedPropertyAssociation.0"/>
+              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedPropertyAssociation.0"/>
             </ownedPropertyAssociation>
             <feature xsi:type="aadl2:EventDataPort" href="../Hardened_SW.aadl#/0/@ownedPublicSection/@ownedClassifier.3/@ownedEventDataPort.2"/>
           </featureInstance>
@@ -2459,11 +2459,11 @@
               <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
                 <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
                 <ownedValue>
-                  <ownedValue xsi:type="aadl2:IntegerLiteral" value="4100">
+                  <ownedValue xsi:type="aadl2:IntegerLiteral" value="4096">
                     <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
                   </ownedValue>
                 </ownedValue>
-                <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedPropertyAssociation.0"/>
+                <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedPropertyAssociation.0"/>
               </ownedPropertyAssociation>
               <feature xsi:type="aadl2:EventDataPort" href="../GroundStation.aadl#/0/@ownedPublicSection/@ownedClassifier.7/@ownedEventDataPort.2"/>
             </featureInstance>
@@ -2943,7 +2943,7 @@
                   <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#/0/@ownedProperty.4/@ownedPropertyType/@ownedLiteral.0"/>
                 </ownedValue>
               </ownedValue>
-              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.0"/>
+              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.0"/>
             </ownedPropertyAssociation>
             <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
               <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Base_Type"/>
@@ -2954,7 +2954,7 @@
                   </ownedListElement>
                 </ownedValue>
               </ownedValue>
-              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.1"/>
+              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.1"/>
             </ownedPropertyAssociation>
             <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
               <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
@@ -2963,16 +2963,16 @@
                   <ownedListElement xsi:type="aadl2:IntegerLiteral" value="100"/>
                 </ownedValue>
               </ownedValue>
-              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.2"/>
+              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.2"/>
             </ownedPropertyAssociation>
             <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
               <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
               <ownedValue>
-                <ownedValue xsi:type="aadl2:IntegerLiteral" value="412000">
+                <ownedValue xsi:type="aadl2:IntegerLiteral" value="411200">
                   <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
                 </ownedValue>
               </ownedValue>
-              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.3"/>
+              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.3"/>
             </ownedPropertyAssociation>
             <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
               <property href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#HAMR.Array_Size_Kind"/>
@@ -2981,7 +2981,7 @@
                   <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#/0/@ownedProperty.3/@ownedPropertyType/@ownedLiteral.0"/>
                 </ownedValue>
               </ownedValue>
-              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.4"/>
+              <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.4"/>
             </ownedPropertyAssociation>
             <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
               <property href="../MATRICS_Properties.aadl#MATRICS_Properties.Requires_Data_Confidentiality"/>
@@ -3083,7 +3083,7 @@
                     <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#/0/@ownedProperty.4/@ownedPropertyType/@ownedLiteral.0"/>
                   </ownedValue>
                 </ownedValue>
-                <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.0"/>
+                <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.0"/>
               </ownedPropertyAssociation>
               <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
                 <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Base_Type"/>
@@ -3094,7 +3094,7 @@
                     </ownedListElement>
                   </ownedValue>
                 </ownedValue>
-                <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.1"/>
+                <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.1"/>
               </ownedPropertyAssociation>
               <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
                 <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
@@ -3103,16 +3103,16 @@
                     <ownedListElement xsi:type="aadl2:IntegerLiteral" value="100"/>
                   </ownedValue>
                 </ownedValue>
-                <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.2"/>
+                <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.2"/>
               </ownedPropertyAssociation>
               <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
                 <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
                 <ownedValue>
-                  <ownedValue xsi:type="aadl2:IntegerLiteral" value="412000">
+                  <ownedValue xsi:type="aadl2:IntegerLiteral" value="411200">
                     <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
                   </ownedValue>
                 </ownedValue>
-                <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.3"/>
+                <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.3"/>
               </ownedPropertyAssociation>
               <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
                 <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Access_Right"/>
@@ -3687,7 +3687,7 @@
               <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#/0/@ownedProperty.4/@ownedPropertyType/@ownedLiteral.0"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.62/@ownedPropertyAssociation.0"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.66/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Base_Type"/>
@@ -3698,7 +3698,7 @@
               </ownedListElement>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.62/@ownedPropertyAssociation.1"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.66/@ownedPropertyAssociation.1"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
@@ -3707,7 +3707,7 @@
               <ownedListElement xsi:type="aadl2:IntegerLiteral" value="256"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.62/@ownedPropertyAssociation.2"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.66/@ownedPropertyAssociation.2"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
@@ -3716,7 +3716,7 @@
               <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.62/@ownedPropertyAssociation.3"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.66/@ownedPropertyAssociation.3"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#HAMR.Array_Size_Kind"/>
@@ -3725,9 +3725,9 @@
               <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#/0/@ownedProperty.3/@ownedPropertyType/@ownedLiteral.0"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.62/@ownedPropertyAssociation.4"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.66/@ownedPropertyAssociation.4"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.65/@ownedDataSubcomponent.0"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.69/@ownedDataSubcomponent.0"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="../Common.aadl#Common.shortText"/>
       </componentInstance>
@@ -3759,11 +3759,11 @@
           </ownedValue>
           <propertyAssociation href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#/0/@ownedPublicSection/@ownedClassifier.8/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.65/@ownedDataSubcomponent.1"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.69/@ownedDataSubcomponent.1"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_32"/>
       </componentInstance>
-      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.67/@ownedDataSubcomponent.0"/>
+      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.71/@ownedDataSubcomponent.0"/>
       <index>0</index>
       <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.IncomingWifiHeader.Impl"/>
     </componentInstance>
@@ -3771,11 +3771,11 @@
       <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
         <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
         <ownedValue>
-          <ownedValue xsi:type="aadl2:IntegerLiteral" value="4100">
+          <ownedValue xsi:type="aadl2:IntegerLiteral" value="4096">
             <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
           </ownedValue>
         </ownedValue>
-        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedPropertyAssociation.0"/>
+        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedPropertyAssociation.0"/>
       </ownedPropertyAssociation>
       <componentInstance name="nonce" category="data">
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
@@ -3825,7 +3825,7 @@
           </ownedValue>
           <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.42/@ownedPropertyAssociation.4"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.0"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.0"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.Nonce.Impl"/>
       </componentInstance>
@@ -3854,7 +3854,7 @@
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
           <ownedValue>
             <ownedValue xsi:type="aadl2:ListValue">
-              <ownedListElement xsi:type="aadl2:IntegerLiteral" value="4068"/>
+              <ownedListElement xsi:type="aadl2:IntegerLiteral" value="4064"/>
             </ownedValue>
           </ownedValue>
           <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.44/@ownedPropertyAssociation.2"/>
@@ -3862,7 +3862,7 @@
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
           <ownedValue>
-            <ownedValue xsi:type="aadl2:IntegerLiteral" value="4068">
+            <ownedValue xsi:type="aadl2:IntegerLiteral" value="4064">
               <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
             </ownedValue>
           </ownedValue>
@@ -3877,9 +3877,9 @@
           </ownedValue>
           <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.44/@ownedPropertyAssociation.4"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.1"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.1"/>
         <index>0</index>
-        <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.Ciphertext.Impl"/>
+        <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.LogCiphertext.Impl"/>
       </componentInstance>
       <componentInstance name="tag" category="data">
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
@@ -3889,7 +3889,7 @@
               <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#/0/@ownedProperty.4/@ownedPropertyType/@ownedLiteral.0"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.0"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Base_Type"/>
@@ -3900,7 +3900,7 @@
               </ownedListElement>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.1"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.1"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
@@ -3909,7 +3909,7 @@
               <ownedListElement xsi:type="aadl2:IntegerLiteral" value="16"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.2"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.2"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
@@ -3918,7 +3918,7 @@
               <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.3"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.3"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#HAMR.Array_Size_Kind"/>
@@ -3927,9 +3927,9 @@
               <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#/0/@ownedProperty.3/@ownedPropertyType/@ownedLiteral.0"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.4"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.4"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.2"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.2"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.AuthenticationTag.Impl"/>
       </componentInstance>
@@ -3961,13 +3961,13 @@
           </ownedValue>
           <propertyAssociation href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#/0/@ownedPublicSection/@ownedClassifier.8/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.3"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.3"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_32"/>
       </componentInstance>
-      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.67/@ownedDataSubcomponent.1"/>
+      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.71/@ownedDataSubcomponent.1"/>
       <index>0</index>
-      <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.EncryptedMessage.Impl"/>
+      <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.EncryptedLogMessage.Impl"/>
     </componentInstance>
     <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.IncomingWifiMessage.Impl"/>
   </instance:ComponentInstance>
@@ -4005,7 +4005,7 @@
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_32"/>
       </componentInstance>
-      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.69/@ownedDataSubcomponent.0"/>
+      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.73/@ownedDataSubcomponent.0"/>
       <index>0</index>
       <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.MsgHeader.Impl"/>
     </componentInstance>
@@ -4013,11 +4013,11 @@
       <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
         <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
         <ownedValue>
-          <ownedValue xsi:type="aadl2:IntegerLiteral" value="4100">
+          <ownedValue xsi:type="aadl2:IntegerLiteral" value="24576">
             <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
           </ownedValue>
         </ownedValue>
-        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedPropertyAssociation.0"/>
+        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.53/@ownedPropertyAssociation.0"/>
       </ownedPropertyAssociation>
       <componentInstance name="nonce" category="data">
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
@@ -4067,7 +4067,7 @@
           </ownedValue>
           <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.42/@ownedPropertyAssociation.4"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.0"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.53/@ownedDataSubcomponent.0"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.Nonce.Impl"/>
       </componentInstance>
@@ -4075,59 +4075,7 @@
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
           <ownedValue>
-            <ownedValue xsi:type="aadl2:IntegerLiteral" value="4068">
-              <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
-            </ownedValue>
-          </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.44/@ownedPropertyAssociation.3"/>
-        </ownedPropertyAssociation>
-        <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
-          <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Data_Representation"/>
-          <ownedValue>
-            <ownedValue xsi:type="aadl2:NamedValue">
-              <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#/0/@ownedProperty.4/@ownedPropertyType/@ownedLiteral.0"/>
-            </ownedValue>
-          </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.44/@ownedPropertyAssociation.0"/>
-        </ownedPropertyAssociation>
-        <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
-          <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Base_Type"/>
-          <ownedValue>
-            <ownedValue xsi:type="aadl2:ListValue">
-              <ownedListElement xsi:type="aadl2:ClassifierValue">
-                <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_8"/>
-              </ownedListElement>
-            </ownedValue>
-          </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.44/@ownedPropertyAssociation.1"/>
-        </ownedPropertyAssociation>
-        <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
-          <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
-          <ownedValue>
-            <ownedValue xsi:type="aadl2:ListValue">
-              <ownedListElement xsi:type="aadl2:IntegerLiteral" value="4068"/>
-            </ownedValue>
-          </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.44/@ownedPropertyAssociation.2"/>
-        </ownedPropertyAssociation>
-        <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
-          <property href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#HAMR.Array_Size_Kind"/>
-          <ownedValue>
-            <ownedValue xsi:type="aadl2:NamedValue">
-              <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#/0/@ownedProperty.3/@ownedPropertyType/@ownedLiteral.0"/>
-            </ownedValue>
-          </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.44/@ownedPropertyAssociation.4"/>
-        </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.1"/>
-        <index>0</index>
-        <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.Ciphertext.Impl"/>
-      </componentInstance>
-      <componentInstance name="tag" category="data">
-        <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
-          <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
-          <ownedValue>
-            <ownedValue xsi:type="aadl2:IntegerLiteral" value="16">
+            <ownedValue xsi:type="aadl2:IntegerLiteral" value="24544">
               <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
             </ownedValue>
           </ownedValue>
@@ -4157,7 +4105,7 @@
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
           <ownedValue>
             <ownedValue xsi:type="aadl2:ListValue">
-              <ownedListElement xsi:type="aadl2:IntegerLiteral" value="16"/>
+              <ownedListElement xsi:type="aadl2:IntegerLiteral" value="24544"/>
             </ownedValue>
           </ownedValue>
           <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.2"/>
@@ -4171,7 +4119,59 @@
           </ownedValue>
           <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.4"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.2"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.53/@ownedDataSubcomponent.1"/>
+        <index>0</index>
+        <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.ResponseCiphertext.Impl"/>
+      </componentInstance>
+      <componentInstance name="tag" category="data">
+        <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
+          <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
+          <ownedValue>
+            <ownedValue xsi:type="aadl2:IntegerLiteral" value="16">
+              <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
+            </ownedValue>
+          </ownedValue>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.3"/>
+        </ownedPropertyAssociation>
+        <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
+          <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Data_Representation"/>
+          <ownedValue>
+            <ownedValue xsi:type="aadl2:NamedValue">
+              <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#/0/@ownedProperty.4/@ownedPropertyType/@ownedLiteral.0"/>
+            </ownedValue>
+          </ownedValue>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.0"/>
+        </ownedPropertyAssociation>
+        <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
+          <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Base_Type"/>
+          <ownedValue>
+            <ownedValue xsi:type="aadl2:ListValue">
+              <ownedListElement xsi:type="aadl2:ClassifierValue">
+                <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_8"/>
+              </ownedListElement>
+            </ownedValue>
+          </ownedValue>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.1"/>
+        </ownedPropertyAssociation>
+        <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
+          <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
+          <ownedValue>
+            <ownedValue xsi:type="aadl2:ListValue">
+              <ownedListElement xsi:type="aadl2:IntegerLiteral" value="16"/>
+            </ownedValue>
+          </ownedValue>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.2"/>
+        </ownedPropertyAssociation>
+        <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
+          <property href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#HAMR.Array_Size_Kind"/>
+          <ownedValue>
+            <ownedValue xsi:type="aadl2:NamedValue">
+              <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#/0/@ownedProperty.3/@ownedPropertyType/@ownedLiteral.0"/>
+            </ownedValue>
+          </ownedValue>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.4"/>
+        </ownedPropertyAssociation>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.53/@ownedDataSubcomponent.2"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.AuthenticationTag.Impl"/>
       </componentInstance>
@@ -4203,13 +4203,13 @@
           </ownedValue>
           <propertyAssociation href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#/0/@ownedPublicSection/@ownedClassifier.1/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.3"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.53/@ownedDataSubcomponent.3"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_32"/>
       </componentInstance>
-      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.69/@ownedDataSubcomponent.1"/>
+      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.73/@ownedDataSubcomponent.1"/>
       <index>0</index>
-      <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.EncryptedMessage.Impl"/>
+      <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.EncryptedResponseMessage.Impl"/>
     </componentInstance>
     <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.OutgoingWifiMessage.Impl"/>
   </instance:ComponentInstance>
@@ -4807,15 +4807,15 @@
     </componentInstance>
     <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.AnalysisResponse.Impl"/>
   </instance:ComponentInstance>
-  <instance:ComponentInstance name="Common::EncryptedMessage.Impl" category="data">
+  <instance:ComponentInstance name="Common::EncryptedLogMessage.Impl" category="data">
     <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
       <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
       <ownedValue>
-        <ownedValue xsi:type="aadl2:IntegerLiteral" value="4100">
+        <ownedValue xsi:type="aadl2:IntegerLiteral" value="4096">
           <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
         </ownedValue>
       </ownedValue>
-      <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedPropertyAssociation.0"/>
+      <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedPropertyAssociation.0"/>
     </ownedPropertyAssociation>
     <componentInstance name="nonce" category="data">
       <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
@@ -4865,7 +4865,7 @@
         </ownedValue>
         <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.42/@ownedPropertyAssociation.4"/>
       </ownedPropertyAssociation>
-      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.0"/>
+      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.0"/>
       <index>0</index>
       <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.Nonce.Impl"/>
     </componentInstance>
@@ -4873,7 +4873,7 @@
       <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
         <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
         <ownedValue>
-          <ownedValue xsi:type="aadl2:IntegerLiteral" value="4068">
+          <ownedValue xsi:type="aadl2:IntegerLiteral" value="4064">
             <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
           </ownedValue>
         </ownedValue>
@@ -4903,7 +4903,7 @@
         <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
         <ownedValue>
           <ownedValue xsi:type="aadl2:ListValue">
-            <ownedListElement xsi:type="aadl2:IntegerLiteral" value="4068"/>
+            <ownedListElement xsi:type="aadl2:IntegerLiteral" value="4064"/>
           </ownedValue>
         </ownedValue>
         <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.44/@ownedPropertyAssociation.2"/>
@@ -4917,9 +4917,9 @@
         </ownedValue>
         <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.44/@ownedPropertyAssociation.4"/>
       </ownedPropertyAssociation>
-      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.1"/>
+      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.1"/>
       <index>0</index>
-      <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.Ciphertext.Impl"/>
+      <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.LogCiphertext.Impl"/>
     </componentInstance>
     <componentInstance name="tag" category="data">
       <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
@@ -4929,7 +4929,7 @@
             <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
           </ownedValue>
         </ownedValue>
-        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.3"/>
+        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.3"/>
       </ownedPropertyAssociation>
       <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
         <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Data_Representation"/>
@@ -4938,7 +4938,7 @@
             <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#/0/@ownedProperty.4/@ownedPropertyType/@ownedLiteral.0"/>
           </ownedValue>
         </ownedValue>
-        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.0"/>
+        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.0"/>
       </ownedPropertyAssociation>
       <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
         <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Base_Type"/>
@@ -4949,7 +4949,7 @@
             </ownedListElement>
           </ownedValue>
         </ownedValue>
-        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.1"/>
+        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.1"/>
       </ownedPropertyAssociation>
       <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
         <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
@@ -4958,7 +4958,7 @@
             <ownedListElement xsi:type="aadl2:IntegerLiteral" value="16"/>
           </ownedValue>
         </ownedValue>
-        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.2"/>
+        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.2"/>
       </ownedPropertyAssociation>
       <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
         <property href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#HAMR.Array_Size_Kind"/>
@@ -4967,9 +4967,9 @@
             <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#/0/@ownedProperty.3/@ownedPropertyType/@ownedLiteral.0"/>
           </ownedValue>
         </ownedValue>
-        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.4"/>
+        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.4"/>
       </ownedPropertyAssociation>
-      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.2"/>
+      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.2"/>
       <index>0</index>
       <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.AuthenticationTag.Impl"/>
     </componentInstance>
@@ -5001,11 +5001,11 @@
         </ownedValue>
         <propertyAssociation href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#/0/@ownedPublicSection/@ownedClassifier.8/@ownedPropertyAssociation.0"/>
       </ownedPropertyAssociation>
-      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.3"/>
+      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.3"/>
       <index>0</index>
       <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_32"/>
     </componentInstance>
-    <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.EncryptedMessage.Impl"/>
+    <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.EncryptedLogMessage.Impl"/>
   </instance:ComponentInstance>
   <instance:ComponentInstance name="Common::Log.Impl" category="data">
     <componentInstance name="timestamp" category="data">
@@ -5449,7 +5449,7 @@
           </ownedValue>
           <propertyAssociation href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#/0/@ownedPublicSection/@ownedClassifier.1/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.0"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.55/@ownedDataSubcomponent.0"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_32"/>
       </componentInstance>
@@ -5481,7 +5481,7 @@
           </ownedValue>
           <propertyAssociation href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#/0/@ownedPublicSection/@ownedClassifier.1/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.1"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.55/@ownedDataSubcomponent.1"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_32"/>
       </componentInstance>
@@ -5513,11 +5513,11 @@
           </ownedValue>
           <propertyAssociation href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#/0/@ownedPublicSection/@ownedClassifier.1/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.2"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.55/@ownedDataSubcomponent.2"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_64"/>
       </componentInstance>
-      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.53/@ownedDataSubcomponent.0"/>
+      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.57/@ownedDataSubcomponent.0"/>
       <index>0</index>
       <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.LogFileMetadata.Impl"/>
     </componentInstance>
@@ -5525,11 +5525,11 @@
       <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
         <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
         <ownedValue>
-          <ownedValue xsi:type="aadl2:IntegerLiteral" value="4100">
+          <ownedValue xsi:type="aadl2:IntegerLiteral" value="4096">
             <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
           </ownedValue>
         </ownedValue>
-        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedPropertyAssociation.0"/>
+        <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedPropertyAssociation.0"/>
       </ownedPropertyAssociation>
       <componentInstance name="nonce" category="data">
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
@@ -5579,7 +5579,7 @@
           </ownedValue>
           <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.42/@ownedPropertyAssociation.4"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.0"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.0"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.Nonce.Impl"/>
       </componentInstance>
@@ -5587,7 +5587,7 @@
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
           <ownedValue>
-            <ownedValue xsi:type="aadl2:IntegerLiteral" value="4068">
+            <ownedValue xsi:type="aadl2:IntegerLiteral" value="4064">
               <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
             </ownedValue>
           </ownedValue>
@@ -5617,7 +5617,7 @@
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
           <ownedValue>
             <ownedValue xsi:type="aadl2:ListValue">
-              <ownedListElement xsi:type="aadl2:IntegerLiteral" value="4068"/>
+              <ownedListElement xsi:type="aadl2:IntegerLiteral" value="4064"/>
             </ownedValue>
           </ownedValue>
           <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.44/@ownedPropertyAssociation.2"/>
@@ -5631,9 +5631,9 @@
           </ownedValue>
           <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.44/@ownedPropertyAssociation.4"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.1"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.1"/>
         <index>0</index>
-        <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.Ciphertext.Impl"/>
+        <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.LogCiphertext.Impl"/>
       </componentInstance>
       <componentInstance name="tag" category="data">
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
@@ -5643,7 +5643,7 @@
               <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.3"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.3"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Data_Representation"/>
@@ -5652,7 +5652,7 @@
               <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#/0/@ownedProperty.4/@ownedPropertyType/@ownedLiteral.0"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.0"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Base_Type"/>
@@ -5663,7 +5663,7 @@
               </ownedListElement>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.1"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.1"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
@@ -5672,7 +5672,7 @@
               <ownedListElement xsi:type="aadl2:IntegerLiteral" value="16"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.2"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.2"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#HAMR.Array_Size_Kind"/>
@@ -5681,9 +5681,9 @@
               <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#/0/@ownedProperty.3/@ownedPropertyType/@ownedLiteral.0"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.46/@ownedPropertyAssociation.4"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.48/@ownedPropertyAssociation.4"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.2"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.2"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.AuthenticationTag.Impl"/>
       </componentInstance>
@@ -5715,13 +5715,13 @@
           </ownedValue>
           <propertyAssociation href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#/0/@ownedPublicSection/@ownedClassifier.1/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.49/@ownedDataSubcomponent.3"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.51/@ownedDataSubcomponent.3"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_32"/>
       </componentInstance>
-      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.53/@ownedDataSubcomponent.1"/>
+      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.57/@ownedDataSubcomponent.1"/>
       <index>0</index>
-      <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.EncryptedMessage.Impl"/>
+      <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.EncryptedLogMessage.Impl"/>
     </componentInstance>
     <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.StoredLogFile.Impl"/>
   </instance:ComponentInstance>
@@ -5759,7 +5759,7 @@
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_32"/>
       </componentInstance>
-      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.61/@ownedDataSubcomponent.0"/>
+      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.65/@ownedDataSubcomponent.0"/>
       <index>0</index>
       <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.MsgHeader.Impl"/>
     </componentInstance>
@@ -5920,7 +5920,7 @@
           <index>0</index>
           <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_32"/>
         </componentInstance>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.59/@ownedDataSubcomponent.0"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.63/@ownedDataSubcomponent.0"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.Request.Impl"/>
       </componentInstance>
@@ -5952,7 +5952,7 @@
           </ownedValue>
           <propertyAssociation href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#/0/@ownedPublicSection/@ownedClassifier.1/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.59/@ownedDataSubcomponent.1"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.63/@ownedDataSubcomponent.1"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_32"/>
       </componentInstance>
@@ -5966,7 +5966,7 @@
           </ownedValue>
           <propertyAssociation href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#/0/@ownedPublicSection/@ownedClassifier.0/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.59/@ownedDataSubcomponent.2"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.63/@ownedDataSubcomponent.2"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Boolean"/>
       </componentInstance>
@@ -5998,7 +5998,7 @@
           </ownedValue>
           <propertyAssociation href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#/0/@ownedPublicSection/@ownedClassifier.1/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.59/@ownedDataSubcomponent.3"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.63/@ownedDataSubcomponent.3"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataType" href="platform:/plugin/org.osate.contribution.sei/resources/packages/Base_Types.aadl#Base_Types.Unsigned_64"/>
       </componentInstance>
@@ -6006,11 +6006,11 @@
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
           <ownedValue>
-            <ownedValue xsi:type="aadl2:IntegerLiteral" value="41200">
+            <ownedValue xsi:type="aadl2:IntegerLiteral" value="41120">
               <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.56/@ownedPropertyAssociation.3"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.60/@ownedPropertyAssociation.3"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Data_Representation"/>
@@ -6019,7 +6019,7 @@
               <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#/0/@ownedProperty.4/@ownedPropertyType/@ownedLiteral.0"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.56/@ownedPropertyAssociation.0"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.60/@ownedPropertyAssociation.0"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Base_Type"/>
@@ -6030,7 +6030,7 @@
               </ownedListElement>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.56/@ownedPropertyAssociation.1"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.60/@ownedPropertyAssociation.1"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
@@ -6039,7 +6039,7 @@
               <ownedListElement xsi:type="aadl2:IntegerLiteral" value="10"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.56/@ownedPropertyAssociation.2"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.60/@ownedPropertyAssociation.2"/>
         </ownedPropertyAssociation>
         <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
           <property href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#HAMR.Array_Size_Kind"/>
@@ -6048,13 +6048,13 @@
               <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#/0/@ownedProperty.3/@ownedPropertyType/@ownedLiteral.0"/>
             </ownedValue>
           </ownedValue>
-          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.56/@ownedPropertyAssociation.4"/>
+          <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.60/@ownedPropertyAssociation.4"/>
         </ownedPropertyAssociation>
-        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.59/@ownedDataSubcomponent.4"/>
+        <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.63/@ownedDataSubcomponent.4"/>
         <index>0</index>
         <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.EncryptedResponseLog.Impl"/>
       </componentInstance>
-      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.61/@ownedDataSubcomponent.1"/>
+      <subcomponent xsi:type="aadl2:DataSubcomponent" href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.65/@ownedDataSubcomponent.1"/>
       <index>0</index>
       <classifier xsi:type="aadl2:DataImplementation" href="../Common.aadl#Common.EncryptedResponse.Impl"/>
     </componentInstance>
@@ -6068,7 +6068,7 @@
           <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#/0/@ownedProperty.4/@ownedPropertyType/@ownedLiteral.0"/>
         </ownedValue>
       </ownedValue>
-      <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.0"/>
+      <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.0"/>
     </ownedPropertyAssociation>
     <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
       <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Base_Type"/>
@@ -6079,7 +6079,7 @@
           </ownedListElement>
         </ownedValue>
       </ownedValue>
-      <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.1"/>
+      <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.1"/>
     </ownedPropertyAssociation>
     <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
       <property href="platform:/plugin/org.osate.contribution.sei/resources/properties/Data_Model.aadl#Data_Model.Dimension"/>
@@ -6088,16 +6088,16 @@
           <ownedListElement xsi:type="aadl2:IntegerLiteral" value="100"/>
         </ownedValue>
       </ownedValue>
-      <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.2"/>
+      <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.2"/>
     </ownedPropertyAssociation>
     <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
       <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Memory_Properties.aadl#Memory_Properties.Data_Size"/>
       <ownedValue>
-        <ownedValue xsi:type="aadl2:IntegerLiteral" value="412000">
+        <ownedValue xsi:type="aadl2:IntegerLiteral" value="411200">
           <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.15/@ownedLiteral.1"/>
         </ownedValue>
       </ownedValue>
-      <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.3"/>
+      <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.3"/>
     </ownedPropertyAssociation>
     <ownedPropertyAssociation xsi:type="instance:PropertyAssociationInstance">
       <property href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#HAMR.Array_Size_Kind"/>
@@ -6106,7 +6106,7 @@
           <namedValue xsi:type="aadl2:EnumerationLiteral" href="platform:/plugin/org.sireum.aadl.osate.hamr/resources/HAMR.aadl#/0/@ownedProperty.3/@ownedPropertyType/@ownedLiteral.0"/>
         </ownedValue>
       </ownedValue>
-      <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.54/@ownedPropertyAssociation.4"/>
+      <propertyAssociation href="../Common.aadl#/0/@ownedPublicSection/@ownedClassifier.58/@ownedPropertyAssociation.4"/>
     </ownedPropertyAssociation>
     <classifier xsi:type="aadl2:DataType" href="../Common.aadl#Common.EncryptedLogArray"/>
   </instance:ComponentInstance>

@@ -7,7 +7,7 @@ void cpuSw_wifiDriver_wifiDriver_wifiDriver_notify(microkit_channel channel);
 void cpuSw_wifiDriver_wifiDriver_wifiDriver_timeTriggered(void);
 
 volatile sb_queue_Common_OutgoingWifiMessage_Impl_1_t *wifiSend_queue_1;
-volatile sb_queue_Common_EncryptedMessage_Impl_1_t *HMD_log_queue_1;
+volatile sb_queue_Common_EncryptedLogMessage_Impl_1_t *HMD_log_queue_1;
 volatile sb_queue_Common_AnalysisRequest_Impl_1_t *analysis_request_queue_1;
 volatile sb_queue_Common_IncomingWifiMessage_Impl_1_t *wifiRecv_queue_1;
 sb_queue_Common_IncomingWifiMessage_Impl_1_Recv_t wifiRecv_recv_queue;
@@ -24,8 +24,8 @@ bool put_wifiSend(const Common_OutgoingWifiMessage_Impl *data) {
   return true;
 }
 
-bool put_HMD_log(const Common_EncryptedMessage_Impl *data) {
-  sb_queue_Common_EncryptedMessage_Impl_1_enqueue((sb_queue_Common_EncryptedMessage_Impl_1_t *) HMD_log_queue_1, (Common_EncryptedMessage_Impl *) data);
+bool put_HMD_log(const Common_EncryptedLogMessage_Impl *data) {
+  sb_queue_Common_EncryptedLogMessage_Impl_1_enqueue((sb_queue_Common_EncryptedLogMessage_Impl_1_t *) HMD_log_queue_1, (Common_EncryptedLogMessage_Impl *) data);
 
   return true;
 }
@@ -90,7 +90,7 @@ void init(void) {
 
   sb_queue_Common_OutgoingWifiMessage_Impl_1_init((sb_queue_Common_OutgoingWifiMessage_Impl_1_t *) wifiSend_queue_1);
 
-  sb_queue_Common_EncryptedMessage_Impl_1_init((sb_queue_Common_EncryptedMessage_Impl_1_t *) HMD_log_queue_1);
+  sb_queue_Common_EncryptedLogMessage_Impl_1_init((sb_queue_Common_EncryptedLogMessage_Impl_1_t *) HMD_log_queue_1);
 
   sb_queue_Common_AnalysisRequest_Impl_1_init((sb_queue_Common_AnalysisRequest_Impl_1_t *) analysis_request_queue_1);
 

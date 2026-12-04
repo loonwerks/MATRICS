@@ -10,20 +10,20 @@ verus! {
   #[derive(Debug, Clone, Copy, PartialEq, Eq)]
   pub struct IncomingWifiMessage_Impl {
     pub header: IncomingWifiHeader_Impl,
-    pub payload: EncryptedMessage_Impl,
+    pub payload: EncryptedLogMessage_Impl,
   }
 
   impl Default for IncomingWifiMessage_Impl {
     fn default() -> Self
     {
-      Self { header: Common::IncomingWifiHeader_Impl::default(), payload: Common::EncryptedMessage_Impl::default() }
+      Self { header: Common::IncomingWifiHeader_Impl::default(), payload: Common::EncryptedLogMessage_Impl::default() }
     }
   }
 
 }
 
 // Memory layout as HAMR computes it
-const _: () = assert!(core::mem::size_of::<IncomingWifiMessage_Impl>() == 4360);
+const _: () = assert!(core::mem::size_of::<IncomingWifiMessage_Impl>() == 4356);
 const _: () = assert!(core::mem::align_of::<IncomingWifiMessage_Impl>() == 4);
 const _: () = assert!(core::mem::offset_of!(IncomingWifiMessage_Impl, header) == 0);
 const _: () = assert!(core::mem::offset_of!(IncomingWifiMessage_Impl, payload) == 260);

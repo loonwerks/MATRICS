@@ -34,12 +34,12 @@ public
 			exists i in allow_list, i = src;
 
 		uninterpreted AES_128_GCM_DECRYPTS_LOG(
-			message: Common::EncryptedMessage.Impl,
+			message: Common::EncryptedLogMessage.Impl,
 			decrypted: Common::Log.Impl): bool;
 
 		uninterpreted AES_128_GCM_ENCRYPTS_RESPONSE(
 			response: Common::Response.Impl,
-			encrypted: Common::EncryptedMessage.Impl): bool;
+			encrypted: Common::EncryptedResponseMessage.Impl): bool;
 			
 		const NULL_HMD_POSITION: Common::HMDPosition.Impl = Common::HMDPosition.Impl
 			{positionX = 0;
@@ -93,12 +93,12 @@ public
 				src == u32"3232235880";
 
 			def AES_128_GCM_DECRYPTS_LOG(
-				message: Common::EncryptedMessage.Impl,
+				message: Common::EncryptedLogMessage.Impl,
 				decrypted: Common::Log.Impl): Base_Types::Boolean;
 
 			def AES_128_GCM_ENCRYPTS_RESPONSE(
 				response: Common::Response.Impl,
-				encrypted: Common::EncryptedMessage.Impl): Base_Types::Boolean;
+				encrypted: Common::EncryptedResponseMessage.Impl): Base_Types::Boolean;
 
 			def IS_NULL_HMD_POSITION(
 				position: Common::HMDPosition.Impl): Base_Types::Boolean :=

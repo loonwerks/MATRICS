@@ -90,7 +90,7 @@ UTIL_OBJS :=
 
 TYPE_OBJS := \
 	sb_queue_Common_OutgoingWifiMessage_Impl_1.o \
-	sb_queue_Common_EncryptedMessage_Impl_1.o \
+	sb_queue_Common_EncryptedLogMessage_Impl_1.o \
 	sb_queue_Common_AnalysisRequest_Impl_1.o \
 	sb_queue_Common_IncomingWifiMessage_Impl_1.o \
 	sb_queue_Common_DummyMessage_Impl_1.o \

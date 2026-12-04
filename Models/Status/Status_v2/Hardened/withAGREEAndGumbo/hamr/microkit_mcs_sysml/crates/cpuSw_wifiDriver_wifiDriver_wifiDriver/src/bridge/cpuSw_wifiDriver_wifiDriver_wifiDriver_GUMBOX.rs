@@ -33,7 +33,7 @@ pub fn initialize_defaultAlert(alert_cmd: bool) -> bool
   */
 pub fn initialize_IEP_Guar(
   alert_cmd: bool,
-  api_HMD_log: Option<Common::EncryptedMessage_Impl>,
+  api_HMD_log: Option<Common::EncryptedLogMessage_Impl>,
   api_analysis_request: Option<Common::AnalysisRequest_Impl>,
   api_wifiSend: Option<Common::OutgoingWifiMessage_Impl>) -> bool
 {
@@ -49,7 +49,7 @@ pub fn initialize_IEP_Guar(
   */
 pub fn initialize_IEP_Post(
   alert_cmd: bool,
-  api_HMD_log: Option<Common::EncryptedMessage_Impl>,
+  api_HMD_log: Option<Common::EncryptedLogMessage_Impl>,
   api_analysis_request: Option<Common::AnalysisRequest_Impl>,
   api_wifiSend: Option<Common::OutgoingWifiMessage_Impl>) -> bool
 {
@@ -194,7 +194,7 @@ pub fn compute_CEP_Post(
   api_alert_in: Option<u8>,
   api_analysis_report: Option<Common::OutgoingWifiMessage_Impl>,
   api_wifiRecv: Option<Common::IncomingWifiMessage_Impl>,
-  api_HMD_log: Option<Common::EncryptedMessage_Impl>,
+  api_HMD_log: Option<Common::EncryptedLogMessage_Impl>,
   api_analysis_request: Option<Common::AnalysisRequest_Impl>,
   api_wifiSend: Option<Common::OutgoingWifiMessage_Impl>) -> bool
 {

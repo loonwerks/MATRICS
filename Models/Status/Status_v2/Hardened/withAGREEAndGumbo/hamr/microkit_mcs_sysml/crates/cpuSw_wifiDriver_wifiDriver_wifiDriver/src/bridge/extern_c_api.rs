@@ -17,7 +17,7 @@ extern "C" {
   fn get_analysis_report_num_invalid() -> u64;
   fn get_alert_in() -> bool;
   fn put_wifiSend(value: *mut Common::OutgoingWifiMessage_Impl) -> bool;
-  fn put_HMD_log(value: *mut Common::EncryptedMessage_Impl) -> bool;
+  fn put_HMD_log(value: *mut Common::EncryptedLogMessage_Impl) -> bool;
   fn put_analysis_request(value: *mut Common::AnalysisRequest_Impl) -> bool;
 }
 
@@ -73,10 +73,10 @@ pub fn unsafe_put_wifiSend(value: &Common::OutgoingWifiMessage_Impl) -> bool
   }
 }
 
-pub fn unsafe_put_HMD_log(value: &Common::EncryptedMessage_Impl) -> bool
+pub fn unsafe_put_HMD_log(value: &Common::EncryptedLogMessage_Impl) -> bool
 {
   unsafe {
-    return put_HMD_log(value as *const Common::EncryptedMessage_Impl as *mut Common::EncryptedMessage_Impl);
+    return put_HMD_log(value as *const Common::EncryptedLogMessage_Impl as *mut Common::EncryptedLogMessage_Impl);
   }
 }
 
@@ -100,7 +100,7 @@ lazy_static::lazy_static! {
   pub static ref IN_analysis_report: Mutex<Option<Common::OutgoingWifiMessage_Impl>> = Mutex::new(None);
   pub static ref IN_alert_in: Mutex<Option<u8>> = Mutex::new(None);
   pub static ref OUT_wifiSend: Mutex<Option<Common::OutgoingWifiMessage_Impl>> = Mutex::new(None);
-  pub static ref OUT_HMD_log: Mutex<Option<Common::EncryptedMessage_Impl>> = Mutex::new(None);
+  pub static ref OUT_HMD_log: Mutex<Option<Common::EncryptedLogMessage_Impl>> = Mutex::new(None);
   pub static ref OUT_analysis_request: Mutex<Option<Common::AnalysisRequest_Impl>> = Mutex::new(None);
 }
 
@@ -179,7 +179,7 @@ pub fn put_wifiSend(value: *mut Common::OutgoingWifiMessage_Impl) -> bool
 }
 
 #[cfg(test)]
-pub fn put_HMD_log(value: *mut Common::EncryptedMessage_Impl) -> bool
+pub fn put_HMD_log(value: *mut Common::EncryptedLogMessage_Impl) -> bool
 {
   unsafe {
     *OUT_HMD_log.lock().unwrap_or_else(|e| e.into_inner()) = Some(*value);

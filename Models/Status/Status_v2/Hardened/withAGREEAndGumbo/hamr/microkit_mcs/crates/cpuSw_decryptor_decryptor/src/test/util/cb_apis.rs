@@ -54,7 +54,7 @@ testInitializeCB_macro {
   *
   * @param api_HMD_log_in incoming event data port
   */
-pub fn testComputeCB(api_HMD_log_in: Option<Common::EncryptedMessage_Impl>) -> HarnessResult
+pub fn testComputeCB(api_HMD_log_in: Option<Common::EncryptedLogMessage_Impl>) -> HarnessResult
 {
   // Initialize the app
   crate::cpuSw_decryptor_decryptor_initialize();

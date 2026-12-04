@@ -32,7 +32,7 @@ bool alert_in_is_empty(void);
 bool get_alert_in_poll(sb_event_counter_t *numDropped);
 bool get_alert_in();
 bool put_wifiSend(const Common_OutgoingWifiMessage_Impl *data);
-bool put_HMD_log(const Common_EncryptedMessage_Impl *data);
+bool put_HMD_log(const Common_EncryptedLogMessage_Impl *data);
 bool put_analysis_request(const Common_AnalysisRequest_Impl *data);
 bool wifiRecv_is_empty(void);
 bool get_wifiRecv_poll(sb_event_counter_t *numDropped, Common_IncomingWifiMessage_Impl *data);

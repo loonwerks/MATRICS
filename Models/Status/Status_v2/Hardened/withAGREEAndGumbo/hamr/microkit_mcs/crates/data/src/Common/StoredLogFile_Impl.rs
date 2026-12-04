@@ -10,20 +10,20 @@ verus! {
   #[derive(Debug, Clone, Copy, PartialEq, Eq)]
   pub struct StoredLogFile_Impl {
     pub metadata: LogFileMetadata_Impl,
-    pub encryptedLog: EncryptedMessage_Impl,
+    pub encryptedLog: EncryptedLogMessage_Impl,
   }
 
   impl Default for StoredLogFile_Impl {
     fn default() -> Self
     {
-      Self { metadata: Common::LogFileMetadata_Impl::default(), encryptedLog: Common::EncryptedMessage_Impl::default() }
+      Self { metadata: Common::LogFileMetadata_Impl::default(), encryptedLog: Common::EncryptedLogMessage_Impl::default() }
     }
   }
 
 }
 
 // Memory layout as HAMR computes it
-const _: () = assert!(core::mem::size_of::<StoredLogFile_Impl>() == 4120);
+const _: () = assert!(core::mem::size_of::<StoredLogFile_Impl>() == 4112);
 const _: () = assert!(core::mem::align_of::<StoredLogFile_Impl>() == 8);
 const _: () = assert!(core::mem::offset_of!(StoredLogFile_Impl, metadata) == 0);
 const _: () = assert!(core::mem::offset_of!(StoredLogFile_Impl, encryptedLog) == 16);

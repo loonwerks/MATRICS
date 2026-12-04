@@ -281,20 +281,33 @@ public
 	data implementation Nonce.Impl
 	end Nonce.Impl;
 	
-	data Ciphertext
+	data LogCiphertext
 		properties
 			Data_Model::Data_Representation => Array;
 			Data_Model::Base_Type => (classifier (Base_Types::Unsigned_8));
-			Data_Model::Dimension => (4068);
-			-- Fixed 4096-byte encrypted frame minus 12-byte nonce and 16-byte tag:
-			-- 4096 - 12 - 16 = 4068 bytes of ciphertext. This accommodates the
-			-- bounded Response.Impl payload and its serialization overhead.
-			Memory_Properties::Data_Size => 4068 Bytes;
+			Data_Model::Dimension => (4064);
+			-- 4096-byte encrypted log message minus 12-byte nonce, 16-byte tag,
+			-- and 4-byte ciphertext length = 4064 bytes of ciphertext.
+			Memory_Properties::Data_Size => 4064 Bytes;
 			HAMR::Array_Size_Kind => Fixed;
-	end Ciphertext;
+	end LogCiphertext;
 	
-	data implementation Ciphertext.Impl
-	end Ciphertext.Impl;
+	data implementation LogCiphertext.Impl
+	end LogCiphertext.Impl;
+
+	data ResponseCiphertext
+		properties
+			Data_Model::Data_Representation => Array;
+			Data_Model::Base_Type => (classifier (Base_Types::Unsigned_8));
+			Data_Model::Dimension => (24544);
+			-- 0x6000-byte response frame minus 12-byte nonce, 16-byte tag,
+			-- and 4-byte ciphertext length = 24544 bytes of ciphertext.
+			Memory_Properties::Data_Size => 24544 Bytes;
+			HAMR::Array_Size_Kind => Fixed;
+	end ResponseCiphertext;
+
+	data implementation ResponseCiphertext.Impl
+	end ResponseCiphertext.Impl;
 
 	data AuthenticationTag
 		properties
@@ -308,19 +321,33 @@ public
 	data implementation AuthenticationTag.Impl
 	end AuthenticationTag.Impl;
 
-	data EncryptedMessage
-	end EncryptedMessage;
+	data EncryptedLogMessage
+	end EncryptedLogMessage;
 
-	data implementation EncryptedMessage.Impl
+	data implementation EncryptedLogMessage.Impl
 		subcomponents
 			nonce: data Nonce.Impl;
-			ciphertext: data Ciphertext.Impl;
+			ciphertext: data LogCiphertext.Impl;
 			tag: data AuthenticationTag.Impl;
 			ciphertext_len: data Base_Types::Unsigned_32;
 		properties
-			-- 12-byte nonce + 4068-byte ciphertext + 16-byte tag + 4-byte ciphertext_len = 4100 bytes.
-			Memory_Properties::Data_Size => 4100 Bytes;
-	end EncryptedMessage.Impl;
+			-- 12-byte nonce + 4064-byte ciphertext + 16-byte tag + 4-byte ciphertext_len = 4096 bytes.
+			Memory_Properties::Data_Size => 4096 Bytes;
+	end EncryptedLogMessage.Impl;
+
+	data EncryptedResponseMessage
+	end EncryptedResponseMessage;
+
+	data implementation EncryptedResponseMessage.Impl
+		subcomponents
+			nonce: data Nonce.Impl;
+			ciphertext: data ResponseCiphertext.Impl;
+			tag: data AuthenticationTag.Impl;
+			ciphertext_len: data Base_Types::Unsigned_32;
+		properties
+			-- 12-byte nonce + 24544-byte ciphertext + 16-byte tag + 4-byte length = 0x6000 bytes.
+			Memory_Properties::Data_Size => 24576 Bytes;
+	end EncryptedResponseMessage.Impl;
 
 	-- Plaintext fields used to construct and index the filename for one encrypted
 	-- HMD log. A representative filename is
@@ -345,7 +372,7 @@ public
 	data implementation StoredLogFile.Impl
 		subcomponents
 			metadata: data LogFileMetadata.Impl;
-			encryptedLog: data EncryptedMessage.Impl;
+			encryptedLog: data EncryptedLogMessage.Impl;
 	end StoredLogFile.Impl;
 
 	data EncryptedLogArray
@@ -353,11 +380,11 @@ public
 			Data_Model::Data_Representation => Array;
 			Data_Model::Base_Type => (classifier (StoredLogFile.Impl));
 			Data_Model::Dimension => (100);
-			-- StoredLogFile.Impl is 4200 bytes: 16-byte metadata plus 4100-byte
-			-- encrypted frame plus 4-bytes of padding. Therefore, 100 files * 4200 bytes = 411600 bytes.
+			-- StoredLogFile.Impl is 4112 bytes: 16-byte metadata plus a 4096-byte
+			-- encrypted log message. Therefore, 100 files * 4112 bytes = 411200 bytes.
 			-- This array models on-disk data accessed by dataStorage; it is not
 			-- transmitted as a port message.
-			Memory_Properties::Data_Size => 412000 Bytes;
+			Memory_Properties::Data_Size => 411200 Bytes;
 			HAMR::Array_Size_Kind => Fixed;
 	end EncryptedLogArray;
 
@@ -371,10 +398,8 @@ public
 			Data_Model::Data_Representation => Array;
 			Data_Model::Base_Type => (classifier (StoredLogFile.Impl));
 			Data_Model::Dimension => (MATRICS_Properties::MAX_LOGS_PER_RESPONSE);
-			-- StoredLogFile.Impl records is 4116 bytes: 16-byte metadata
-			-- plus 4100-byte encrypted frame plus 4-bytes of padding. Therefore, 
-			-- MAX_LOGS_PER_RESPONSE (10) * 4200 = 41200 bytes.
-			Memory_Properties::Data_Size => 41200 Bytes;
+			-- MAX_LOGS_PER_RESPONSE (10) * 4112-byte StoredLogFile.Impl = 41120 bytes.
+			Memory_Properties::Data_Size => 41120 Bytes;
 			HAMR::Array_Size_Kind => Fixed;
 	end EncryptedResponseLog;
 
@@ -434,7 +459,7 @@ public
 	data implementation IncomingWifiMessage.Impl
 		subcomponents
 			header: data IncomingWifiHeader.Impl;
-			payload: data EncryptedMessage.Impl;
+			payload: data EncryptedLogMessage.Impl;
 	end IncomingWifiMessage.Impl;
 	
 	data OutgoingWifiMessage
@@ -443,7 +468,7 @@ public
 	data implementation OutgoingWifiMessage.Impl
 		subcomponents
 			header: data MsgHeader.Impl;
-			payload: data EncryptedMessage.Impl;
+			payload: data EncryptedResponseMessage.Impl;
 	end OutgoingWifiMessage.Impl;
 		
 end Common;

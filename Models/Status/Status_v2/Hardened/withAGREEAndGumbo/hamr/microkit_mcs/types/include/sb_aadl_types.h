@@ -121,18 +121,18 @@ static inline bool Common_Nonce_Impl_is_valid(const Common_Nonce_Impl *v) {
   return true;
 }
 
-#define Common_Ciphertext_Impl_DIM_0 4068
+#define Common_LogCiphertext_Impl_DIM_0 4064
 
-typedef uint8_t Common_Ciphertext_Impl [Common_Ciphertext_Impl_DIM_0];
+typedef uint8_t Common_LogCiphertext_Impl [Common_LogCiphertext_Impl_DIM_0];
 
-#define Common_Ciphertext_Impl_BYTE_SIZE (sizeof(Common_Ciphertext_Impl))
+#define Common_LogCiphertext_Impl_BYTE_SIZE (sizeof(Common_LogCiphertext_Impl))
 
-_Static_assert(sizeof(Common_Ciphertext_Impl) == 4068, "Common_Ciphertext_Impl: memory layout differs from HAMR's");
-_Static_assert(_Alignof(Common_Ciphertext_Impl) == 1, "Common_Ciphertext_Impl: memory layout differs from HAMR's");
+_Static_assert(sizeof(Common_LogCiphertext_Impl) == 4064, "Common_LogCiphertext_Impl: memory layout differs from HAMR's");
+_Static_assert(_Alignof(Common_LogCiphertext_Impl) == 1, "Common_LogCiphertext_Impl: memory layout differs from HAMR's");
 
 
-static inline bool Common_Ciphertext_Impl_is_valid(const Common_Ciphertext_Impl *v) {
-  for (size_t i = 0; i < Common_Ciphertext_Impl_DIM_0; i++) {
+static inline bool Common_LogCiphertext_Impl_is_valid(const Common_LogCiphertext_Impl *v) {
+  for (size_t i = 0; i < Common_LogCiphertext_Impl_DIM_0; i++) {
     if (!uint8_t_is_valid(&(*v)[i])) {
       return false;
     }
@@ -152,6 +152,25 @@ _Static_assert(_Alignof(Common_AuthenticationTag_Impl) == 1, "Common_Authenticat
 
 static inline bool Common_AuthenticationTag_Impl_is_valid(const Common_AuthenticationTag_Impl *v) {
   for (size_t i = 0; i < Common_AuthenticationTag_Impl_DIM_0; i++) {
+    if (!uint8_t_is_valid(&(*v)[i])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+#define Common_ResponseCiphertext_Impl_DIM_0 24544
+
+typedef uint8_t Common_ResponseCiphertext_Impl [Common_ResponseCiphertext_Impl_DIM_0];
+
+#define Common_ResponseCiphertext_Impl_BYTE_SIZE (sizeof(Common_ResponseCiphertext_Impl))
+
+_Static_assert(sizeof(Common_ResponseCiphertext_Impl) == 24544, "Common_ResponseCiphertext_Impl: memory layout differs from HAMR's");
+_Static_assert(_Alignof(Common_ResponseCiphertext_Impl) == 1, "Common_ResponseCiphertext_Impl: memory layout differs from HAMR's");
+
+
+static inline bool Common_ResponseCiphertext_Impl_is_valid(const Common_ResponseCiphertext_Impl *v) {
+  for (size_t i = 0; i < Common_ResponseCiphertext_Impl_DIM_0; i++) {
     if (!uint8_t_is_valid(&(*v)[i])) {
       return false;
     }
@@ -286,23 +305,44 @@ static inline bool Common_shortText_is_valid(const Common_shortText *v) {
   return true;
 }
 
-typedef struct Common_EncryptedMessage_Impl {
+typedef struct Common_EncryptedLogMessage_Impl {
   Common_Nonce_Impl nonce;
-  Common_Ciphertext_Impl ciphertext;
+  Common_LogCiphertext_Impl ciphertext;
   Common_AuthenticationTag_Impl tag;
   uint32_t ciphertext_len;
-} Common_EncryptedMessage_Impl;
+} Common_EncryptedLogMessage_Impl;
 
-_Static_assert(sizeof(Common_EncryptedMessage_Impl) == 4100, "Common_EncryptedMessage_Impl: memory layout differs from HAMR's");
-_Static_assert(_Alignof(Common_EncryptedMessage_Impl) == 4, "Common_EncryptedMessage_Impl: memory layout differs from HAMR's");
-_Static_assert(offsetof(Common_EncryptedMessage_Impl, nonce) == 0, "Common_EncryptedMessage_Impl: memory layout differs from HAMR's");
-_Static_assert(offsetof(Common_EncryptedMessage_Impl, ciphertext) == 12, "Common_EncryptedMessage_Impl: memory layout differs from HAMR's");
-_Static_assert(offsetof(Common_EncryptedMessage_Impl, tag) == 4080, "Common_EncryptedMessage_Impl: memory layout differs from HAMR's");
-_Static_assert(offsetof(Common_EncryptedMessage_Impl, ciphertext_len) == 4096, "Common_EncryptedMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(sizeof(Common_EncryptedLogMessage_Impl) == 4096, "Common_EncryptedLogMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(_Alignof(Common_EncryptedLogMessage_Impl) == 4, "Common_EncryptedLogMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(Common_EncryptedLogMessage_Impl, nonce) == 0, "Common_EncryptedLogMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(Common_EncryptedLogMessage_Impl, ciphertext) == 12, "Common_EncryptedLogMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(Common_EncryptedLogMessage_Impl, tag) == 4076, "Common_EncryptedLogMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(Common_EncryptedLogMessage_Impl, ciphertext_len) == 4092, "Common_EncryptedLogMessage_Impl: memory layout differs from HAMR's");
 
-static inline bool Common_EncryptedMessage_Impl_is_valid(const Common_EncryptedMessage_Impl *v) {
+static inline bool Common_EncryptedLogMessage_Impl_is_valid(const Common_EncryptedLogMessage_Impl *v) {
   return Common_Nonce_Impl_is_valid(&v->nonce) &&
-                  Common_Ciphertext_Impl_is_valid(&v->ciphertext) &&
+                  Common_LogCiphertext_Impl_is_valid(&v->ciphertext) &&
+                  Common_AuthenticationTag_Impl_is_valid(&v->tag) &&
+                  uint32_t_is_valid(&v->ciphertext_len);
+}
+
+typedef struct Common_EncryptedResponseMessage_Impl {
+  Common_Nonce_Impl nonce;
+  Common_ResponseCiphertext_Impl ciphertext;
+  Common_AuthenticationTag_Impl tag;
+  uint32_t ciphertext_len;
+} Common_EncryptedResponseMessage_Impl;
+
+_Static_assert(sizeof(Common_EncryptedResponseMessage_Impl) == 24576, "Common_EncryptedResponseMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(_Alignof(Common_EncryptedResponseMessage_Impl) == 4, "Common_EncryptedResponseMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(Common_EncryptedResponseMessage_Impl, nonce) == 0, "Common_EncryptedResponseMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(Common_EncryptedResponseMessage_Impl, ciphertext) == 12, "Common_EncryptedResponseMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(Common_EncryptedResponseMessage_Impl, tag) == 24556, "Common_EncryptedResponseMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(Common_EncryptedResponseMessage_Impl, ciphertext_len) == 24572, "Common_EncryptedResponseMessage_Impl: memory layout differs from HAMR's");
+
+static inline bool Common_EncryptedResponseMessage_Impl_is_valid(const Common_EncryptedResponseMessage_Impl *v) {
+  return Common_Nonce_Impl_is_valid(&v->nonce) &&
+                  Common_ResponseCiphertext_Impl_is_valid(&v->ciphertext) &&
                   Common_AuthenticationTag_Impl_is_valid(&v->tag) &&
                   uint32_t_is_valid(&v->ciphertext_len);
 }
@@ -356,34 +396,34 @@ static inline bool Common_IncomingWifiHeader_Impl_is_valid(const Common_Incoming
                   uint32_t_is_valid(&v->client);
 }
 
-typedef struct Common_OutgoingWifiMessage_Impl {
-  Common_MsgHeader_Impl header;
-  Common_EncryptedMessage_Impl payload;
-} Common_OutgoingWifiMessage_Impl;
-
-_Static_assert(sizeof(Common_OutgoingWifiMessage_Impl) == 4104, "Common_OutgoingWifiMessage_Impl: memory layout differs from HAMR's");
-_Static_assert(_Alignof(Common_OutgoingWifiMessage_Impl) == 4, "Common_OutgoingWifiMessage_Impl: memory layout differs from HAMR's");
-_Static_assert(offsetof(Common_OutgoingWifiMessage_Impl, header) == 0, "Common_OutgoingWifiMessage_Impl: memory layout differs from HAMR's");
-_Static_assert(offsetof(Common_OutgoingWifiMessage_Impl, payload) == 4, "Common_OutgoingWifiMessage_Impl: memory layout differs from HAMR's");
-
-static inline bool Common_OutgoingWifiMessage_Impl_is_valid(const Common_OutgoingWifiMessage_Impl *v) {
-  return Common_MsgHeader_Impl_is_valid(&v->header) &&
-                  Common_EncryptedMessage_Impl_is_valid(&v->payload);
-}
-
 typedef struct Common_StoredLogFile_Impl {
   Common_LogFileMetadata_Impl metadata;
-  Common_EncryptedMessage_Impl encryptedLog;
+  Common_EncryptedLogMessage_Impl encryptedLog;
 } Common_StoredLogFile_Impl;
 
-_Static_assert(sizeof(Common_StoredLogFile_Impl) == 4120, "Common_StoredLogFile_Impl: memory layout differs from HAMR's");
+_Static_assert(sizeof(Common_StoredLogFile_Impl) == 4112, "Common_StoredLogFile_Impl: memory layout differs from HAMR's");
 _Static_assert(_Alignof(Common_StoredLogFile_Impl) == 8, "Common_StoredLogFile_Impl: memory layout differs from HAMR's");
 _Static_assert(offsetof(Common_StoredLogFile_Impl, metadata) == 0, "Common_StoredLogFile_Impl: memory layout differs from HAMR's");
 _Static_assert(offsetof(Common_StoredLogFile_Impl, encryptedLog) == 16, "Common_StoredLogFile_Impl: memory layout differs from HAMR's");
 
 static inline bool Common_StoredLogFile_Impl_is_valid(const Common_StoredLogFile_Impl *v) {
   return Common_LogFileMetadata_Impl_is_valid(&v->metadata) &&
-                  Common_EncryptedMessage_Impl_is_valid(&v->encryptedLog);
+                  Common_EncryptedLogMessage_Impl_is_valid(&v->encryptedLog);
+}
+
+typedef struct Common_OutgoingWifiMessage_Impl {
+  Common_MsgHeader_Impl header;
+  Common_EncryptedResponseMessage_Impl payload;
+} Common_OutgoingWifiMessage_Impl;
+
+_Static_assert(sizeof(Common_OutgoingWifiMessage_Impl) == 24580, "Common_OutgoingWifiMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(_Alignof(Common_OutgoingWifiMessage_Impl) == 4, "Common_OutgoingWifiMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(Common_OutgoingWifiMessage_Impl, header) == 0, "Common_OutgoingWifiMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(offsetof(Common_OutgoingWifiMessage_Impl, payload) == 4, "Common_OutgoingWifiMessage_Impl: memory layout differs from HAMR's");
+
+static inline bool Common_OutgoingWifiMessage_Impl_is_valid(const Common_OutgoingWifiMessage_Impl *v) {
+  return Common_MsgHeader_Impl_is_valid(&v->header) &&
+                  Common_EncryptedResponseMessage_Impl_is_valid(&v->payload);
 }
 
 typedef struct Common_Log_Impl {
@@ -415,17 +455,17 @@ static inline bool Common_Log_Impl_is_valid(const Common_Log_Impl *v) {
 
 typedef struct Common_IncomingWifiMessage_Impl {
   Common_IncomingWifiHeader_Impl header;
-  Common_EncryptedMessage_Impl payload;
+  Common_EncryptedLogMessage_Impl payload;
 } Common_IncomingWifiMessage_Impl;
 
-_Static_assert(sizeof(Common_IncomingWifiMessage_Impl) == 4360, "Common_IncomingWifiMessage_Impl: memory layout differs from HAMR's");
+_Static_assert(sizeof(Common_IncomingWifiMessage_Impl) == 4356, "Common_IncomingWifiMessage_Impl: memory layout differs from HAMR's");
 _Static_assert(_Alignof(Common_IncomingWifiMessage_Impl) == 4, "Common_IncomingWifiMessage_Impl: memory layout differs from HAMR's");
 _Static_assert(offsetof(Common_IncomingWifiMessage_Impl, header) == 0, "Common_IncomingWifiMessage_Impl: memory layout differs from HAMR's");
 _Static_assert(offsetof(Common_IncomingWifiMessage_Impl, payload) == 260, "Common_IncomingWifiMessage_Impl: memory layout differs from HAMR's");
 
 static inline bool Common_IncomingWifiMessage_Impl_is_valid(const Common_IncomingWifiMessage_Impl *v) {
   return Common_IncomingWifiHeader_Impl_is_valid(&v->header) &&
-                  Common_EncryptedMessage_Impl_is_valid(&v->payload);
+                  Common_EncryptedLogMessage_Impl_is_valid(&v->payload);
 }
 
 #define Common_EncryptedResponseLog_Impl_DIM_0 10
@@ -434,7 +474,7 @@ typedef Common_StoredLogFile_Impl Common_EncryptedResponseLog_Impl [Common_Encry
 
 #define Common_EncryptedResponseLog_Impl_BYTE_SIZE (sizeof(Common_EncryptedResponseLog_Impl))
 
-_Static_assert(sizeof(Common_EncryptedResponseLog_Impl) == 41200, "Common_EncryptedResponseLog_Impl: memory layout differs from HAMR's");
+_Static_assert(sizeof(Common_EncryptedResponseLog_Impl) == 41120, "Common_EncryptedResponseLog_Impl: memory layout differs from HAMR's");
 _Static_assert(_Alignof(Common_EncryptedResponseLog_Impl) == 8, "Common_EncryptedResponseLog_Impl: memory layout differs from HAMR's");
 
 
@@ -453,7 +493,7 @@ typedef Common_StoredLogFile_Impl Common_EncryptedLogArray_Impl [Common_Encrypte
 
 #define Common_EncryptedLogArray_Impl_BYTE_SIZE (sizeof(Common_EncryptedLogArray_Impl))
 
-_Static_assert(sizeof(Common_EncryptedLogArray_Impl) == 412000, "Common_EncryptedLogArray_Impl: memory layout differs from HAMR's");
+_Static_assert(sizeof(Common_EncryptedLogArray_Impl) == 411200, "Common_EncryptedLogArray_Impl: memory layout differs from HAMR's");
 _Static_assert(_Alignof(Common_EncryptedLogArray_Impl) == 8, "Common_EncryptedLogArray_Impl: memory layout differs from HAMR's");
 
 
@@ -493,7 +533,7 @@ typedef struct Common_EncryptedResponse_Impl {
   Common_EncryptedResponseLog_Impl logs;
 } Common_EncryptedResponse_Impl;
 
-_Static_assert(sizeof(Common_EncryptedResponse_Impl) == 41248, "Common_EncryptedResponse_Impl: memory layout differs from HAMR's");
+_Static_assert(sizeof(Common_EncryptedResponse_Impl) == 41168, "Common_EncryptedResponse_Impl: memory layout differs from HAMR's");
 _Static_assert(_Alignof(Common_EncryptedResponse_Impl) == 8, "Common_EncryptedResponse_Impl: memory layout differs from HAMR's");
 _Static_assert(offsetof(Common_EncryptedResponse_Impl, request) == 0, "Common_EncryptedResponse_Impl: memory layout differs from HAMR's");
 _Static_assert(offsetof(Common_EncryptedResponse_Impl, validLogCount) == 32, "Common_EncryptedResponse_Impl: memory layout differs from HAMR's");
@@ -538,7 +578,7 @@ typedef struct Common_EncryptedAnalysisResponse_Impl {
   Common_EncryptedResponse_Impl payload;
 } Common_EncryptedAnalysisResponse_Impl;
 
-_Static_assert(sizeof(Common_EncryptedAnalysisResponse_Impl) == 41256, "Common_EncryptedAnalysisResponse_Impl: memory layout differs from HAMR's");
+_Static_assert(sizeof(Common_EncryptedAnalysisResponse_Impl) == 41176, "Common_EncryptedAnalysisResponse_Impl: memory layout differs from HAMR's");
 _Static_assert(_Alignof(Common_EncryptedAnalysisResponse_Impl) == 8, "Common_EncryptedAnalysisResponse_Impl: memory layout differs from HAMR's");
 _Static_assert(offsetof(Common_EncryptedAnalysisResponse_Impl, header) == 0, "Common_EncryptedAnalysisResponse_Impl: memory layout differs from HAMR's");
 _Static_assert(offsetof(Common_EncryptedAnalysisResponse_Impl, payload) == 8, "Common_EncryptedAnalysisResponse_Impl: memory layout differs from HAMR's");

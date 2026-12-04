@@ -85,7 +85,7 @@ typedef struct sb_queue_Common_OutgoingWifiMessage_Impl_1 {
 
 // The shared memory region HAMR allocates for this queue: the whole struct, in whole
 // pages.  The build fails if the struct outgrows it.
-#define SB_QUEUE_COMMON_OUTGOINGWIFIMESSAGE_IMPL_1_REGION_BYTES 12288
+#define SB_QUEUE_COMMON_OUTGOINGWIFIMESSAGE_IMPL_1_REGION_BYTES 53248
 _Static_assert(sizeof(sb_queue_Common_OutgoingWifiMessage_Impl_1_t) <= SB_QUEUE_COMMON_OUTGOINGWIFIMESSAGE_IMPL_1_REGION_BYTES,
   "sb_queue_Common_OutgoingWifiMessage_Impl_1_t outgrows its shared memory region");
 

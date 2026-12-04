@@ -9,7 +9,7 @@
 #include <sb_queue_Common_Log_Impl_1.h>
 #include <sb_queue_Common_OutgoingWifiMessage_Impl_1.h>
 #include <sb_queue_uint8_t_1.h>
-#include <sb_queue_Common_EncryptedMessage_Impl_1.h>
+#include <sb_queue_Common_EncryptedLogMessage_Impl_1.h>
 #include <sb_queue_Common_IncomingWifiMessage_Impl_1.h>
 #include <sb_queue_Common_StoredLogFile_Impl_1.h>
 #include <sb_queue_Common_EncryptedAnalysisResponse_Impl_1.h>

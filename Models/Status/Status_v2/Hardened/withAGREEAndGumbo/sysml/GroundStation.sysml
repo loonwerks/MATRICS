@@ -24,7 +24,7 @@ package GroundStation {
     part def WifiDriver_t :> Periodic_Rust_Thread {
         port wifiRecv: EventDataPort { in :>> type : Common::IncomingWifiMessage_Impl; }
         port wifiSend: EventDataPort { out :>> type : Common::OutgoingWifiMessage_Impl; }
-        port HMD_log: EventDataPort { out :>> type : Common::EncryptedMessage_Impl; }
+        port HMD_log: EventDataPort { out :>> type : Common::EncryptedLogMessage_Impl; }
         port analysis_report: EventDataPort { in :>> type : Common::OutgoingWifiMessage_Impl; }
         port analysis_request: EventDataPort { out :>> type : Common::AnalysisRequest_Impl; }
         in port alert_in: EventPort;
@@ -119,7 +119,7 @@ package GroundStation {
 
             functions
                 def IS_ZEROIZED_ENCRYPTED_MESSAGE(
-                    encrypted_message: Common::EncryptedMessage_Impl): Base_Types::Boolean :=
+                    encrypted_message: Common::EncryptedLogMessage_Impl): Base_Types::Boolean :=
                     ((0 .. size(encrypted_message.nonce) - 1) -> forAll { in nonce_index;
                         encrypted_message.nonce#(nonce_index) == 0 [u8]
                     }) &
@@ -302,7 +302,7 @@ package GroundStation {
     }
 
     part def Decryptor_t :> Periodic_Rust_Thread {
-        port HMD_log_in: EventDataPort { in :>> type : Common::EncryptedMessage_Impl; }
+        port HMD_log_in: EventDataPort { in :>> type : Common::EncryptedLogMessage_Impl; }
         port HMD_log_out: EventDataPort { out :>> type : Common::Log_Impl; }
 
         language "GUMBO" /*{
@@ -367,7 +367,7 @@ package GroundStation {
     part def WifiDriver_p :> Process {
         port wifiRecv: EventDataPort { in :>> type : Common::IncomingWifiMessage_Impl; }
         port wifiSend: EventDataPort { out :>> type : Common::OutgoingWifiMessage_Impl; }
-        port HMD_log: EventDataPort { out :>> type : Common::EncryptedMessage_Impl; }
+        port HMD_log: EventDataPort { out :>> type : Common::EncryptedLogMessage_Impl; }
         port analysis_report: EventDataPort { in :>> type : Common::OutgoingWifiMessage_Impl; }
         port analysis_request: EventDataPort { out :>> type : Common::AnalysisRequest_Impl; }
         in port alert_in: EventPort;
@@ -385,7 +385,7 @@ package GroundStation {
     }
 
     part def Decryptor_p :> Process {
-        port HMD_log_in: EventDataPort { in :>> type : Common::EncryptedMessage_Impl; }
+        port HMD_log_in: EventDataPort { in :>> type : Common::EncryptedLogMessage_Impl; }
         port HMD_log_out: EventDataPort { out :>> type : Common::Log_Impl; }
 
         part decryptor: Decryptor_t;
@@ -535,7 +535,7 @@ package GroundStation {
     part def WifiDriver_sys :> System {
         port wifiRecv: EventDataPort { in :>> type : Common::IncomingWifiMessage_Impl; }
         port wifiSend: EventDataPort { out :>> type : Common::OutgoingWifiMessage_Impl; }
-        port HMD_log: EventDataPort { out :>> type : Common::EncryptedMessage_Impl; }
+        port HMD_log: EventDataPort { out :>> type : Common::EncryptedLogMessage_Impl; }
         port analysis_report: EventDataPort { in :>> type : Common::OutgoingWifiMessage_Impl; }
         port analysis_request: EventDataPort { out :>> type : Common::AnalysisRequest_Impl; }
         in port alert_in: EventPort;

@@ -95,7 +95,7 @@ TYPE_OBJS := \
 	sb_queue_Common_Log_Impl_1.o \
 	sb_queue_Common_OutgoingWifiMessage_Impl_1.o \
 	sb_queue_uint8_t_1.o \
-	sb_queue_Common_EncryptedMessage_Impl_1.o \
+	sb_queue_Common_EncryptedLogMessage_Impl_1.o \
 	sb_queue_Common_IncomingWifiMessage_Impl_1.o \
 	sb_queue_Common_StoredLogFile_Impl_1.o \
 	sb_queue_Common_EncryptedAnalysisResponse_Impl_1.o
@@ -353,7 +353,7 @@ cpuSw_dataManager_dataStorage_dataStorage.elf: $(TYPES_LIB) cpuSw_dataManager_da
 
 $(SYSTEM_FILE): $(IMAGES) $(DTB) ${CHECK_FLAGS_BOARD_MD5}
 	$(PYTHON) $(SDFGEN_HELPER) --macros "$(SDFGEN_UNKOWN_MACROS)" --configs "$(SCHEDULER_CONFIG_HEADERS)" --output $(TOP_BUILD_DIR)/config_structs.py
-	LIST_TESTS="$(LIST_TESTS)" GUMBO_CHECKS="$(GUMBO_CHECKS)" SYSVERIF_CHECKS="$(SYSVERIF_CHECKS)" PROPTEST_SEED="$(PROPTEST_SEED)" $(PYTHON) $(MSD) --sddf $(SDDF) --board $(MICROKIT_BOARD) --dtb $(DTB) --output . --sdf $(SYSTEM_FILE) --objcopy $(OBJCOPY)
+	LIST_TESTS="$(LIST_TESTS)" GUMBO_CHECKS="$(GUMBO_CHECKS)" SYSVERIF_CHECKS="$(SYSVERIF_CHECKS)" PROPTEST_SEED="$(PROPTEST_SEED)" $(PYTHON) $(MSD) --sddf $(SDDF) --board $(MICROKIT_BOARD) --dtb $(DTB) --output . --sdf $(SYSTEM_FILE) --objcopy $(OBJCOPY) --tests="$$TESTS"
 	$(OBJCOPY) --update-section .device_resources=timer_driver_device_resources.data timer_driver.elf
 	$(OBJCOPY) --update-section .timer_client_config=timer_client_scheduler.data scheduler.elf
 

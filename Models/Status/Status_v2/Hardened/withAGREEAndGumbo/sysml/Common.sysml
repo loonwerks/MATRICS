@@ -101,11 +101,18 @@ package Common {
         attribute :>> Data_Size = 12 [byte];
     }
 
-    part def Ciphertext_Impl :> Array {
+    part def LogCiphertext_Impl :> Array {
         part :>> Base_Type : Base_Types::Unsigned_8;
-        attribute :>> Dimensions = 4068;
+        attribute :>> Dimensions = 4064;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
-        attribute :>> Data_Size = 4068 [byte];
+        attribute :>> Data_Size = 4064 [byte];
+    }
+
+    part def ResponseCiphertext_Impl :> Array {
+        part :>> Base_Type : Base_Types::Unsigned_8;
+        attribute :>> Dimensions = 24544;
+        attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
+        attribute :>> Data_Size = 24544 [byte];
     }
 
     part def AuthenticationTag_Impl :> Array {
@@ -115,11 +122,18 @@ package Common {
         attribute :>> Data_Size = 16 [byte];
     }
 
-    part def EncryptedMessage_Impl :> Struct {
+    part def EncryptedLogMessage_Impl :> Struct {
         part nonce: Nonce_Impl;
-        part ciphertext: Ciphertext_Impl;
+        part ciphertext: LogCiphertext_Impl;
         part tag: AuthenticationTag_Impl;
         part ciphertext_len: Base_Types::Unsigned_32; 
+    }
+
+    part def EncryptedResponseMessage_Impl :> Struct {
+        part nonce: Nonce_Impl;
+        part ciphertext: ResponseCiphertext_Impl;
+        part tag: AuthenticationTag_Impl;
+        part ciphertext_len: Base_Types::Unsigned_32;
     }
 
     part def LogFileMetadata_Impl :> Struct {
@@ -130,21 +144,21 @@ package Common {
 
     part def StoredLogFile_Impl :> Struct {
         part logMetadata: LogFileMetadata_Impl;
-        part encryptedLog: EncryptedMessage_Impl;
+        part encryptedLog: EncryptedLogMessage_Impl;
     }
 
     part def EncryptedLogArray_Impl :> Array {
         part :>> Base_Type : StoredLogFile_Impl;
         attribute :>> Dimensions = 100;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
-        attribute :>> Data_Size = 412000 [byte];
+        attribute :>> Data_Size = 411200 [byte];
     }
 
     part def EncryptedResponseLog_Impl :> Array {
         part :>> Base_Type : StoredLogFile_Impl;
         attribute :>> Dimensions = 10;
         attribute :>> Array_Size_Kind = Array_Size_Kinds::Fixed;
-        attribute :>> Data_Size = 41200 [byte];
+        attribute :>> Data_Size = 41120 [byte];
     }
 
     part def EncryptedResponse_Impl :> Struct {
@@ -174,11 +188,11 @@ package Common {
 
     part def IncomingWifiMessage_Impl :> Struct {
         part header: IncomingWifiHeader_Impl;
-        part payload: EncryptedMessage_Impl;
+        part payload: EncryptedLogMessage_Impl;
     }
 
     part def OutgoingWifiMessage_Impl :> Struct {
         part header: MsgHeader_Impl;
-        part payload: EncryptedMessage_Impl;
+        part payload: EncryptedResponseMessage_Impl;
     }
 }

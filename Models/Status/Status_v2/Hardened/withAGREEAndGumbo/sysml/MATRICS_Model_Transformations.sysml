@@ -11,12 +11,12 @@ package MATRICS_Model_Transformations {
                     src == 3232235880 [u32];
 
                 def AES_128_GCM_DECRYPTS_LOG(
-                    encrypted_message: Common::EncryptedMessage_Impl,
+                    encrypted_message: Common::EncryptedLogMessage_Impl,
                     decrypted: Common::Log_Impl): Base_Types::Boolean;
 
                 def AES_128_GCM_ENCRYPTS_RESPONSE(
                     response: Common::Response_Impl,
-                    encrypted: Common::EncryptedMessage_Impl): Base_Types::Boolean;
+                    encrypted: Common::EncryptedResponseMessage_Impl): Base_Types::Boolean;
 
                 def IS_NULL_HMD_POSITION(
                     position: Common::HMDPosition_Impl): Base_Types::Boolean :=
