@@ -2,3 +2,5 @@
 !*/sysml/bin/
 !*/sysml/bin/run-hamr.cmd
 usb.img
+hmd_logs.csv
+*.pyc
