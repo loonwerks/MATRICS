@@ -20,7 +20,7 @@ def main():
                               null_terminated_filename = mm[0x08:end_of_filename]
                               try:
                                    filename = null_terminated_filename.decode('utf-8')
-                                   log = mm[0x300:0x1304] #4100 bytes
+                                   log = mm[0x300:0x1300] #4096 bytes
                                    if usb_path.is_mount():
                                         with open(usb_path/filename, "wb") as file:
                                              file.write(log)
@@ -44,13 +44,13 @@ def main():
                                         for i, file in enumerate(files[:10]):
                                              file_names += file + "\0"
                                              payload = (usb_path / file).read_bytes()
-                                             if len(payload) != 4100:
-                                                  raise ValueError(f"{file}: expected 4100 bytes, got {len(payload)}")
+                                             if len(payload) != 4096:
+                                                  raise ValueError(f"{file}: expected 4096 bytes, got {len(payload)}")
 
                                              start = 0x300 + i * 0x1008
-                                             if start + 4100 > len(mm):
+                                             if start + 4096 > len(mm):
                                                   raise ValueError("Shared buffer is too small")
-                                             mm[start:start + 4100] = payload
+                                             mm[start:start + 4096] = payload
                                         data = file_names.encode("utf-8")
                                         mm[0x08:0x08 + len(data)] = data
                                         ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x03 # set read complete byte

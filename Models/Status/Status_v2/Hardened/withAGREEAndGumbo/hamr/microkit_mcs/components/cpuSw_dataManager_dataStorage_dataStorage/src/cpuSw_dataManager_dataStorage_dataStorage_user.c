@@ -128,21 +128,8 @@ void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
                if (written < 0 || written >= 64){
                     printf("Write failed due to error with filename!");
                }
-               printf("Request: %s\n", request);
                last_request = storage_request;
                *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr = 0x02; // Read
-
-
-               // Common_EncryptedAnalysisResponse_Impl dummy_response = {0};
-               // dummy_response.header = storage_request.header;
-               // dummy_response.payload.request = storage_request.payload;
-               // dummy_response.payload.validLogCount = 0;
-               // dummy_response.payload.moreAvailable = false;
-               // dummy_response.payload.nextStartTime = 0;
-
-               // put_encrypted_response(&dummy_response);
-               // printf("%s: sent dummy encrypted response with zero logs\n",
-               //           microkit_name);
           } else if (get_encrypted_log(&encrypted_log)) {
                char *file_to_write = (char *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x08);
                int written = sddf_snprintf(file_to_write, 64, "g%u_d%u_t%llu.hmdlog",
@@ -153,7 +140,7 @@ void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
                     printf("Write failed due to error with filename!");
                }
                char *log_file = (char *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x300);
-               memcpy(log_file, &encrypted_log.encryptedLog, 4100);
+               memcpy(log_file, &encrypted_log.encryptedLog, 4096);
                *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr = 0x01; // Write
           }
      } else if (status == 0x03){ // A successful read has completed
@@ -174,7 +161,7 @@ void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
                     if (response.payload.logs[i].metadata.timestamp > last_request.payload.endTime) {
                          break;
                     }
-                    memcpy(&response.payload.logs[i].encryptedLog, (const void *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x300 + i * 0x1008), 4100);
+                    memcpy(&response.payload.logs[i].encryptedLog, (const void *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x300 + i * 0x1008), 4096);
                     response.payload.validLogCount++;
                } else {
                     Common_LogFileMetadata_Impl meta;
