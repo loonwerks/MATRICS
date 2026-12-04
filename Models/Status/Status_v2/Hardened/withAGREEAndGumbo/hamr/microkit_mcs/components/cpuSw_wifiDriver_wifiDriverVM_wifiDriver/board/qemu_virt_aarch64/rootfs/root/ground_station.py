@@ -46,7 +46,7 @@ def write_rx_buffer(msg):
 
 def read_tx_buffer(client):
      memory_addr = 0x50002000
-     memory_size = 0x2000
+     memory_size = 0x9000
      status = Status.SUCCESS
      msg = ""
      with open("/dev/mem", "r+b") as f:

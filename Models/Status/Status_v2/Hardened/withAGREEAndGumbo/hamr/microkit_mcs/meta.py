@@ -468,7 +468,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         Internet_IRQ = 79
         RX_Buffer = 0x50_000_000
         TX_Buffer = 0x50_002_000
-        Log_Buffer = 0x50_004_000
+        Log_Buffer = 0x50_00B_000
     elif board.name == "rpi4b_4gb":
         WIFI_RAM = 0x2000_0000
         STORAGE_RAM = 0x4000_0000  # To-Do
@@ -496,7 +496,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         sdf, wifi_vmm_prefix + "Guest_RX_Buffer", 0x2_000,
         paddr=RX_Buffer)
     wifi_tx_buffer = MemoryRegion(
-        sdf, wifi_vmm_prefix + "Guest_TX_Buffer", 0x2_000,
+        sdf, wifi_vmm_prefix + "Guest_TX_Buffer", 0x9_000,
         paddr=TX_Buffer)
     sdf.add_mr(wifi_internet)
     sdf.add_mr(wifi_rx_buffer)

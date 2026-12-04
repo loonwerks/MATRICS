@@ -6,7 +6,7 @@ import time
 usb_path = Path("/mnt/usb")
 
 def main():
-     memory_addr = 0x50004000
+     memory_addr = 0x5000B000
      memory_size = 0xB000
      with open("/dev/mem", "r+b") as f:
           mm = mmap.mmap(f.fileno(), memory_size, offset=memory_addr, flags = mmap.MAP_SHARED | mmap.MAP_POPULATE)

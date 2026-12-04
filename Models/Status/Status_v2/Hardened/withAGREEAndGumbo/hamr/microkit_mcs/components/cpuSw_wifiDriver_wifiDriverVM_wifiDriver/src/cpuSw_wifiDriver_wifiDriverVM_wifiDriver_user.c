@@ -124,16 +124,17 @@ void cpuSw_wifiDriver_wifiDriverVM_wifiDriver_timeTriggered(void) {
      if (tx_full == 0) {
           Common_OutgoingWifiMessage_Impl message;
           if (get_wifiSendIn(&message)) {
-               uint8_t encrypted_data[4096];
+               uint8_t encrypted_data[24572];
                memcpy(encrypted_data, message.payload.nonce, Common_Nonce_Impl_DIM_0);
                memcpy(encrypted_data + Common_Nonce_Impl_DIM_0, message.payload.ciphertext, message.payload.ciphertext_len);
                memcpy(encrypted_data + Common_Nonce_Impl_DIM_0 + message.payload.ciphertext_len, message.payload.tag, Common_AuthenticationTag_Impl_DIM_0);
                
-               char encoded[5465]; // 4096 of encoded message is represented in 5464 base64 bytes + null byte
+               char encoded[32765]; // 24572 of encrypted message is represented in 32764 base64 bytes + null byte
                base64_encode(encrypted_data, Common_Nonce_Impl_DIM_0 + message.payload.ciphertext_len + Common_AuthenticationTag_Impl_DIM_0,encoded);
                
                char *data = (char *)(GroundStation_Impl_Instance_cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_Guest_TX_Buffer_vaddr + 0x04);
-               if (sddf_snprintf(data, 0x2000-0x04, "{\"client\": %u, \"body\": \"%s\"}", (uint32_t) message.header.client, encoded) >= 0){
+               int written = sddf_snprintf(data, 0x9000-0x04, "{\"client\": %u, \"body\": \"%s\"}", (uint32_t) message.header.client, encoded);
+               if (written >= 0 && written < 0x9000-0x04){
                     // Set TX full flag
                     *(uint32_t *)GroundStation_Impl_Instance_cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_Guest_TX_Buffer_vaddr = 1;
                };

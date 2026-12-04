@@ -157,7 +157,6 @@ void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
                *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr = 0x01; // Write
           }
      } else if (status == 0x03){ // A successful read has completed
-          printf("Read is complete!");
           Common_EncryptedAnalysisResponse_Impl response = {0};
           response.header = last_request.header;
           response.payload.request = last_request.payload;
@@ -167,7 +166,6 @@ void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
           
           char *name = (char *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x08);
           for (int i = 0; i < Common_EncryptedResponseLog_Impl_DIM_0+1 && *name; ++i) {
-               printf("%s\n", name);
                if (i < Common_EncryptedResponseLog_Impl_DIM_0) {
                     if (!parse_log_name(name, &response.payload.logs[i].metadata)) {
                          printf("Invalid log filename: %s\n", name);
