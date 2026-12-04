@@ -15,7 +15,6 @@ def main():
                while True:
                     ctrl =  ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value
                     if ctrl == 0x01: # write
-                         print("Received write command!")
                          end_of_filename = mm.find(b"\x00", 0x08)
                          if end_of_filename != -1 and end_of_filename < 64:
                               null_terminated_filename = mm[0x08:end_of_filename]
@@ -23,21 +22,17 @@ def main():
                                    filename = null_terminated_filename.decode('utf-8')
                                    log = mm[0x300:0x1304] #4100 bytes
                                    if usb_path.is_mount():
-                                        print(f"About to write {filename}")
                                         with open(usb_path/filename, "wb") as file:
                                              file.write(log)
-                                             print(f"Successfully saved {filename}")
                               except Exception as e:
                                    print(f"Exception {e} occurred")
                          ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x00 # set to NOP
                     elif ctrl == 0x02:
-                         print("Received read command")
                          end_of_request = mm.find(b"\x00", 0x08)
                          if end_of_request != -1 and end_of_request < 64:
                               null_terminated_request = mm[0x08:end_of_request]
                               try:
                                    request = null_terminated_request.decode('utf-8')
-                                   print(f"Request received {request}")
                                    parts = request.split(", ")
                                    guard_id = int(parts[0].split("=")[1])
                                    time_val = int(parts[1].split("=")[1])
@@ -66,35 +61,10 @@ def main():
                                    print(f"Exception {e} occurred")
                          else:
                               ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x04 # set read failure byte
-                    # elif ctrl == 0x03:
-                    #      if usb_path.is_mount():
-                    #           files = [str(file) for file in usb_path.rglob("*") if file.is_file()]
-
-                    #           print(f"Found {len(files)} files on the USB drive:")
-                    #           for file in files:
-                    #                print(file)
-                    #      ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x00 # set NOP byte
           except Exception as e:
                print("Couldn't access shared memory!")
           finally:
                mm.close()
-
-
-     # i = 0
-     # while True:
-     #      if usb_path.is_mount():
-     #           files = [str(file) for file in usb_path.rglob("*") if file.is_file()]
-     
-     #           print(f"Found {len(files)} files on the USB drive:")
-     #           for file in files:
-     #                print(file)
-     #           time.sleep(2)
-     #           file_name = f"temp_{i}.txt"
-     #           with open(usb_path/file_name, "w") as file:
-     #                file.write("This is the first line of content.\n")
-     #                file.write("This is the second line.")
-     #           print(f"Successfully saved {file_name}")
-     #           i = i + 1
 
 if __name__ == "__main__":
     main()

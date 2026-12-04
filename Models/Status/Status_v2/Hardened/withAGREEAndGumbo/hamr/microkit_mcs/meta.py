@@ -564,6 +564,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
             Map(rng, 0xFE10_4000, perms="rw", cached=False))
 
     # Custom Schedule (remove btDriver and usbDriver)
+    ts_cpuSw_dataManager_dataStorage_dataStorage_MON_small = (channel_cpuSw_dataManager_dataStorage_dataStorage_MON, 2000000, True)
     user_schedule = schedule(
       ts_cpuSw_wifiDriver_wifiDriverVM_wifiDriver_MON,
       ts_cpuSw_wifiDriver_wifiDriver_wifiDriver_MON,
@@ -572,7 +573,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
       ts_cpuSw_dataAnalysis_dataAnalysis_MON,
       ts_cpuSw_dataManager_dataManager_dataManager_MON,
       ts_cpuSw_dataManager_dataStorage_dataStorage_MON,
-      ts_cpuSw_dataManager_dataStorage_dataStorage_MON,
+      ts_cpuSw_dataManager_dataStorage_dataStorage_MON_small,
       ts_cpuSw_logMonitor_logMonitor_MON,
       ts_cpuSw_encryptor_encryptor_MON,
       ts_cpuSw_reportMonitor_reportMonitor_MON,

@@ -152,7 +152,6 @@ void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
                if (written < 0 || written >= 64){
                     printf("Write failed due to error with filename!");
                }
-               printf("Filename: %s\n", file_to_write);
                char *log_file = (char *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x300);
                memcpy(log_file, &encrypted_log.encryptedLog, 4100);
                *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr = 0x01; // Write
