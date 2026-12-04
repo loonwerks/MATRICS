@@ -91,7 +91,7 @@ verus! {
   }
 
   #[verifier::external_body]
-    pub fn decrypt(encrypted: &mut Common::EncryptedMessage_Impl) -> Option<Common::Log_Impl>
+    pub fn decrypt(encrypted: &mut Common::EncryptedLogMessage_Impl) -> Option<Common::Log_Impl>
      {
           let key = Key::<Aes128Gcm>::try_from(AES_KEY.as_slice()).ok()?;
           let cipher = Aes128Gcm::new(&key);

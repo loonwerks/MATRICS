@@ -102,7 +102,7 @@ verus! {
   }
 
   #[verifier::external_body]
-  pub fn encrypt(response: Common::Response_Impl) -> Option<Common::EncryptedMessage_Impl>
+  pub fn encrypt(response: Common::Response_Impl) -> Option<Common::EncryptedResponseMessage_Impl>
   {
      match to_json(response){
           Some((mut sent_response, sent_response_len)) => {
@@ -115,7 +115,7 @@ verus! {
                let ciphertext = sent_response.get_mut(..sent_response_len as usize)?;
                match cipher.encrypt_inout_detached(&nonce, b"", InOutBuf::from(&mut *ciphertext)) {
                     Ok((tag)) => {
-                         return Some(Common::EncryptedMessage_Impl {
+                         return Some(Common::EncryptedResponseMessage_Impl {
                               nonce: nonce_array,
                               ciphertext: sent_response,
                               tag: tag.into(),
@@ -138,7 +138,7 @@ verus! {
   }
 
     #[verifier::external_body]
-  pub fn to_json(response: Common::Response_Impl) -> Option<(Common::Ciphertext_Impl, u32)>
+  pub fn to_json(response: Common::Response_Impl) -> Option<(Common::ResponseCiphertext_Impl, u32)>
   {
      // We have to mirror ResponseLog_Impl to allow the #[derive(Serialize)] macro to be applied
      #[verifier::external]
@@ -254,7 +254,7 @@ verus! {
           logs: logs,
      };
 
-     let mut plaintext: Common::Ciphertext_Impl = [0u8; Common::Common_Ciphertext_Impl_DIM_0];
+     let mut plaintext: Common::ResponseCiphertext_Impl = [0u8; Common::Common_ResponseCiphertext_Impl_DIM_0];
 
      return match serde_json_core::to_slice::<Sent_Response>(&sent_response, &mut plaintext) {
           Ok(bytes_written) =>

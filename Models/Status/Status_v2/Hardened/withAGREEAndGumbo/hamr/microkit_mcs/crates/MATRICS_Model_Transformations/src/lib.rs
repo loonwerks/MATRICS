@@ -202,7 +202,7 @@ verus! {
   /// 
   /// This function may be freely refined as long as it remains a pure Verus `spec fn`.
   pub open spec fn AES_128_GCM_DECRYPTS_LOG__developer_verus(
-    message: Common::EncryptedMessage_Impl,
+    message: Common::EncryptedLogMessage_Impl,
     decrypted: Common::Log_Impl) -> (res: bool)
   {
     // This default implementation returns `true`, which is safe but weak:
@@ -217,7 +217,7 @@ verus! {
   /// This function may be freely refined as long as it remains a pure Verus `spec fn`.
   pub open spec fn AES_128_GCM_ENCRYPTS_RESPONSE__developer_verus(
     response: Common::Response_Impl,
-    encrypted: Common::EncryptedMessage_Impl) -> (res: bool)
+    encrypted: Common::EncryptedResponseMessage_Impl) -> (res: bool)
   {
     // This default implementation returns `true`, which is safe but weak:
     // * In `assume` contexts, returning `false` may allow Verus to prove `false`.
@@ -230,7 +230,7 @@ verus! {
   /// 
   /// This function may be freely refined.
   pub exec fn AES_128_GCM_DECRYPTS_LOG__developer_gumbox(
-    message: Common::EncryptedMessage_Impl,
+    message: Common::EncryptedLogMessage_Impl,
     decrypted: Common::Log_Impl) -> (res: bool)
     ensures
       res == AES_128_GCM_DECRYPTS_LOG__developer_verus(message, decrypted),
@@ -247,7 +247,7 @@ verus! {
   /// This function may be freely refined.
   pub exec fn AES_128_GCM_ENCRYPTS_RESPONSE__developer_gumbox(
     response: Common::Response_Impl,
-    encrypted: Common::EncryptedMessage_Impl) -> (res: bool)
+    encrypted: Common::EncryptedResponseMessage_Impl) -> (res: bool)
     ensures
       res == AES_128_GCM_ENCRYPTS_RESPONSE__developer_verus(response, encrypted),
   {

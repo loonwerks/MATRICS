@@ -189,7 +189,7 @@ verus! {
   }
 
   #[verifier::external_body]
-  pub fn encrypt(hmd_log: Common::Log_Impl) -> Option<Common::EncryptedMessage_Impl>
+  pub fn encrypt(hmd_log: Common::Log_Impl) -> Option<Common::EncryptedLogMessage_Impl>
   {
      match to_json(hmd_log){
           Some((mut log, log_len)) => {
@@ -202,7 +202,7 @@ verus! {
                let ciphertext = log.get_mut(..log_len as usize)?;
                match cipher.encrypt_inout_detached(&nonce, b"", InOutBuf::from(&mut *ciphertext)) {
                     Ok((tag)) => {
-                         return Some(Common::EncryptedMessage_Impl {
+                         return Some(Common::EncryptedLogMessage_Impl {
                               nonce: nonce_array,
                               ciphertext: log,
                               tag: tag.into(),
@@ -318,7 +318,7 @@ verus! {
   }
 
   #[verifier::external_body]
-  pub fn to_json(hmd_log: Common::Log_Impl) -> Option<(Common::Ciphertext_Impl, u32)>
+  pub fn to_json(hmd_log: Common::Log_Impl) -> Option<(Common::LogCiphertext_Impl, u32)>
   {
      let mut targets = heapless::Vec::<TargetObservation_Mirror, 15>::new();
 
@@ -354,7 +354,7 @@ verus! {
           targets,
      };
 
-     let mut plaintext: Common::Ciphertext_Impl = [0u8; Common::Common_Ciphertext_Impl_DIM_0];
+     let mut plaintext: Common::LogCiphertext_Impl = [0u8; Common::Common_LogCiphertext_Impl_DIM_0];
 
      return match serde_json_core::to_slice::<Stored_Log>(&stored_log, &mut plaintext) {
           Ok(bytes_written) =>

@@ -59,6 +59,6 @@ mod GUMBOX_tests {
       ..ProptestConfig::default()
     },
     // strategies for generating each component input
-    api_HMD_log_in: generators::option_strategy_default(generators::Common_EncryptedMessage_Impl_strategy_default())
+    api_HMD_log_in: generators::option_strategy_default(generators::Common_EncryptedLogMessage_Impl_strategy_default())
   }
 }
