@@ -28,7 +28,7 @@ public
 			Dispatch_Protocol => Periodic;
 			Period => 250ms;
 			Stack_size => 1048576 Bytes;
-			Compute_Execution_Time => 28ms .. 28ms;
+			Compute_Execution_Time => 10ms .. 10ms;
 			HAMR::Microkit_Language => C;		
 	end wifiDriverVM;
 	
@@ -420,7 +420,7 @@ public
 			Dispatch_Protocol => Periodic;
 			Period => 250ms;
 			Stack_size => 1048576 Bytes;
-			Compute_Execution_Time => 2ms .. 2ms;
+			Compute_Execution_Time => 4ms .. 4ms;
 		annex agree {**
 			guarantee Payload_Decrypted "G: Outgoing payload is decrypted." : 
 				event(HMD_log_in) =>
@@ -469,7 +469,7 @@ public
 			Dispatch_Protocol => Periodic;
 			Period => 250ms;
 			Stack_size => 1048576 Bytes;
-			Compute_Execution_Time => 2ms .. 2ms;
+			Compute_Execution_Time => 10ms .. 10ms;
 		annex agree {**
 			guarantee Payload_Encrypted "G: Outgoing payload is encrypted." : 
 				event(analysis_report_in) =>

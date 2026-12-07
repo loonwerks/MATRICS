@@ -1044,10 +1044,10 @@
             <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Timing_Properties.aadl#Timing_Properties.Compute_Execution_Time"/>
             <ownedValue>
               <ownedValue xsi:type="aadl2:RangeValue">
-                <minimum xsi:type="aadl2:IntegerLiteral" value="3">
+                <minimum xsi:type="aadl2:IntegerLiteral" value="7">
                   <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.16/@ownedLiteral.3"/>
                 </minimum>
-                <maximum xsi:type="aadl2:IntegerLiteral" value="3">
+                <maximum xsi:type="aadl2:IntegerLiteral" value="7">
                   <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.16/@ownedLiteral.3"/>
                 </maximum>
               </ownedValue>
@@ -1326,10 +1326,10 @@
             <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Timing_Properties.aadl#Timing_Properties.Compute_Execution_Time"/>
             <ownedValue>
               <ownedValue xsi:type="aadl2:RangeValue">
-                <minimum xsi:type="aadl2:IntegerLiteral" value="3">
+                <minimum xsi:type="aadl2:IntegerLiteral" value="7">
                   <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.16/@ownedLiteral.3"/>
                 </minimum>
-                <maximum xsi:type="aadl2:IntegerLiteral" value="3">
+                <maximum xsi:type="aadl2:IntegerLiteral" value="7">
                   <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.16/@ownedLiteral.3"/>
                 </maximum>
               </ownedValue>
@@ -1671,10 +1671,10 @@
             <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Timing_Properties.aadl#Timing_Properties.Compute_Execution_Time"/>
             <ownedValue>
               <ownedValue xsi:type="aadl2:RangeValue">
-                <minimum xsi:type="aadl2:IntegerLiteral" value="2">
+                <minimum xsi:type="aadl2:IntegerLiteral" value="4">
                   <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.16/@ownedLiteral.3"/>
                 </minimum>
-                <maximum xsi:type="aadl2:IntegerLiteral" value="2">
+                <maximum xsi:type="aadl2:IntegerLiteral" value="4">
                   <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.16/@ownedLiteral.3"/>
                 </maximum>
               </ownedValue>
@@ -1810,10 +1810,10 @@
             <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Timing_Properties.aadl#Timing_Properties.Compute_Execution_Time"/>
             <ownedValue>
               <ownedValue xsi:type="aadl2:RangeValue">
-                <minimum xsi:type="aadl2:IntegerLiteral" value="2">
+                <minimum xsi:type="aadl2:IntegerLiteral" value="10">
                   <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.16/@ownedLiteral.3"/>
                 </minimum>
-                <maximum xsi:type="aadl2:IntegerLiteral" value="2">
+                <maximum xsi:type="aadl2:IntegerLiteral" value="10">
                   <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.16/@ownedLiteral.3"/>
                 </maximum>
               </ownedValue>
@@ -2614,10 +2614,10 @@
               <property href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/Timing_Properties.aadl#Timing_Properties.Compute_Execution_Time"/>
               <ownedValue>
                 <ownedValue xsi:type="aadl2:RangeValue">
-                  <minimum xsi:type="aadl2:IntegerLiteral" value="28">
+                  <minimum xsi:type="aadl2:IntegerLiteral" value="10">
                     <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.16/@ownedLiteral.3"/>
                   </minimum>
-                  <maximum xsi:type="aadl2:IntegerLiteral" value="28">
+                  <maximum xsi:type="aadl2:IntegerLiteral" value="10">
                     <unit href="platform:/plugin/org.osate.aadl2.contrib/resources/properties/Predeclared_Property_Sets/AADL_Project.aadl#/0/@ownedPropertyType.16/@ownedLiteral.3"/>
                   </maximum>
                 </ownedValue>

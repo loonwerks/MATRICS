@@ -273,7 +273,7 @@ public
 			Dispatch_Protocol => Periodic;
 			Period => 250ms;
 			Stack_size => 1048576 Bytes;
-			Compute_Execution_Time => 3ms .. 3ms;
+			Compute_Execution_Time => 7ms .. 7ms;
 	end btDriver;
 	
 	thread usbDriver
@@ -286,7 +286,7 @@ public
 			Dispatch_Protocol => Periodic;
 			Period => 250ms;
 			Stack_size => 1048576 Bytes;
-			Compute_Execution_Time => 3ms .. 3ms;
+			Compute_Execution_Time => 7ms .. 7ms;
 	end usbDriver;
 
 	-- The Ground Station communication system
