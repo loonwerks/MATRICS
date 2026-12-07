@@ -12,6 +12,7 @@ import struct
 import time
 from collections import Counter
 from pathlib import Path
+from typing import Optional
 
 from progress import show_progress
 
@@ -21,14 +22,14 @@ DEFAULT_USB_IMAGE = (
     / "withAGREEAndGumbo/hamr/microkit_mcs/components"
     / "cpuSw_dataManager_dataStorage_dataStorage/board/qemu_virt_aarch64/usb.img"
 )
-# Layout of one stored EncryptedMessage_Impl:
-# 0..11 nonce | 12..4079 ciphertext and zero padding | 4080..4095 tag
-# 4096..4099 little-endian ciphertext length
-STORED_LOG_SIZE = 4100
-MAX_CIPHERTEXT_SIZE = 4068
+# Layout of one stored EncryptedLogMessage_Impl:
+# 0..11 nonce | 12..4075 ciphertext and zero padding | 4076..4091 tag
+# 4092..4095 little-endian ciphertext length
+STORED_LOG_SIZE = 4096
+MAX_CIPHERTEXT_SIZE = 4064
 NONCE_SIZE = 12
-TAG_OFFSET = 4080
-LENGTH_OFFSET = 4096
+TAG_OFFSET = 4076
+LENGTH_OFFSET = 4092
 
 
 def expected_files(csv_path: Path) -> dict[str, bytes]:
@@ -45,8 +46,8 @@ def expected_files(csv_path: Path) -> dict[str, bytes]:
     return expected
 
 
-def read_image_files(image_path: Path, wanted: set[str]) -> dict[str, bytes]:
-    """Read requested files from the FAT32 root directory, without mounting it."""
+def read_image_files(image_path: Path, wanted: Optional[set[str]] = None) -> dict[str, bytes]:
+    """Read requested files, or every regular file, from the FAT32 root."""
     with image_path.open("rb") as image:
         # FAT32 geometry lives in the first 512-byte sector (the boot sector).
         boot = image.read(512)
@@ -122,8 +123,16 @@ def read_image_files(image_path: Path, wanted: set[str]) -> dict[str, bytes]:
                     continue
                 name = "".join(long_name_parts[index] for index in sorted(long_name_parts))
                 long_name_parts.clear()
-                # Ignore subdirectories and volume-label entries.
-                if attributes & 0x18 or name not in wanted:
+                if not name:
+                    short_name = entry[:8].decode("ascii", errors="replace").rstrip()
+                    extension = entry[8:11].decode("ascii", errors="replace").rstrip()
+                    name = f"{short_name}.{extension}" if extension else short_name
+                if attributes & 0x10:
+                    if wanted is None:
+                        raise ValueError(f"{name}: subdirectory contents cannot be checked")
+                    continue
+                # Volume labels have no file content to check.
+                if attributes & 0x08 or (wanted is not None and name not in wanted):
                     continue
                 first_cluster = (
                     (struct.unpack_from("<H", entry, 20)[0] << 16)
@@ -135,13 +144,16 @@ def read_image_files(image_path: Path, wanted: set[str]) -> dict[str, bytes]:
                 except ValueError:
                     # The guest may still be extending this file's cluster chain.
                     found[name] = b""
-                if len(found) == len(wanted):
+                if wanted is not None and len(found) == len(wanted):
                     return found
         return found
 
 
-def check_encrypted_file(name: str, data: bytes, plaintext: bytes) -> None:
+def check_encrypted_file(name: str, data: bytes, plaintext: bytes = b"") -> None:
     """Check record shape and reject recognizable plaintext without a key."""
+    # Old guest images wrote four zero bytes after the 4096-byte log frame.
+    if len(data) == 4100 and data[4096:] == b"\x00" * 4:
+        data = data[:4096]
     if len(data) != STORED_LOG_SIZE:
         raise ValueError(f"{name}: expected {STORED_LOG_SIZE} bytes, found {len(data)}")
     length = struct.unpack_from("<I", data, LENGTH_OFFSET)[0]
@@ -153,7 +165,7 @@ def check_encrypted_file(name: str, data: bytes, plaintext: bytes) -> None:
     padding = data[NONCE_SIZE + length:TAG_OFFSET]
     if not any(nonce) or not any(tag) or any(padding):
         raise ValueError(f"{name}: invalid nonce, tag, or ciphertext padding")
-    if plaintext in data or b"hmdPosition" in ciphertext or b"targetCount" in ciphertext:
+    if (plaintext and plaintext in data) or b"hmdPosition" in ciphertext or b"targetCount" in ciphertext:
         raise ValueError(f"{name}: recognizable plaintext in stored content")
     counts = Counter(ciphertext)
     # Random-looking bytes are evidence of encryption, not cryptographic proof.
@@ -202,4 +214,36 @@ def verify_usb_image(image_path: Path, csv_path: Path, timeout_seconds: float = 
         now = time.monotonic()
         if now >= deadline:
             raise ValueError(f"usb.img verification failed: {problem}")
+        time.sleep(1)
+
+
+def verify_all_usb_files_encrypted(image_path: Path, timeout_seconds: float = 120,
+                                   buffer_wait_seconds: float = 60) -> int:
+    """Check every regular file in the USB image for encrypted log layout."""
+    if buffer_wait_seconds < 0 or timeout_seconds < 0:
+        raise ValueError("USB wait and timeout must be non-negative")
+    if buffer_wait_seconds:
+        wait_start = time.monotonic()
+        while True:
+            elapsed = min(buffer_wait_seconds, time.monotonic() - wait_start)
+            show_progress("Buffer", elapsed, buffer_wait_seconds, "waiting for USB writes")
+            if elapsed >= buffer_wait_seconds:
+                break
+            time.sleep(min(1, buffer_wait_seconds - elapsed))
+
+    deadline = time.monotonic() + timeout_seconds
+    while True:
+        try:
+            found = read_image_files(image_path)
+            if not found:
+                raise ValueError("no regular files found in usb.img")
+            for name, data in found.items():
+                check_encrypted_file(name, data)
+            show_progress("USB", len(found), len(found), "encrypted files verified")
+            return len(found)
+        except ValueError as error:
+            problem = str(error)
+        show_progress("USB", 0, 1, "checking all stored files")
+        if time.monotonic() >= deadline:
+            raise ValueError(f"usb.img encryption check failed: {problem}")
         time.sleep(1)

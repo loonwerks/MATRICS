@@ -11,11 +11,16 @@ import csv
 import json
 import math
 import random
+import secrets
 import time
 from pathlib import Path
 
 
-DEFAULT_CSV = Path(__file__).with_name("hmd_logs.csv")
+DEFAULT_CSV = Path(__file__).with_name("test1_hmd_logs.csv")
+TEST2_INTERLEAVED_CSV = Path(__file__).with_name("test2_interleaved_hmd_logs.csv")
+TEST3_INTERLEAVED_CSV = Path(__file__).with_name("test3_interleaved_hmd_logs.csv")
+TEST4_INTERLEAVED_CSV = Path(__file__).with_name("test4_interleaved_hmd_logs.csv")
+TEST5_INTERLEAVED_CSV = Path(__file__).with_name("test5_interleaved_hmd_logs.csv")
 # Target positions are fixed points in a room, measured in millimeters.
 ROOM_TARGETS = (
     (101, 2000, 1000, 1200),
@@ -26,9 +31,9 @@ ROOM_TARGETS = (
 
 def generate_logs(output: Path, count: int, guard_count: int, device_count: int,
                   period_ms: int, seed: int) -> int:
-    """Write ``count`` plausible messages and return the number written."""
-    if count < 1 or period_ms < 1:
-        raise ValueError("count and period-ms must be positive")
+    """Write plausible HMD messages; a count of zero creates an empty CSV."""
+    if count < 0 or period_ms < 1:
+        raise ValueError("count must be nonnegative and period-ms positive")
     if not (1 <= guard_count <= 10 and 1 <= device_count <= 5):
         raise ValueError("guard-count must be 1–10 and device-count must be 1–5")
 
@@ -97,13 +102,20 @@ def generate_logs(output: Path, count: int, guard_count: int, device_count: int,
     return count
 
 
+def generate_between_request_logs(output: Path, request_count: int) -> list[int]:
+    """Generate 0–20 HMD messages for each gap between requests."""
+    gap_counts = [secrets.randbelow(21) for _ in range(max(0, request_count - 1))]
+    generate_logs(output, sum(gap_counts), 10, 5, 300, secrets.randbits(64))
+    return gap_counts
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEFAULT_CSV)
     parser.add_argument("--count", type=int, default=100)
     parser.add_argument("--guard-count", type=int, default=10)
     parser.add_argument("--device-count", type=int, default=5)
-    parser.add_argument("--period-ms", type=int, default=100)
+    parser.add_argument("--period-ms", type=int, default=300)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     count = generate_logs(args.output, args.count, args.guard_count,
