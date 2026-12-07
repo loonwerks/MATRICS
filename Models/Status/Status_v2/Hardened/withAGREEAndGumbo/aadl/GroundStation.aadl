@@ -16,7 +16,7 @@ public
 		features
 			sera: requires bus access Common::Serial_Bus;
 		properties
-			Frame_Period => 50ms;
+			Frame_Period => 250ms;
 			Clock_Period => 1ms;
 			CASE_Scheduling::Max_Domain => 15;				
 	end Proc;
@@ -62,7 +62,7 @@ public
 			f4: flow sink alert_in;
 		properties
 			Dispatch_Protocol => Periodic;
-			Period => 50ms;
+			Period => 250ms;
 			Stack_size => 1048576 Bytes;
 			Compute_Execution_Time => 2ms .. 2ms;
 		annex agree {**
@@ -120,7 +120,7 @@ public
 			f4: flow sink zeroize;
 		properties
 			Dispatch_Protocol => Periodic;
-			Period => 50ms;
+			Period => 250ms;
 			Stack_size => 1048576 Bytes;
 			Compute_Execution_Time => 2ms .. 2ms;
 		annex agree {**
@@ -178,10 +178,10 @@ public
 			f3: flow sink zeroize;
 		properties
 			Dispatch_Protocol => Periodic;
-			Period => 50ms;
+			Period => 250ms;
 			Stack_size => 1048576 Bytes;
 			HAMR::Microkit_Language => C;
-			Compute_Execution_Time => 16ms .. 16ms;
+			Compute_Execution_Time => 200ms .. 200ms;
 		annex agree {**
 			-- Abstract view of the persistent encrypted array reached through log_data.
 			eq cache: Common::EncryptedLogArray.Impl;
@@ -247,7 +247,7 @@ public
 			f2: flow path response_log -> analysis_report;
 		properties
 			Dispatch_Protocol => Periodic;
-			Period => 50ms;
+			Period => 250ms;
 			Stack_size => 1048576 Bytes;
 			Compute_Execution_Time => 2ms .. 2ms;
 		annex agree {**
@@ -271,9 +271,9 @@ public
 			f1: flow path btRecv -> btSend;
 		properties
 			Dispatch_Protocol => Periodic;
-			Period => 50ms;
+			Period => 250ms;
 			Stack_size => 1048576 Bytes;
-			Compute_Execution_Time => 1ms .. 1ms;
+			Compute_Execution_Time => 3ms .. 3ms;
 	end btDriver;
 	
 	thread usbDriver
@@ -284,9 +284,9 @@ public
 			f1: flow path usbRecv -> usbSend;
 		properties
 			Dispatch_Protocol => Periodic;
-			Period => 50ms;
+			Period => 250ms;
 			Stack_size => 1048576 Bytes;
-			Compute_Execution_Time => 1ms .. 1ms;
+			Compute_Execution_Time => 3ms .. 3ms;
 	end usbDriver;
 
 	-- The Ground Station communication system

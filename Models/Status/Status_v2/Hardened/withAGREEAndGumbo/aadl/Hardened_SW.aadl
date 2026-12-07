@@ -26,9 +26,9 @@ public
 			f2: flow path wifiSendIn -> wifiSendOut;
 		properties
 			Dispatch_Protocol => Periodic;
-			Period => 50ms;
+			Period => 250ms;
 			Stack_size => 1048576 Bytes;
-			Compute_Execution_Time => 16ms .. 16ms;
+			Compute_Execution_Time => 28ms .. 28ms;
 			HAMR::Microkit_Language => C;		
 	end wifiDriverVM;
 	
@@ -239,7 +239,7 @@ public
 			f4: flow source storage_alert_out;
 		properties
 			Dispatch_Protocol => Periodic;
-			Period => 50ms;
+			Period => 250ms;
 			Stack_size => 1048576 Bytes;
 			Compute_Execution_Time => 2ms .. 2ms;
 		annex agree {**
@@ -319,7 +319,7 @@ public
 			f3: flow source alert_out;
 		properties
 			Dispatch_Protocol => Periodic;
-			Period => 50ms;
+			Period => 250ms;
 			Stack_size => 1048576 Bytes;
 			Compute_Execution_Time => 2ms .. 2ms;
 		annex agree {**
@@ -418,7 +418,7 @@ public
 			f1: flow path HMD_log_in -> HMD_log_out;
 		properties
 			Dispatch_Protocol => Periodic;
-			Period => 50ms;
+			Period => 250ms;
 			Stack_size => 1048576 Bytes;
 			Compute_Execution_Time => 2ms .. 2ms;
 		annex agree {**
@@ -467,7 +467,7 @@ public
 			f1: flow path analysis_report_in -> analysis_report_out;
 		properties
 			Dispatch_Protocol => Periodic;
-			Period => 50ms;
+			Period => 250ms;
 			Stack_size => 1048576 Bytes;
 			Compute_Execution_Time => 2ms .. 2ms;
 		annex agree {**
@@ -524,7 +524,7 @@ public
 			f1: flow path analysis_request_in -> analysis_request_out;
 		properties
 			Dispatch_Protocol => Periodic;
-			Period => 50ms;
+			Period => 250ms;
 			Stack_size => 1048576 Bytes;
 			Compute_Execution_Time => 2ms .. 2ms;
 		annex agree {**

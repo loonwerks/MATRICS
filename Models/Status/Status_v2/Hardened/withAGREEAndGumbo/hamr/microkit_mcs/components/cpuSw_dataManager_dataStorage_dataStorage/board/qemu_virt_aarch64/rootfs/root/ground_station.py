@@ -1,11 +1,44 @@
 from pathlib import Path
+import heapq
 import mmap
 import ctypes
-import time
+import os
 
 usb_path = Path("/mnt/usb")
 
+def warm_usb():
+     """Scan the mounted USB once and read one log before serving requests."""
+     try:
+          with os.scandir(usb_path) as it:
+                for file in it:
+                    if file.is_file() and file.name.endswith(".hmdlog"):
+                         with open(file.path, "rb") as log_file:
+                              log_file.read(4096)
+                         break
+     except OSError:
+          pass
+
+def find_log_files(guard_id, time_val):
+     """Return the next 11 log names in timestamp order."""
+     prefix = f"g{guard_id}_"
+
+     def matching_files(entries):
+          for entry in entries:
+               name = entry.name
+               if not (name.startswith(prefix) and name.endswith(".hmdlog")):
+                    continue
+               try:
+                    timestamp = int(name.rsplit("_t", 1)[1][:-7])
+               except (IndexError, ValueError):
+                    continue
+               if timestamp >= time_val and entry.is_file():
+                    yield timestamp, name
+
+     with os.scandir(usb_path) as entries:
+          return [name for _, name in heapq.nsmallest(11, matching_files(entries))]
+
 def main():
+     warm_usb()
      memory_addr = 0x5000B000
      memory_size = 0xB000
      with open("/dev/mem", "r+b") as f:
@@ -38,8 +71,7 @@ def main():
                                    time_val = int(parts[1].split("=")[1])
                                    mm[0x08:0xA350] = b"\x00" * (0xA350 - 0x08) # zero out read memory region
                                    if usb_path.is_mount():
-                                        files = [f.name for f in usb_path.rglob("*.hmdlog") if f.is_file() and f.name.startswith(f"g{guard_id}_") and int(f.stem.rsplit("_t", 1)[1]) >= time_val]
-                                        files = files[:11]
+                                        files = find_log_files(guard_id, time_val)
                                         file_names = ""
                                         for i, file in enumerate(files[:10]):
                                              file_names += file + "\0"
