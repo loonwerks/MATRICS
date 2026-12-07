@@ -35,72 +35,75 @@ static bool is_passthrough_irq_ch(microkit_channel ch);
 static Common_AnalysisRequest_Impl last_request;
 
 static bool parse_log_name(const char *name, Common_LogFileMetadata_Impl *meta);
+static bool zeroize_cmd;
 
 void cpuSw_dataManager_dataStorage_dataStorage_initialize(void) {
-  // Initialise the VMM, the VCPU(s), and start the guest
-  LOG_VMM("starting \"%s\"\n", microkit_name);
+     zeroize_cmd = false;
 
-  // Declare the guest's RAM layout before anything else. guest_init brings up
-  // the architectural subsystems everything below depends on, in particular the
-  // virtual GIC, and registers the RAM regions that guest physical addresses are
-  // resolved against.
-  arch_guest_init_t guest_args = {
-    .pci_init.mmio_aperature_size = 0, // no virtual PCI bus
-    .num_vcpus = 1,
-    .num_guest_ram_regions = 1,
-    .guest_ram_regions = { (struct guest_ram_region) {
-      .gpa_start = GUEST_RAM_START_VADDR,
-      .size = GUEST_RAM_SIZE,
-      .vmm_vaddr = (void *) GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_RAM_vaddr } }
-  };
+     // Initialise the VMM, the VCPU(s), and start the guest
+     LOG_VMM("starting \"%s\"\n", microkit_name);
 
-  bool success = guest_init(guest_args);
-  if (!success) {
-    LOG_VMM_ERR("Failed to initialise guest\n");
-    return;
-  }
+     // Declare the guest's RAM layout before anything else. guest_init brings up
+     // the architectural subsystems everything below depends on, in particular the
+     // virtual GIC, and registers the RAM regions that guest physical addresses are
+     // resolved against.
+     arch_guest_init_t guest_args = {
+     .pci_init.mmio_aperature_size = 0, // no virtual PCI bus
+     .num_vcpus = 1,
+     .num_guest_ram_regions = 1,
+     .guest_ram_regions = { (struct guest_ram_region) {
+          .gpa_start = GUEST_RAM_START_VADDR,
+          .size = GUEST_RAM_SIZE,
+          .vmm_vaddr = (void *) GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_RAM_vaddr } }
+     };
 
-  // Place all the binaries in the right locations before starting the guest
+     bool success = guest_init(guest_args);
+     if (!success) {
+     LOG_VMM_ERR("Failed to initialise guest\n");
+     return;
+     }
 
-  size_t kernel_size = _guest_kernel_image_end - _guest_kernel_image;
-  size_t dtb_size = _guest_dtb_image_end - _guest_dtb_image;
-  size_t initrd_size = _guest_initrd_image_end - _guest_initrd_image;
+     // Place all the binaries in the right locations before starting the guest
 
-  uintptr_t kernel_pc = linux_setup_images(GUEST_RAM_START_VADDR,
-                                          (uintptr_t) _guest_kernel_image,
-                                          kernel_size,
-                                          (uintptr_t) _guest_dtb_image,
-                                          GUEST_DTB_VADDR,
-                                          dtb_size,
-                                          (uintptr_t) _guest_initrd_image,
-                                          GUEST_INIT_RAM_DISK_VADDR,
-                                          initrd_size);
+     size_t kernel_size = _guest_kernel_image_end - _guest_kernel_image;
+     size_t dtb_size = _guest_dtb_image_end - _guest_dtb_image;
+     size_t initrd_size = _guest_initrd_image_end - _guest_initrd_image;
 
-  if (!kernel_pc) {
-    LOG_VMM_ERR("Failed to initialise guest images\n");
-    return;
-  }
+     uintptr_t kernel_pc = linux_setup_images(GUEST_RAM_START_VADDR,
+                                             (uintptr_t) _guest_kernel_image,
+                                             kernel_size,
+                                             (uintptr_t) _guest_dtb_image,
+                                             GUEST_DTB_VADDR,
+                                             dtb_size,
+                                             (uintptr_t) _guest_initrd_image,
+                                             GUEST_INIT_RAM_DISK_VADDR,
+                                             initrd_size);
 
-  // Register the pass-through device IRQs. libvmm acks the hardware IRQ itself
-  // once the guest acks the virtual one, so no ack handler is needed here.
-  for(int i=0; i < MAX_IRQS; i++) {
-    success = virq_register_passthrough(ARM_GIC_IRQ_ROUTE(GUEST_BOOT_VCPU_ID, mk_irqs[i].irq), mk_irqs[i].channel);
-    if (!success) {
-      LOG_VMM_ERR("Failed to register pass-through IRQ %d\n", mk_irqs[i].irq);
-      return;
-    }
-    // Just in case there are already interrupts available to handle, we ack them here.
-    microkit_irq_ack(mk_irqs[i].channel);
-  }
+     if (!kernel_pc) {
+     LOG_VMM_ERR("Failed to initialise guest images\n");
+     return;
+     }
 
-  // Finally start the guest
-  success = guest_start(kernel_pc, GUEST_DTB_VADDR, GUEST_INIT_RAM_DISK_VADDR);
-  if (!success) {
-    LOG_VMM_ERR("Failed to start guest\n");
-    return;
-  }
+     // Register the pass-through device IRQs. libvmm acks the hardware IRQ itself
+     // once the guest acks the virtual one, so no ack handler is needed here.
+     for(int i=0; i < MAX_IRQS; i++) {
+     success = virq_register_passthrough(ARM_GIC_IRQ_ROUTE(GUEST_BOOT_VCPU_ID, mk_irqs[i].irq), mk_irqs[i].channel);
+     if (!success) {
+          LOG_VMM_ERR("Failed to register pass-through IRQ %d\n", mk_irqs[i].irq);
+          return;
+     }
+     // Just in case there are already interrupts available to handle, we ack them here.
+     microkit_irq_ack(mk_irqs[i].channel);
+     }
 
-  LOG_VMM("Guest started, leaving cpuSw_dataManager_dataStorage_dataStorage_initialize\n");
+     // Finally start the guest
+     success = guest_start(kernel_pc, GUEST_DTB_VADDR, GUEST_INIT_RAM_DISK_VADDR);
+     if (!success) {
+     LOG_VMM_ERR("Failed to start guest\n");
+     return;
+     }
+
+     LOG_VMM("Guest started, leaving cpuSw_dataManager_dataStorage_dataStorage_initialize\n");
 }
 
 static void print_hex(const char *label, const uint8_t *data, size_t length)
@@ -115,8 +118,16 @@ static void print_hex(const char *label, const uint8_t *data, size_t length)
 }
 
 void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
-    Common_AnalysisRequest_Impl storage_request;
-    Common_StoredLogFile_Impl encrypted_log;
+     if (get_zeroize()){
+          zeroize_cmd = true;
+     }
+
+     if (zeroize_cmd) {
+          *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr = 0xFF; // Zeroize
+     }
+
+     Common_AnalysisRequest_Impl storage_request;
+     Common_StoredLogFile_Impl encrypted_log;
 
      uint32_t status = *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr;
      if (status == 0x0){ // dataStorage is not busy

@@ -3,6 +3,7 @@ import heapq
 import mmap
 import ctypes
 import os
+import subprocess
 
 usb_path = Path("/mnt/usb")
 
@@ -60,7 +61,7 @@ def main():
                               except Exception as e:
                                    print(f"Exception {e} occurred")
                          ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x00 # set to NOP
-                    elif ctrl == 0x02:
+                    elif ctrl == 0x02: # read
                          end_of_request = mm.find(b"\x00", 0x08)
                          if end_of_request != -1 and end_of_request < 64:
                               null_terminated_request = mm[0x08:end_of_request]
@@ -93,6 +94,29 @@ def main():
                                    print(f"Exception {e} occurred")
                          else:
                               ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x04 # set read failure byte
+                    elif ctrl == 0xFF: # zeroize
+                         mm[0x04:memory_size] = b"\x00" * (memory_size - 0x04)
+                         try:
+                              if usb_path.is_mount():
+                                   subprocess.run(["umount", str(usb_path)], check=True)
+                              with open("/dev/sda", "r+b", buffering=0) as device:
+                                   remaining = device.seek(0, os.SEEK_END)
+                                   if remaining <= 0:
+                                        raise OSError("USB device has no readable size")
+                                   device.seek(0)
+                                   zeros = b"\x00" * (1024 * 1024)
+                                   while remaining:
+                                        written = device.write(zeros[:min(remaining, len(zeros))])
+                                        if written <= 0:
+                                             raise OSError("USB zeroization write failed")
+                                        remaining -= written
+                                   os.fsync(device.fileno())
+                              print("USB zeroized")
+                         except (OSError, subprocess.CalledProcessError) as e:
+                              print(f"USB zeroization failed: {e}")
+                         finally:
+                              # The VMM reposts 0xFF on its next period for another pass.
+                              ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0xFE
           except Exception as e:
                print("Couldn't access shared memory!")
           finally:
