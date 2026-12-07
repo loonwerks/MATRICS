@@ -64,7 +64,7 @@ public
 			Dispatch_Protocol => Periodic;
 			Period => 50ms;
 			Stack_size => 1048576 Bytes;
-			Compute_Execution_Time => 1ms .. 1ms;			
+			Compute_Execution_Time => 2ms .. 2ms;
 		annex agree {**
 			assume Alert "A: A report should not be received if an alert is received." :
 				event(alert_in) => not(event(analysis_report));
@@ -181,7 +181,7 @@ public
 			Period => 50ms;
 			Stack_size => 1048576 Bytes;
 			HAMR::Microkit_Language => C;
-			Compute_Execution_Time => 10ms .. 10ms;
+			Compute_Execution_Time => 16ms .. 16ms;
 		annex agree {**
 			-- Abstract view of the persistent encrypted array reached through log_data.
 			eq cache: Common::EncryptedLogArray.Impl;
@@ -273,7 +273,7 @@ public
 			Dispatch_Protocol => Periodic;
 			Period => 50ms;
 			Stack_size => 1048576 Bytes;
-			Compute_Execution_Time => 10ms .. 10ms;
+			Compute_Execution_Time => 1ms .. 1ms;
 	end btDriver;
 	
 	thread usbDriver
@@ -286,7 +286,7 @@ public
 			Dispatch_Protocol => Periodic;
 			Period => 50ms;
 			Stack_size => 1048576 Bytes;
-			Compute_Execution_Time => 10ms .. 10ms;
+			Compute_Execution_Time => 1ms .. 1ms;
 	end usbDriver;
 
 	-- The Ground Station communication system

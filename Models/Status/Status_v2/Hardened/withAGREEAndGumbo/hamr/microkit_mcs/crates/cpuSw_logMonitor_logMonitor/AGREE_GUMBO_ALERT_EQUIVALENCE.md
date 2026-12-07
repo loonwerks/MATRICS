@@ -4,9 +4,9 @@
 
 AGREE is the ground truth for this analysis.
 
-For executions that fit within `31536000` dispatches, the composed GUMBO
-monitor, verdict handler, and generated alert routing implement both AGREE
-guarantees:
+For executions that fit within `630720000` dispatches, the AADL GUMBO
+formulas, C2PO specification, verdict handler, and alert routing implement
+both AGREE guarantees:
 
 - `Alert` emits `alert_out` and `storage_alert_out` exactly when a response has
   no unused request.
@@ -20,7 +20,7 @@ covers every execution between reboots.
 
 ## Operational assumption
 
-The `31536000`-dispatch bound is justified by the following deployment
+The `630720000`-dispatch bound is justified by the following deployment
 assumptions:
 
 1. The ground station is taken through maintenance and rebooted no later than
@@ -73,21 +73,21 @@ monitor
         HasEvent(response_log_in) ->:
             (HasEvent(request_log) or
              (!HasEvent(response_log_in)
-                Since[1, 31536000] HasEvent(request_log)));
+                Since[1, 630720000] HasEvent(request_log)));
 
     guarantee Historically_No_Alert:
-        Historically[0, 31536000] (
+        Historically[0, 630720000] (
             HasEvent(response_log_in) ->:
                 (HasEvent(request_log) or
                  (!HasEvent(response_log_in)
-                    Since[1, 31536000] HasEvent(request_log))));
+                    Since[1, 630720000] HasEvent(request_log))));
 
     alert No_Response_Without_Request on alert_out;
     alert No_Response_Without_Request on storage_alert_out;
 ```
 
-HAMR lowers these formulas without changing their bounds in
-[`spec.c2po`](src/component/spec.c2po).
+The corresponding [`spec.c2po`](src/component/spec.c2po) uses the same
+`630720000` bounds.
 
 ## Initialization and dispatch order
 
@@ -144,12 +144,12 @@ The complete AGREE behavior is:
 `HasEvent(response_log_in)`. With no response, it is true, matching AGREE.
 
 For a current response, `HasEvent(request_log)` covers the same-dispatch request
-case. The remaining expression searches offsets 1 through `31536000` for an
+case. The remaining expression searches offsets 1 through `630720000` for an
 earlier request and requires no intervening response:
 
 ```text
 !HasEvent(response_log_in)
-    Since[1, 31536000] HasEvent(request_log)
+    Since[1, 630720000] HasEvent(request_log)
 ```
 
 The lower bound of `1` is the bounded-past counterpart of AGREE's `Yesterday`.
@@ -173,7 +173,7 @@ The two GUMBO `alert` mappings cause generated code to call both
 `No_Response_Without_Request` verdict. For a true verdict, neither port is
 written.
 
-Thus, while the authorizing request is within `31536000` dispatches, the GUMBO
+Thus, while the authorizing request is within `630720000` dispatches, the GUMBO
 verdict and generated routing satisfy both branches of AGREE `Alert`: both
 alerts occur for an invalid response, and neither occurs otherwise.
 
@@ -246,11 +246,11 @@ turn the bounded GUMBO history into AGREE's unbounded history.
 
 ## Maintenance horizon and residual limitation
 
-The component period is 1000 ms, so the bounds count seconds:
+The component period and effective schedule cycle are 50 ms:
 
-- `31536000` dispatches are exactly 365 days.
+- `630720000` dispatches are exactly 365 days.
 
-All three GUMBO interval positions use `31536000`. The maintenance assumption
+All three AADL GUMBO interval positions use `630720000`. The maintenance assumption
 makes this the maximum length of one boot-to-reboot execution. Consequently,
 the bounded monitor does not forget any history that AGREE can observe within
 the same execution.
@@ -259,13 +259,13 @@ The finite bound would become observable if maintenance were delayed beyond
 365 days or if temporal obligations were expected to cross a reboot. In that
 case, two differences would arise.
 
-First, AGREE remembers an unused request indefinitely. After `31536000`
+First, AGREE remembers an unused request indefinitely. After `630720000`
 dispatches, `No_Response_Without_Request` can forget that request and emit both
 alerts for a response that AGREE still considers valid. Because the same
 validity condition is inside `Historically_No_Alert`, GUMBO also withholds that
 response, whereas AGREE emits no alert and forwards it.
 
-Second, the outer `Historically[0, 31536000]` creates another difference after
+Second, the outer `Historically[0, 630720000]` creates another difference after
 a long execution: an alert older than the retained window is forgotten. GUMBO
 can then allow a later response to be forwarded, while AGREE's unbounded
 `Historically(not(event(alert_out)))` remains false for the rest of the
@@ -284,3 +284,6 @@ Since[1, M]
 
 If the numeric bounds are retained, the annual reboot policy and the absence of
 cross-reboot temporal obligations remain part of the assurance argument.
+
+Runtime behavior and the resource cost of the 365-day bound require separate
+validation.
