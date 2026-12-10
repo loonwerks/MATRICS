@@ -3,8 +3,16 @@ override SUPPORTED_BOARDS := qemu_virt_aarch64 rpi4b_4gb
 include $(TOP_DIR)/system.mk
 
 USB_IMG := $(TOP_DIR)/components/cpuSw_dataManager_dataStorage_dataStorage/board/qemu_virt_aarch64/usb.img
+# Set to 1 when starting a new test run; the old image and its logs are replaced.
+RECREATE_USB_IMG ?= 0
 
 qemu: $(USB_IMG)
+
+ifeq ($(RECREATE_USB_IMG),1)
+.PHONY: force_usb_img
+force_usb_img:
+$(USB_IMG): force_usb_img
+endif
 
 $(USB_IMG):
 	dd if=/dev/zero of=$@ bs=1M count=1024

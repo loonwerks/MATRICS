@@ -12,6 +12,7 @@ DEFAULT_REQUEST_CSV = Path(__file__).with_name("test2_analysis_requests.csv")
 TEST3_REQUEST_CSV = Path(__file__).with_name("test3_analysis_requests.csv")
 TEST4_REQUEST_CSV = Path(__file__).with_name("test4_analysis_requests.csv")
 TEST5_REQUEST_CSV = Path(__file__).with_name("test5_analysis_requests.csv")
+TEST6_REQUEST_CSV = Path(__file__).with_name("test6_analysis_requests.csv")
 
 # Matches the firewall allow list in cpuSw_firewall_firewall_app.rs.
 AUTHORIZED_CLIENT_IPS = (
@@ -39,10 +40,13 @@ CSV_FIELDS = (
 )
 def generate_requests(log_csv: Path, request_csv: Path, seed: int,
                       client_ips: tuple[str, ...] = AUTHORIZED_CLIENT_IPS,
-                      shuffle_clients: bool = True) -> int:
-    """Write one request per guard using the planned between-request logs."""
+                      shuffle_clients: bool = True,
+                      request_count: int = 10) -> int:
+    """Write requests cycling through ten guards and the planned logs."""
     if not client_ips:
         raise ValueError("At least one client IP is required")
+    if request_count < 1:
+        raise ValueError("request_count must be positive")
     logs_by_guard = {}
     with log_csv.open(newline="", encoding="utf-8") as file:
         for row in csv.DictReader(file):
@@ -71,7 +75,8 @@ def generate_requests(log_csv: Path, request_csv: Path, seed: int,
     with request_csv.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=CSV_FIELDS)
         writer.writeheader()
-        for index, guard_id in enumerate(range(1, 11)):
+        for index in range(request_count):
+            guard_id = index % 10 + 1
             guard_logs = logs_by_guard.get(guard_id)
             times = sorted(guard_logs["times"]) if guard_logs else []
             analysis_type = analysis_types[index % len(analysis_types)]
@@ -90,4 +95,4 @@ def generate_requests(log_csv: Path, request_csv: Path, seed: int,
                 "endTime": times[-1] if times else last_time,
                 "targetID": target_id,
             })
-    return 10
+    return request_count

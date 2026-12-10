@@ -21,6 +21,7 @@ TEST2_INTERLEAVED_CSV = Path(__file__).with_name("test2_interleaved_hmd_logs.csv
 TEST3_INTERLEAVED_CSV = Path(__file__).with_name("test3_interleaved_hmd_logs.csv")
 TEST4_INTERLEAVED_CSV = Path(__file__).with_name("test4_interleaved_hmd_logs.csv")
 TEST5_INTERLEAVED_CSV = Path(__file__).with_name("test5_interleaved_hmd_logs.csv")
+TEST6_INTERLEAVED_CSV = Path(__file__).with_name("test6_interleaved_hmd_logs.csv")
 # Target positions are fixed points in a room, measured in millimeters.
 ROOM_TARGETS = (
     (101, 2000, 1000, 1200),
@@ -102,9 +103,13 @@ def generate_logs(output: Path, count: int, guard_count: int, device_count: int,
     return count
 
 
-def generate_between_request_logs(output: Path, request_count: int) -> list[int]:
-    """Generate 0–20 HMD messages for each gap between requests."""
-    gap_counts = [secrets.randbelow(21) for _ in range(max(0, request_count - 1))]
+def generate_between_request_logs(output: Path, request_count: int,
+                                  max_logs_per_gap: int = 20) -> list[int]:
+    """Generate HMD messages for each gap between requests."""
+    if not 0 <= max_logs_per_gap <= 20:
+        raise ValueError("max_logs_per_gap must be between 0 and 20")
+    gap_counts = [secrets.randbelow(max_logs_per_gap + 1)
+                  for _ in range(max(0, request_count - 1))]
     generate_logs(output, sum(gap_counts), 10, 5, 300, secrets.randbits(64))
     return gap_counts
 

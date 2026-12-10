@@ -24,7 +24,8 @@ from progress import show_progress
 DEFAULT_KEY = "a8f0e578e826086d3042a05022a78b26"
 DEFAULT_URL = "https://localhost:8443/hmd"
 MAX_MESSAGE_BYTES = 4064
-REQUEST_TIMEOUT_SECONDS = 10
+REQUEST_TIMEOUT_SECONDS = 5
+MAX_SOCKET_TIMEOUT_RETRIES = 5
 TEST_CLIENT_IP = "192.168.34.5"
 
 
@@ -34,6 +35,37 @@ class SendError(Exception):
     def __init__(self, message: str, accepted: int):
         super().__init__(message)
         self.accepted = accepted
+
+
+def read_response(request: urllib.request.Request, context: ssl.SSLContext,
+                  label: str, timeout_seconds: float = REQUEST_TIMEOUT_SECONDS,
+                  max_retries: int = MAX_SOCKET_TIMEOUT_RETRIES) -> tuple[int, bytes]:
+    """Retry the same HTTP operation on socket timeouts; return status and body."""
+    if timeout_seconds <= 0 or max_retries < 0:
+        raise ValueError("HTTP timeout must be positive and retries non-negative")
+    for attempt in range(1, max_retries + 2):
+        try:
+            try:
+                with urllib.request.urlopen(
+                    request, timeout=timeout_seconds, context=context
+                ) as response:
+                    return response.status, response.read()
+            except urllib.error.HTTPError as error:
+                try:
+                    return error.code, error.read()
+                finally:
+                    error.close()
+        except (TimeoutError, urllib.error.URLError) as error:
+            is_timeout = isinstance(error, TimeoutError) or isinstance(
+                getattr(error, "reason", None), TimeoutError
+            )
+            if not is_timeout or attempt > max_retries:
+                raise
+            print(
+                f"\n{label}: socket timed out after {timeout_seconds:g}s "
+                f"(attempt {attempt}/{max_retries + 1}); retrying"
+            )
+    raise AssertionError("unreachable")
 
 
 class LogSender:
@@ -67,19 +99,17 @@ class LogSender:
             self.url, data=payload, method="POST",
             headers={"Content-Type": "text/plain", "X-Forwarded-For": TEST_CLIENT_IP},
         )
-        with urllib.request.urlopen(
-            request, timeout=REQUEST_TIMEOUT_SECONDS, context=self.context
-        ) as response:
-            reply = json.load(response)
-            if response.status != 200 or reply.get("status") != "success":
-                raise ValueError(f"server replied: {reply}")
+        status, body = read_response(request, self.context, "HMD upload")
+        reply = json.loads(body)
+        if status != 200 or reply.get("status") != "success":
+            raise ValueError(f"server replied HTTP {status}: {reply}")
 
 
 def send_logs(csv_path: Path, url: str, period_ms: int, key_hex: str) -> int:
     """Send each CSV row and return the number accepted by HTTP.
 
     Wait for each response before sending the next message. Starts are at least
-    ``period_ms`` apart; there is no retry on an HTTP failure.
+    ``period_ms`` apart; socket timeouts retry the same upload.
     """
     if period_ms < 1:
         raise ValueError("period-ms must be positive")

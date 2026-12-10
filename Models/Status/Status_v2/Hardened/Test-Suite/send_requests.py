@@ -13,15 +13,15 @@ from pathlib import Path
 
 from generate_requests import AUTHORIZED_CLIENT_IPS, CSV_FIELDS
 from progress import show_progress
-from send_logs import DEFAULT_KEY, LogSender
+from send_logs import DEFAULT_KEY, LogSender, REQUEST_TIMEOUT_SECONDS, read_response
 
 
 REQUEST_URL = "https://localhost:8443/request"
-REQUEST_TIMEOUT_SECONDS = 5
 DEFAULT_RESPONSE_FILE = Path(__file__).with_name("test2_analysis_responses.json")
 TEST3_RESPONSE_FILE = Path(__file__).with_name("test3_analysis_responses.json")
 TEST4_RESPONSE_FILE = Path(__file__).with_name("test4_analysis_responses.json")
 TEST5_RESPONSE_FILE = Path(__file__).with_name("test5_analysis_responses.json")
+TEST6_RESPONSE_FILE = Path(__file__).with_name("test6_analysis_responses.json")
 
 
 class RequestError(Exception):
@@ -86,10 +86,26 @@ def _send_log_before_next_request(number: int, request_count: int,
 def send_requests(request_csv: Path, interval_ms: int = 300,
                   response_file: Path = DEFAULT_RESPONSE_FILE,
                   interleaved_log_csv: Path | None = None,
-                  interleaved_counts: list[int] | None = None) -> int:
-    """GET each request, decrypt the response, and save it with its request."""
+                  interleaved_counts: list[int] | None = None,
+                  expect_timeout: bool = False,
+                  allow_timeout: bool = False,
+                  stop_on_timeout: bool = False,
+                  request_timeout_seconds: float = REQUEST_TIMEOUT_SECONDS,
+                  quiet_every: int | None = None,
+                  quiet_seconds: float = 0) -> int:
+    """Send authorized requests and check normal or shut-off responses."""
     if interval_ms < 1:
         raise ValueError("interval_ms must be positive")
+    if expect_timeout and allow_timeout:
+        raise ValueError("expect_timeout and allow_timeout cannot both be set")
+    if stop_on_timeout and not allow_timeout:
+        raise ValueError("stop_on_timeout requires allow_timeout")
+    if request_timeout_seconds <= 0:
+        raise ValueError("request_timeout_seconds must be positive")
+    if quiet_every is not None and quiet_every < 1:
+        raise ValueError("quiet_every must be positive")
+    if quiet_seconds < 0:
+        raise ValueError("quiet_seconds must be non-negative")
     try:
         from cryptography.exceptions import InvalidTag
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -111,7 +127,12 @@ def send_requests(request_csv: Path, interval_ms: int = 300,
     log_sender = LogSender() if any(interleaved_logs) else None
 
     response_file.write_text("[]\n", encoding="utf-8")
-    show_progress("Request", 0, len(rows), "responses decrypted")
+    detail = (
+        "requests timed out" if expect_timeout else
+        "responses or timeouts checked" if allow_timeout else
+        "responses decrypted"
+    )
+    show_progress("Request", 0, len(rows), detail)
     for number, row in enumerate(rows, start=1):
         try:
             client_ip = row["X-Forwarded-For"]
@@ -130,24 +151,44 @@ def send_requests(request_csv: Path, interval_ms: int = 300,
                 url, headers={"X-Forwarded-For": client_ip}, method="GET"
             )
             sent_at = time.monotonic()
-            with urllib.request.urlopen(
-                request, timeout=REQUEST_TIMEOUT_SECONDS, context=context
-            ) as response:
-                if response.status != 200:
-                    raise ValueError(f"HTTP {response.status}")
+            status, body = read_response(
+                request, context, f"Request {number}", request_timeout_seconds
+            )
+
+            if expect_timeout or (allow_timeout and status == 504):
+                if status != 504:
+                    raise ValueError(
+                        f"expected HTTP 504 timeout, received HTTP {status} "
+                        f"with {len(body)} response bytes"
+                    )
+                try:
+                    result = json.loads(body)
+                except json.JSONDecodeError as error:
+                    raise ValueError(
+                        f"expected JSON timeout body, received HTTP 504 with "
+                        f"{len(body)} response bytes: {body[:120]!r}"
+                    ) from error
+                if result != {"status": "timeout"}:
+                    raise ValueError(f"expected timeout body, received {result!r}")
+            else:
+                if status != 200:
+                    raise ValueError(f"HTTP {status}")
                 # The response is an encrypted nonce + ciphertext + tag blob.
-                encrypted = base64.b64decode(response.read(), validate=True)
+                encrypted = base64.b64decode(body, validate=True)
                 if len(encrypted) < 28:
                     raise ValueError("response is too short to be encrypted")
                 plaintext = cipher.decrypt(encrypted[:12], encrypted[12:], None)
                 result = json.loads(plaintext.decode("utf-8"))
                 if not isinstance(result, dict):
                     raise ValueError("decrypted response is not a JSON object")
-            saved_responses.append({
+            saved_response = {
                 "request_number": number,
                 "request": {"X-Forwarded-For": client_ip, **query},
                 "response": result,
-            })
+            }
+            if expect_timeout or allow_timeout:
+                saved_response["http_status"] = status
+            saved_responses.append(saved_response)
             response_file.write_text(
                 json.dumps(saved_responses, indent=2) + "\n", encoding="utf-8"
             )
@@ -158,10 +199,15 @@ def send_requests(request_csv: Path, interval_ms: int = 300,
             raise RequestError(f"request {number}: {error}", completed) from error
 
         completed += 1
-        show_progress("Request", completed, len(rows), "responses decrypted")
+        show_progress("Request", completed, len(rows), detail)
+        if stop_on_timeout and status == 504:
+            break
         _send_log_before_next_request(
             number, len(rows), sent_at, interval_ms, interleaved_logs, log_sender
         )
+        if quiet_every is not None and number < len(rows) and number % quiet_every == 0:
+            print(f"\nStorage idle window after request {number}: {quiet_seconds:g}s")
+            time.sleep(quiet_seconds)
     return completed
 
 
@@ -206,16 +252,7 @@ def send_denied_requests(request_csv: Path, interval_ms: int = 300,
                 url, headers={"X-Forwarded-For": client_ip}, method="GET"
             )
             sent_at = time.monotonic()
-            try:
-                with urllib.request.urlopen(
-                    request, timeout=REQUEST_TIMEOUT_SECONDS, context=context
-                ) as response:
-                    status = response.status
-                    body = response.read()
-            except urllib.error.HTTPError as error:
-                status = error.code
-                body = error.read()
-                error.close()
+            status, body = read_response(request, context, f"Request {number}")
 
             # The firewall drops these requests. The ground station returns
             # HTTP 504 with this JSON body after waiting for a reply.
@@ -327,16 +364,7 @@ def send_mixed_requests(request_csv: Path, interval_ms: int = 300,
                 headers={"X-Forwarded-For": client_ip}, method="GET",
             )
             sent_at = time.monotonic()
-            try:
-                with urllib.request.urlopen(
-                    request, timeout=REQUEST_TIMEOUT_SECONDS, context=context
-                ) as response:
-                    status = response.status
-                    body = response.read()
-            except urllib.error.HTTPError as error:
-                status = error.code
-                body = error.read()
-                error.close()
+            status, body = read_response(request, context, f"Request {number}")
 
             if status == 200:
                 encrypted = base64.b64decode(body, validate=True)

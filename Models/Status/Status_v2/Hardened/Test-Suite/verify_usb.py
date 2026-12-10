@@ -139,11 +139,7 @@ def read_image_files(image_path: Path, wanted: Optional[set[str]] = None) -> dic
                     | struct.unpack_from("<H", entry, 26)[0]
                 )
                 size = struct.unpack_from("<I", entry, 28)[0]
-                try:
-                    found[name] = file_bytes(first_cluster, size)
-                except ValueError:
-                    # The guest may still be extending this file's cluster chain.
-                    found[name] = b""
+                found[name] = file_bytes(first_cluster, size)
                 if wanted is not None and len(found) == len(wanted):
                     return found
         return found
@@ -219,7 +215,7 @@ def verify_usb_image(image_path: Path, csv_path: Path, timeout_seconds: float = 
 
 def verify_all_usb_files_encrypted(image_path: Path, timeout_seconds: float = 120,
                                    buffer_wait_seconds: float = 60) -> int:
-    """Check every regular file in the USB image for encrypted log layout."""
+    """Accept empty files and check nonempty files for encrypted log layout."""
     if buffer_wait_seconds < 0 or timeout_seconds < 0:
         raise ValueError("USB wait and timeout must be non-negative")
     if buffer_wait_seconds:
@@ -232,18 +228,52 @@ def verify_all_usb_files_encrypted(image_path: Path, timeout_seconds: float = 12
             time.sleep(min(1, buffer_wait_seconds - elapsed))
 
     deadline = time.monotonic() + timeout_seconds
+    checked = 0
+    total = 1
     while True:
         try:
             found = read_image_files(image_path)
             if not found:
                 raise ValueError("no regular files found in usb.img")
+            total = len(found)
+            checked = 0
+            show_progress("USB", checked, total, "checking stored files")
             for name, data in found.items():
-                check_encrypted_file(name, data)
-            show_progress("USB", len(found), len(found), "encrypted files verified")
-            return len(found)
+                if data:
+                    check_encrypted_file(name, data)
+                checked += 1
+                show_progress("USB", checked, total, "stored files checked")
+            return total
         except ValueError as error:
             problem = str(error)
-        show_progress("USB", 0, 1, "checking all stored files")
+        show_progress("USB", checked, total, "checking stored files")
         if time.monotonic() >= deadline:
             raise ValueError(f"usb.img encryption check failed: {problem}")
+        time.sleep(1)
+
+
+def verify_usb_zeroized(image_path: Path, timeout_seconds: float = 120) -> int:
+    """Wait until every byte of the USB image is zero; return its size."""
+    if timeout_seconds < 0:
+        raise ValueError("USB zeroize timeout must be non-negative")
+    deadline = time.monotonic() + timeout_seconds
+    while True:
+        try:
+            with image_path.open("rb") as image:
+                size = 0
+                zeroized = True
+                while chunk := image.read(1024 * 1024):
+                    size += len(chunk)
+                    if chunk.count(0) != len(chunk):
+                        zeroized = False
+                        break
+            if size and zeroized:
+                show_progress("USB", 1, 1, "image zeroized")
+                return image_path.stat().st_size
+            problem = "USB image still contains nonzero bytes"
+        except OSError as error:
+            problem = str(error)
+        show_progress("USB", 0, 1, "waiting for zeroization")
+        if time.monotonic() >= deadline:
+            raise ValueError(f"usb.img zeroization failed: {problem}")
         time.sleep(1)

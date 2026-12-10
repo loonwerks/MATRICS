@@ -49,6 +49,7 @@ verus! {
                     }
                },
                Some(false) => {
+                    api.get_response_log_in(); // Clear response event data port
                     return; // Do not forward
                },
                None => {}, // This is never the case with past-time logic

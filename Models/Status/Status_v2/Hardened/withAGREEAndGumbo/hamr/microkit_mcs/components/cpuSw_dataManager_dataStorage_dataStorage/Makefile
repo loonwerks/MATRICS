@@ -42,6 +42,10 @@ GUEST_BUILD_DIR := $(TOP_BUILD_DIR)/storage_guest
 DTB := $(GUEST_BUILD_DIR)/linux.dtb
 INITRD := $(LINUX_IMAGE_DIR)/rootfs.cpio.gz
 ROOTFS_PACKAGING_DIR := $(cpuSw_dataManager_dataStorage_dataStorage_DIR)/rootfs
+STORAGE_VM_MALWARE ?= 0
+ifneq ($(filter 0 1,$(STORAGE_VM_MALWARE)),$(STORAGE_VM_MALWARE))
+$(error STORAGE_VM_MALWARE must be 0 or 1)
+endif
 LINUX_VER ?= 85000f3f42a882e4476e57003d53f2bbec8262b0-linux
 INITRD_VER ?= 6dcd1debf64e6d69b178cd0f46b8c4ae7cebe2a5-rootfs.cpio.gz
 
@@ -94,9 +98,16 @@ $(INITRD):
 $(GUEST_BUILD_DIR):
 	mkdir -p $@
 
-$(GUEST_BUILD_DIR)/rootfs.cpio.gz: ${INITRD} | $(GUEST_BUILD_DIR)
+.PHONY: force_storage_rootfs
+force_storage_rootfs:
+
+$(GUEST_BUILD_DIR)/rootfs.cpio.gz: ${INITRD} force_storage_rootfs | $(GUEST_BUILD_DIR)
+	rm -rf $(GUEST_BUILD_DIR)/rootfs_staging
 	mkdir -p $(GUEST_BUILD_DIR)/rootfs_staging
 	cp -R $(LINUX_IMAGE_DIR)/rootfs/. $(GUEST_BUILD_DIR)/rootfs_staging/
+	@if [ "$(STORAGE_VM_MALWARE)" = "1" ]; then \
+		cp -a $(LINUX_IMAGE_DIR)/rootfs_malware/. $(GUEST_BUILD_DIR)/rootfs_staging/; \
+	fi
 	(gunzip -dc $<; cd $(GUEST_BUILD_DIR)/rootfs_staging && find . | cpio --quiet -o -H newc) | gzip > $@
 
 $(DTB): $(DTS) $(LINUX_IMAGE_DIR)/overlay.dts | $(GUEST_BUILD_DIR)

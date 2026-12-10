@@ -86,6 +86,10 @@ def block_duplicate_args():
         if len(values) > 1: # Ensure there is only one of each argument
             return {"status": "error", "message": f"There is more than one {key} argument."}
 
+@app.route("/hello", methods=["GET"])
+def hello():
+     return "hello"
+
 @app.route("/hmd", methods=["POST"])
 def store_hmd_data():
      headers = {
