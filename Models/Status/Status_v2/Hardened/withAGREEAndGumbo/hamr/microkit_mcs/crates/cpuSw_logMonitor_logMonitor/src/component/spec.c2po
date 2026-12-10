@@ -7,11 +7,11 @@ INPUT
 
 
 PTSPEC
-	-- G: No more than one reponse is received per request (only looks back 365 days)
+	-- G: Every response requires an unused request (bounded to 365 days)
 	No_Response_Without_Request: api_response_log_in_nonEmpty ->
-	    api_request_log_nonEmpty || (!api_response_log_in_nonEmpty S[1,630720000] api_request_log_nonEmpty);
+	    api_request_log_nonEmpty || ((!api_response_log_in_nonEmpty) S[1,126144000] (api_request_log_nonEmpty && !api_response_log_in_nonEmpty));
 	-- G: No alert was ever sent (time out after one year)
-	Historically_No_Alert: H[0,630720000](api_response_log_in_nonEmpty ->
-	    api_request_log_nonEmpty || (!api_response_log_in_nonEmpty S[1,630720000] api_request_log_nonEmpty));
+	Historically_No_Alert: H[0,126144000](api_response_log_in_nonEmpty ->
+	    api_request_log_nonEmpty || ((!api_response_log_in_nonEmpty) S[1,126144000] (api_request_log_nonEmpty && !api_response_log_in_nonEmpty)));
 
 

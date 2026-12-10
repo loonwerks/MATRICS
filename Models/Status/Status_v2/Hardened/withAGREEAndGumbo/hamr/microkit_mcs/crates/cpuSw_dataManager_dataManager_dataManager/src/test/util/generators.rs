@@ -115,20 +115,6 @@ pub fn Common_TargetAssessment_strategy_cust(
   ]
 }
 
-pub fn Common_DummyMessage_Impl_strategy_default() -> impl Strategy<Value = Common::DummyMessage_Impl>
-{
-  Common_DummyMessage_Impl_strategy_cust(any::<u8>())
-}
-
-pub fn Common_DummyMessage_Impl_strategy_cust<u8_strategy: Strategy<Value = u8>> (base_strategy: u8_strategy) -> impl Strategy<Value = Common::DummyMessage_Impl>
-{
-  proptest::collection::vec(base_strategy, Common::Common_DummyMessage_Impl_DIM_0)
-    .prop_map(|v| {
-      let boxed: Box<[u8; Common::Common_DummyMessage_Impl_DIM_0]> = v.into_boxed_slice().try_into().unwrap();
-      *boxed
-  })
-}
-
 pub fn Common_Nonce_Impl_strategy_default() -> impl Strategy<Value = Common::Nonce_Impl>
 {
   Common_Nonce_Impl_strategy_cust(any::<u8>())
@@ -167,20 +153,6 @@ pub fn Common_AuthenticationTag_Impl_strategy_cust<u8_strategy: Strategy<Value =
   proptest::collection::vec(base_strategy, Common::Common_AuthenticationTag_Impl_DIM_0)
     .prop_map(|v| {
       let boxed: Box<[u8; Common::Common_AuthenticationTag_Impl_DIM_0]> = v.into_boxed_slice().try_into().unwrap();
-      *boxed
-  })
-}
-
-pub fn Common_ResponseCiphertext_Impl_strategy_default() -> impl Strategy<Value = Common::ResponseCiphertext_Impl>
-{
-  Common_ResponseCiphertext_Impl_strategy_cust(any::<u8>())
-}
-
-pub fn Common_ResponseCiphertext_Impl_strategy_cust<u8_strategy: Strategy<Value = u8>> (base_strategy: u8_strategy) -> impl Strategy<Value = Common::ResponseCiphertext_Impl>
-{
-  proptest::collection::vec(base_strategy, Common::Common_ResponseCiphertext_Impl_DIM_0)
-    .prop_map(|v| {
-      let boxed: Box<[u8; Common::Common_ResponseCiphertext_Impl_DIM_0]> = v.into_boxed_slice().try_into().unwrap();
       *boxed
   })
 }
@@ -311,20 +283,6 @@ pub fn Common_TargetObservation_Impl_strategy_cust
   })
 }
 
-pub fn Common_shortText_strategy_default() -> impl Strategy<Value = Common::shortText>
-{
-  Common_shortText_strategy_cust(any::<u8>())
-}
-
-pub fn Common_shortText_strategy_cust<u8_strategy: Strategy<Value = u8>> (base_strategy: u8_strategy) -> impl Strategy<Value = Common::shortText>
-{
-  proptest::collection::vec(base_strategy, Common::Common_shortText_DIM_0)
-    .prop_map(|v| {
-      let boxed: Box<[u8; Common::Common_shortText_DIM_0]> = v.into_boxed_slice().try_into().unwrap();
-      *boxed
-  })
-}
-
 pub fn Common_EncryptedLogMessage_Impl_strategy_default() -> impl Strategy<Value = Common::EncryptedLogMessage_Impl>
 {
   Common_EncryptedLogMessage_Impl_strategy_cust(
@@ -347,31 +305,6 @@ pub fn Common_EncryptedLogMessage_Impl_strategy_cust
 {
   (nonce_strategy, ciphertext_strategy, tag_strategy, ciphertext_len_strategy).prop_map(|(nonce, ciphertext, tag, ciphertext_len)| {
     Common::EncryptedLogMessage_Impl { nonce, ciphertext, tag, ciphertext_len }
-  })
-}
-
-pub fn Common_EncryptedResponseMessage_Impl_strategy_default() -> impl Strategy<Value = Common::EncryptedResponseMessage_Impl>
-{
-  Common_EncryptedResponseMessage_Impl_strategy_cust(
-    Common_Nonce_Impl_strategy_default(),
-    Common_ResponseCiphertext_Impl_strategy_default(),
-    Common_AuthenticationTag_Impl_strategy_default(),
-    any::<u32>()
-  )
-}
-
-pub fn Common_EncryptedResponseMessage_Impl_strategy_cust
-  <nonce_Common_Nonce_Impl_strategy: Strategy<Value = Common::Nonce_Impl>, 
-   ciphertext_Common_ResponseCiphertext_Impl_strategy: Strategy<Value = Common::ResponseCiphertext_Impl>, 
-   tag_Common_AuthenticationTag_Impl_strategy: Strategy<Value = Common::AuthenticationTag_Impl>, 
-   ciphertext_len_u32_strategy: Strategy<Value = u32>> (
-  nonce_strategy: nonce_Common_Nonce_Impl_strategy,
-  ciphertext_strategy: ciphertext_Common_ResponseCiphertext_Impl_strategy,
-  tag_strategy: tag_Common_AuthenticationTag_Impl_strategy,
-  ciphertext_len_strategy: ciphertext_len_u32_strategy) -> impl Strategy<Value = Common::EncryptedResponseMessage_Impl>
-{
-  (nonce_strategy, ciphertext_strategy, tag_strategy, ciphertext_len_strategy).prop_map(|(nonce, ciphertext, tag, ciphertext_len)| {
-    Common::EncryptedResponseMessage_Impl { nonce, ciphertext, tag, ciphertext_len }
   })
 }
 
@@ -408,25 +341,6 @@ pub fn Common_TargetObservationArray_Impl_strategy_cust<Common_TargetObservation
   })
 }
 
-pub fn Common_IncomingWifiHeader_Impl_strategy_default() -> impl Strategy<Value = Common::IncomingWifiHeader_Impl>
-{
-  Common_IncomingWifiHeader_Impl_strategy_cust(
-    Common_shortText_strategy_default(),
-    any::<u32>()
-  )
-}
-
-pub fn Common_IncomingWifiHeader_Impl_strategy_cust
-  <route_Common_shortText_strategy: Strategy<Value = Common::shortText>, 
-   client_u32_strategy: Strategy<Value = u32>> (
-  route_strategy: route_Common_shortText_strategy,
-  client_strategy: client_u32_strategy) -> impl Strategy<Value = Common::IncomingWifiHeader_Impl>
-{
-  (route_strategy, client_strategy).prop_map(|(route, client)| {
-    Common::IncomingWifiHeader_Impl { route, client }
-  })
-}
-
 pub fn Common_StoredLogFile_Impl_strategy_default() -> impl Strategy<Value = Common::StoredLogFile_Impl>
 {
   Common_StoredLogFile_Impl_strategy_cust(
@@ -443,25 +357,6 @@ pub fn Common_StoredLogFile_Impl_strategy_cust
 {
   (metadata_strategy, encryptedLog_strategy).prop_map(|(metadata, encryptedLog)| {
     Common::StoredLogFile_Impl { metadata, encryptedLog }
-  })
-}
-
-pub fn Common_OutgoingWifiMessage_Impl_strategy_default() -> impl Strategy<Value = Common::OutgoingWifiMessage_Impl>
-{
-  Common_OutgoingWifiMessage_Impl_strategy_cust(
-    Common_MsgHeader_Impl_strategy_default(),
-    Common_EncryptedResponseMessage_Impl_strategy_default()
-  )
-}
-
-pub fn Common_OutgoingWifiMessage_Impl_strategy_cust
-  <header_Common_MsgHeader_Impl_strategy: Strategy<Value = Common::MsgHeader_Impl>, 
-   payload_Common_EncryptedResponseMessage_Impl_strategy: Strategy<Value = Common::EncryptedResponseMessage_Impl>> (
-  header_strategy: header_Common_MsgHeader_Impl_strategy,
-  payload_strategy: payload_Common_EncryptedResponseMessage_Impl_strategy) -> impl Strategy<Value = Common::OutgoingWifiMessage_Impl>
-{
-  (header_strategy, payload_strategy).prop_map(|(header, payload)| {
-    Common::OutgoingWifiMessage_Impl { header, payload }
   })
 }
 
@@ -496,25 +391,6 @@ pub fn Common_Log_Impl_strategy_cust
   })
 }
 
-pub fn Common_IncomingWifiMessage_Impl_strategy_default() -> impl Strategy<Value = Common::IncomingWifiMessage_Impl>
-{
-  Common_IncomingWifiMessage_Impl_strategy_cust(
-    Common_IncomingWifiHeader_Impl_strategy_default(),
-    Common_EncryptedLogMessage_Impl_strategy_default()
-  )
-}
-
-pub fn Common_IncomingWifiMessage_Impl_strategy_cust
-  <header_Common_IncomingWifiHeader_Impl_strategy: Strategy<Value = Common::IncomingWifiHeader_Impl>, 
-   payload_Common_EncryptedLogMessage_Impl_strategy: Strategy<Value = Common::EncryptedLogMessage_Impl>> (
-  header_strategy: header_Common_IncomingWifiHeader_Impl_strategy,
-  payload_strategy: payload_Common_EncryptedLogMessage_Impl_strategy) -> impl Strategy<Value = Common::IncomingWifiMessage_Impl>
-{
-  (header_strategy, payload_strategy).prop_map(|(header, payload)| {
-    Common::IncomingWifiMessage_Impl { header, payload }
-  })
-}
-
 pub fn Common_EncryptedResponseLog_Impl_strategy_default() -> impl Strategy<Value = Common::EncryptedResponseLog_Impl>
 {
   Common_EncryptedResponseLog_Impl_strategy_cust(Common_StoredLogFile_Impl_strategy_default())
@@ -525,20 +401,6 @@ pub fn Common_EncryptedResponseLog_Impl_strategy_cust<Common_StoredLogFile_Impl_
   proptest::collection::vec(base_strategy, Common::Common_EncryptedResponseLog_Impl_DIM_0)
     .prop_map(|v| {
       let boxed: Box<[Common::StoredLogFile_Impl; Common::Common_EncryptedResponseLog_Impl_DIM_0]> = v.into_boxed_slice().try_into().unwrap();
-      *boxed
-  })
-}
-
-pub fn Common_EncryptedLogArray_Impl_strategy_default() -> impl Strategy<Value = Common::EncryptedLogArray_Impl>
-{
-  Common_EncryptedLogArray_Impl_strategy_cust(Common_StoredLogFile_Impl_strategy_default())
-}
-
-pub fn Common_EncryptedLogArray_Impl_strategy_cust<Common_StoredLogFile_Impl_strategy: Strategy<Value = Common::StoredLogFile_Impl>> (base_strategy: Common_StoredLogFile_Impl_strategy) -> impl Strategy<Value = Common::EncryptedLogArray_Impl>
-{
-  proptest::collection::vec(base_strategy, Common::Common_EncryptedLogArray_Impl_DIM_0)
-    .prop_map(|v| {
-      let boxed: Box<[Common::StoredLogFile_Impl; Common::Common_EncryptedLogArray_Impl_DIM_0]> = v.into_boxed_slice().try_into().unwrap();
       *boxed
   })
 }

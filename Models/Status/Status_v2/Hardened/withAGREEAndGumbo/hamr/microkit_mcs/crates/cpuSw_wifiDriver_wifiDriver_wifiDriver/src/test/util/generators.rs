@@ -86,49 +86,6 @@ pub fn bool_strategy_default() -> impl Strategy<Value = bool>
   any::<bool>()
 }
 
-/// default proptest strategy for i32: any value of the type
-pub fn i32_strategy_default() -> impl Strategy<Value = i32>
-{
-  any::<i32>()
-}
-
-/// custom proptest strategy for i32 restricted to an inclusive range
-pub fn i32_strategy_cust(range: core::ops::RangeInclusive<i32>) -> impl Strategy<Value = i32>
-{
-  range
-}
-
-pub fn Common_TargetAssessment_strategy_default() -> impl Strategy<Value = Common::TargetAssessment>
-{
-  Common_TargetAssessment_strategy_cust(1, 1, 1)
-}
-
-pub fn Common_TargetAssessment_strategy_cust(
-  Unreviewed_bias: u32,
-  Safe_bias: u32,
-  Threat_bias: u32) -> impl Strategy<Value = Common::TargetAssessment>
-{
-  prop_oneof![
-    Unreviewed_bias => Just(Common::TargetAssessment::Unreviewed),
-    Safe_bias => Just(Common::TargetAssessment::Safe),
-    Threat_bias => Just(Common::TargetAssessment::Threat)
-  ]
-}
-
-pub fn Common_DummyMessage_Impl_strategy_default() -> impl Strategy<Value = Common::DummyMessage_Impl>
-{
-  Common_DummyMessage_Impl_strategy_cust(any::<u8>())
-}
-
-pub fn Common_DummyMessage_Impl_strategy_cust<u8_strategy: Strategy<Value = u8>> (base_strategy: u8_strategy) -> impl Strategy<Value = Common::DummyMessage_Impl>
-{
-  proptest::collection::vec(base_strategy, Common::Common_DummyMessage_Impl_DIM_0)
-    .prop_map(|v| {
-      let boxed: Box<[u8; Common::Common_DummyMessage_Impl_DIM_0]> = v.into_boxed_slice().try_into().unwrap();
-      *boxed
-  })
-}
-
 pub fn Common_Nonce_Impl_strategy_default() -> impl Strategy<Value = Common::Nonce_Impl>
 {
   Common_Nonce_Impl_strategy_cust(any::<u8>())
@@ -227,90 +184,6 @@ pub fn Common_Request_Impl_strategy_cust
   })
 }
 
-pub fn Common_LogFileMetadata_Impl_strategy_default() -> impl Strategy<Value = Common::LogFileMetadata_Impl>
-{
-  Common_LogFileMetadata_Impl_strategy_cust(
-    any::<u32>(),
-    any::<u32>(),
-    any::<u64>()
-  )
-}
-
-pub fn Common_LogFileMetadata_Impl_strategy_cust
-  <guardID_u32_strategy: Strategy<Value = u32>, 
-   deviceID_u32_strategy: Strategy<Value = u32>, 
-   timestamp_u64_strategy: Strategy<Value = u64>> (
-  guardID_strategy: guardID_u32_strategy,
-  deviceID_strategy: deviceID_u32_strategy,
-  timestamp_strategy: timestamp_u64_strategy) -> impl Strategy<Value = Common::LogFileMetadata_Impl>
-{
-  (guardID_strategy, deviceID_strategy, timestamp_strategy).prop_map(|(guardID, deviceID, timestamp)| {
-    Common::LogFileMetadata_Impl { guardID, deviceID, timestamp }
-  })
-}
-
-pub fn Common_HMDPosition_Impl_strategy_default() -> impl Strategy<Value = Common::HMDPosition_Impl>
-{
-  Common_HMDPosition_Impl_strategy_cust(
-    any::<i32>(),
-    any::<i32>(),
-    any::<i32>(),
-    any::<i32>(),
-    any::<i32>(),
-    any::<i32>(),
-    any::<i32>()
-  )
-}
-
-pub fn Common_HMDPosition_Impl_strategy_cust
-  <positionX_i32_strategy: Strategy<Value = i32>, 
-   positionY_i32_strategy: Strategy<Value = i32>, 
-   positionZ_i32_strategy: Strategy<Value = i32>, 
-   orientationX_i32_strategy: Strategy<Value = i32>, 
-   orientationY_i32_strategy: Strategy<Value = i32>, 
-   orientationZ_i32_strategy: Strategy<Value = i32>, 
-   orientationW_i32_strategy: Strategy<Value = i32>> (
-  positionX_strategy: positionX_i32_strategy,
-  positionY_strategy: positionY_i32_strategy,
-  positionZ_strategy: positionZ_i32_strategy,
-  orientationX_strategy: orientationX_i32_strategy,
-  orientationY_strategy: orientationY_i32_strategy,
-  orientationZ_strategy: orientationZ_i32_strategy,
-  orientationW_strategy: orientationW_i32_strategy) -> impl Strategy<Value = Common::HMDPosition_Impl>
-{
-  (positionX_strategy, positionY_strategy, positionZ_strategy, orientationX_strategy, orientationY_strategy, orientationZ_strategy, orientationW_strategy).prop_map(|(positionX, positionY, positionZ, orientationX, orientationY, orientationZ, orientationW)| {
-    Common::HMDPosition_Impl { positionX, positionY, positionZ, orientationX, orientationY, orientationZ, orientationW }
-  })
-}
-
-pub fn Common_TargetObservation_Impl_strategy_default() -> impl Strategy<Value = Common::TargetObservation_Impl>
-{
-  Common_TargetObservation_Impl_strategy_cust(
-    any::<u32>(),
-    any::<i32>(),
-    any::<i32>(),
-    any::<i32>(),
-    Common_TargetAssessment_strategy_default()
-  )
-}
-
-pub fn Common_TargetObservation_Impl_strategy_cust
-  <targetID_u32_strategy: Strategy<Value = u32>, 
-   locationX_i32_strategy: Strategy<Value = i32>, 
-   locationY_i32_strategy: Strategy<Value = i32>, 
-   locationZ_i32_strategy: Strategy<Value = i32>, 
-   assessment_Common_TargetAssessment_strategy: Strategy<Value = Common::TargetAssessment>> (
-  targetID_strategy: targetID_u32_strategy,
-  locationX_strategy: locationX_i32_strategy,
-  locationY_strategy: locationY_i32_strategy,
-  locationZ_strategy: locationZ_i32_strategy,
-  assessment_strategy: assessment_Common_TargetAssessment_strategy) -> impl Strategy<Value = Common::TargetObservation_Impl>
-{
-  (targetID_strategy, locationX_strategy, locationY_strategy, locationZ_strategy, assessment_strategy).prop_map(|(targetID, locationX, locationY, locationZ, assessment)| {
-    Common::TargetObservation_Impl { targetID, locationX, locationY, locationZ, assessment }
-  })
-}
-
 pub fn Common_shortText_strategy_default() -> impl Strategy<Value = Common::shortText>
 {
   Common_shortText_strategy_cust(any::<u8>())
@@ -394,20 +267,6 @@ pub fn Common_AnalysisRequest_Impl_strategy_cust
   })
 }
 
-pub fn Common_TargetObservationArray_Impl_strategy_default() -> impl Strategy<Value = Common::TargetObservationArray_Impl>
-{
-  Common_TargetObservationArray_Impl_strategy_cust(Common_TargetObservation_Impl_strategy_default())
-}
-
-pub fn Common_TargetObservationArray_Impl_strategy_cust<Common_TargetObservation_Impl_strategy: Strategy<Value = Common::TargetObservation_Impl>> (base_strategy: Common_TargetObservation_Impl_strategy) -> impl Strategy<Value = Common::TargetObservationArray_Impl>
-{
-  proptest::collection::vec(base_strategy, Common::Common_TargetObservationArray_Impl_DIM_0)
-    .prop_map(|v| {
-      let boxed: Box<[Common::TargetObservation_Impl; Common::Common_TargetObservationArray_Impl_DIM_0]> = v.into_boxed_slice().try_into().unwrap();
-      *boxed
-  })
-}
-
 pub fn Common_IncomingWifiHeader_Impl_strategy_default() -> impl Strategy<Value = Common::IncomingWifiHeader_Impl>
 {
   Common_IncomingWifiHeader_Impl_strategy_cust(
@@ -424,25 +283,6 @@ pub fn Common_IncomingWifiHeader_Impl_strategy_cust
 {
   (route_strategy, client_strategy).prop_map(|(route, client)| {
     Common::IncomingWifiHeader_Impl { route, client }
-  })
-}
-
-pub fn Common_StoredLogFile_Impl_strategy_default() -> impl Strategy<Value = Common::StoredLogFile_Impl>
-{
-  Common_StoredLogFile_Impl_strategy_cust(
-    Common_LogFileMetadata_Impl_strategy_default(),
-    Common_EncryptedLogMessage_Impl_strategy_default()
-  )
-}
-
-pub fn Common_StoredLogFile_Impl_strategy_cust
-  <metadata_Common_LogFileMetadata_Impl_strategy: Strategy<Value = Common::LogFileMetadata_Impl>, 
-   encryptedLog_Common_EncryptedLogMessage_Impl_strategy: Strategy<Value = Common::EncryptedLogMessage_Impl>> (
-  metadata_strategy: metadata_Common_LogFileMetadata_Impl_strategy,
-  encryptedLog_strategy: encryptedLog_Common_EncryptedLogMessage_Impl_strategy) -> impl Strategy<Value = Common::StoredLogFile_Impl>
-{
-  (metadata_strategy, encryptedLog_strategy).prop_map(|(metadata, encryptedLog)| {
-    Common::StoredLogFile_Impl { metadata, encryptedLog }
   })
 }
 
@@ -465,37 +305,6 @@ pub fn Common_OutgoingWifiMessage_Impl_strategy_cust
   })
 }
 
-pub fn Common_Log_Impl_strategy_default() -> impl Strategy<Value = Common::Log_Impl>
-{
-  Common_Log_Impl_strategy_cust(
-    any::<u64>(),
-    any::<u32>(),
-    any::<u32>(),
-    Common_HMDPosition_Impl_strategy_default(),
-    any::<u32>(),
-    Common_TargetObservationArray_Impl_strategy_default()
-  )
-}
-
-pub fn Common_Log_Impl_strategy_cust
-  <timestamp_u64_strategy: Strategy<Value = u64>, 
-   guardID_u32_strategy: Strategy<Value = u32>, 
-   deviceID_u32_strategy: Strategy<Value = u32>, 
-   hmdPosition_Common_HMDPosition_Impl_strategy: Strategy<Value = Common::HMDPosition_Impl>, 
-   targetCount_u32_strategy: Strategy<Value = u32>, 
-   targets_Common_TargetObservationArray_Impl_strategy: Strategy<Value = Common::TargetObservationArray_Impl>> (
-  timestamp_strategy: timestamp_u64_strategy,
-  guardID_strategy: guardID_u32_strategy,
-  deviceID_strategy: deviceID_u32_strategy,
-  hmdPosition_strategy: hmdPosition_Common_HMDPosition_Impl_strategy,
-  targetCount_strategy: targetCount_u32_strategy,
-  targets_strategy: targets_Common_TargetObservationArray_Impl_strategy) -> impl Strategy<Value = Common::Log_Impl>
-{
-  (timestamp_strategy, guardID_strategy, deviceID_strategy, hmdPosition_strategy, targetCount_strategy, targets_strategy).prop_map(|(timestamp, guardID, deviceID, hmdPosition, targetCount, targets)| {
-    Common::Log_Impl { timestamp, guardID, deviceID, hmdPosition, targetCount, targets }
-  })
-}
-
 pub fn Common_IncomingWifiMessage_Impl_strategy_default() -> impl Strategy<Value = Common::IncomingWifiMessage_Impl>
 {
   Common_IncomingWifiMessage_Impl_strategy_cust(
@@ -512,141 +321,5 @@ pub fn Common_IncomingWifiMessage_Impl_strategy_cust
 {
   (header_strategy, payload_strategy).prop_map(|(header, payload)| {
     Common::IncomingWifiMessage_Impl { header, payload }
-  })
-}
-
-pub fn Common_EncryptedResponseLog_Impl_strategy_default() -> impl Strategy<Value = Common::EncryptedResponseLog_Impl>
-{
-  Common_EncryptedResponseLog_Impl_strategy_cust(Common_StoredLogFile_Impl_strategy_default())
-}
-
-pub fn Common_EncryptedResponseLog_Impl_strategy_cust<Common_StoredLogFile_Impl_strategy: Strategy<Value = Common::StoredLogFile_Impl>> (base_strategy: Common_StoredLogFile_Impl_strategy) -> impl Strategy<Value = Common::EncryptedResponseLog_Impl>
-{
-  proptest::collection::vec(base_strategy, Common::Common_EncryptedResponseLog_Impl_DIM_0)
-    .prop_map(|v| {
-      let boxed: Box<[Common::StoredLogFile_Impl; Common::Common_EncryptedResponseLog_Impl_DIM_0]> = v.into_boxed_slice().try_into().unwrap();
-      *boxed
-  })
-}
-
-pub fn Common_EncryptedLogArray_Impl_strategy_default() -> impl Strategy<Value = Common::EncryptedLogArray_Impl>
-{
-  Common_EncryptedLogArray_Impl_strategy_cust(Common_StoredLogFile_Impl_strategy_default())
-}
-
-pub fn Common_EncryptedLogArray_Impl_strategy_cust<Common_StoredLogFile_Impl_strategy: Strategy<Value = Common::StoredLogFile_Impl>> (base_strategy: Common_StoredLogFile_Impl_strategy) -> impl Strategy<Value = Common::EncryptedLogArray_Impl>
-{
-  proptest::collection::vec(base_strategy, Common::Common_EncryptedLogArray_Impl_DIM_0)
-    .prop_map(|v| {
-      let boxed: Box<[Common::StoredLogFile_Impl; Common::Common_EncryptedLogArray_Impl_DIM_0]> = v.into_boxed_slice().try_into().unwrap();
-      *boxed
-  })
-}
-
-pub fn Common_ResponseLog_Impl_strategy_default() -> impl Strategy<Value = Common::ResponseLog_Impl>
-{
-  Common_ResponseLog_Impl_strategy_cust(Common_Log_Impl_strategy_default())
-}
-
-pub fn Common_ResponseLog_Impl_strategy_cust<Common_Log_Impl_strategy: Strategy<Value = Common::Log_Impl>> (base_strategy: Common_Log_Impl_strategy) -> impl Strategy<Value = Common::ResponseLog_Impl>
-{
-  proptest::collection::vec(base_strategy, Common::Common_ResponseLog_Impl_DIM_0)
-    .prop_map(|v| {
-      let boxed: Box<[Common::Log_Impl; Common::Common_ResponseLog_Impl_DIM_0]> = v.into_boxed_slice().try_into().unwrap();
-      *boxed
-  })
-}
-
-pub fn Common_EncryptedResponse_Impl_strategy_default() -> impl Strategy<Value = Common::EncryptedResponse_Impl>
-{
-  Common_EncryptedResponse_Impl_strategy_cust(
-    Common_Request_Impl_strategy_default(),
-    any::<u32>(),
-    any::<bool>(),
-    any::<u64>(),
-    Common_EncryptedResponseLog_Impl_strategy_default()
-  )
-}
-
-pub fn Common_EncryptedResponse_Impl_strategy_cust
-  <request_Common_Request_Impl_strategy: Strategy<Value = Common::Request_Impl>, 
-   validLogCount_u32_strategy: Strategy<Value = u32>, 
-   moreAvailable_bool_strategy: Strategy<Value = bool>, 
-   nextStartTime_u64_strategy: Strategy<Value = u64>, 
-   logs_Common_EncryptedResponseLog_Impl_strategy: Strategy<Value = Common::EncryptedResponseLog_Impl>> (
-  request_strategy: request_Common_Request_Impl_strategy,
-  validLogCount_strategy: validLogCount_u32_strategy,
-  moreAvailable_strategy: moreAvailable_bool_strategy,
-  nextStartTime_strategy: nextStartTime_u64_strategy,
-  logs_strategy: logs_Common_EncryptedResponseLog_Impl_strategy) -> impl Strategy<Value = Common::EncryptedResponse_Impl>
-{
-  (request_strategy, validLogCount_strategy, moreAvailable_strategy, nextStartTime_strategy, logs_strategy).prop_map(|(request, validLogCount, moreAvailable, nextStartTime, logs)| {
-    Common::EncryptedResponse_Impl { request, validLogCount, moreAvailable, nextStartTime, logs }
-  })
-}
-
-pub fn Common_Response_Impl_strategy_default() -> impl Strategy<Value = Common::Response_Impl>
-{
-  Common_Response_Impl_strategy_cust(
-    Common_Request_Impl_strategy_default(),
-    any::<u32>(),
-    any::<bool>(),
-    any::<u64>(),
-    Common_ResponseLog_Impl_strategy_default()
-  )
-}
-
-pub fn Common_Response_Impl_strategy_cust
-  <request_Common_Request_Impl_strategy: Strategy<Value = Common::Request_Impl>, 
-   validLogCount_u32_strategy: Strategy<Value = u32>, 
-   moreAvailable_bool_strategy: Strategy<Value = bool>, 
-   nextStartTime_u64_strategy: Strategy<Value = u64>, 
-   logs_Common_ResponseLog_Impl_strategy: Strategy<Value = Common::ResponseLog_Impl>> (
-  request_strategy: request_Common_Request_Impl_strategy,
-  validLogCount_strategy: validLogCount_u32_strategy,
-  moreAvailable_strategy: moreAvailable_bool_strategy,
-  nextStartTime_strategy: nextStartTime_u64_strategy,
-  logs_strategy: logs_Common_ResponseLog_Impl_strategy) -> impl Strategy<Value = Common::Response_Impl>
-{
-  (request_strategy, validLogCount_strategy, moreAvailable_strategy, nextStartTime_strategy, logs_strategy).prop_map(|(request, validLogCount, moreAvailable, nextStartTime, logs)| {
-    Common::Response_Impl { request, validLogCount, moreAvailable, nextStartTime, logs }
-  })
-}
-
-pub fn Common_EncryptedAnalysisResponse_Impl_strategy_default() -> impl Strategy<Value = Common::EncryptedAnalysisResponse_Impl>
-{
-  Common_EncryptedAnalysisResponse_Impl_strategy_cust(
-    Common_MsgHeader_Impl_strategy_default(),
-    Common_EncryptedResponse_Impl_strategy_default()
-  )
-}
-
-pub fn Common_EncryptedAnalysisResponse_Impl_strategy_cust
-  <header_Common_MsgHeader_Impl_strategy: Strategy<Value = Common::MsgHeader_Impl>, 
-   payload_Common_EncryptedResponse_Impl_strategy: Strategy<Value = Common::EncryptedResponse_Impl>> (
-  header_strategy: header_Common_MsgHeader_Impl_strategy,
-  payload_strategy: payload_Common_EncryptedResponse_Impl_strategy) -> impl Strategy<Value = Common::EncryptedAnalysisResponse_Impl>
-{
-  (header_strategy, payload_strategy).prop_map(|(header, payload)| {
-    Common::EncryptedAnalysisResponse_Impl { header, payload }
-  })
-}
-
-pub fn Common_AnalysisResponse_Impl_strategy_default() -> impl Strategy<Value = Common::AnalysisResponse_Impl>
-{
-  Common_AnalysisResponse_Impl_strategy_cust(
-    Common_MsgHeader_Impl_strategy_default(),
-    Common_Response_Impl_strategy_default()
-  )
-}
-
-pub fn Common_AnalysisResponse_Impl_strategy_cust
-  <header_Common_MsgHeader_Impl_strategy: Strategy<Value = Common::MsgHeader_Impl>, 
-   payload_Common_Response_Impl_strategy: Strategy<Value = Common::Response_Impl>> (
-  header_strategy: header_Common_MsgHeader_Impl_strategy,
-  payload_strategy: payload_Common_Response_Impl_strategy) -> impl Strategy<Value = Common::AnalysisResponse_Impl>
-{
-  (header_strategy, payload_strategy).prop_map(|(header, payload)| {
-    Common::AnalysisResponse_Impl { header, payload }
   })
 }

@@ -196,6 +196,30 @@ verus! {
       (request.endTime == 0u64) &&
       (request.targetID == 0u32)
   }
+
+  pub assume_specification[ FOUND_IN_ALLOW_LIST ](src: u32) -> (res: bool)
+    ensures res == FOUND_IN_ALLOW_LIST_spec(src);
+
+  pub assume_specification[ AES_128_GCM_DECRYPTS_LOG ](message: Common::EncryptedLogMessage_Impl, decrypted: Common::Log_Impl) -> (res: bool)
+    ensures res == AES_128_GCM_DECRYPTS_LOG_spec(message, decrypted);
+
+  pub assume_specification[ AES_128_GCM_ENCRYPTS_RESPONSE ](response: Common::Response_Impl, encrypted: Common::EncryptedResponseMessage_Impl) -> (res: bool)
+    ensures res == AES_128_GCM_ENCRYPTS_RESPONSE_spec(response, encrypted);
+
+  pub assume_specification[ IS_NULL_HMD_POSITION ](position: Common::HMDPosition_Impl) -> (res: bool)
+    ensures res == IS_NULL_HMD_POSITION_spec(position);
+
+  pub assume_specification[ IS_NULL_TARGET ](target: Common::TargetObservation_Impl) -> (res: bool)
+    ensures res == IS_NULL_TARGET_spec(target);
+
+  pub assume_specification[ IS_NULL_REQUEST ](request: Common::Request_Impl) -> (res: bool)
+    ensures res == IS_NULL_REQUEST_spec(request);
+
+  // No assume_specification, so not callable from verified code: IS_NULL_LOG.
+  // Each uses arithmetic or calls something outside this library (such as a conversion
+  // or another library's function), directly or through a function of this library it
+  // calls, where the executable version (machine integers) and the spec version
+  // (mathematical integers) can disagree.
   // END MARKER GUMBO VERUS MARKER
 
   /// Developer-supplied Verus realization of the GUMBO spec function `test`.
