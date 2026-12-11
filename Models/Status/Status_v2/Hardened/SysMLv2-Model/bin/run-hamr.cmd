@@ -38,8 +38,9 @@ if (!(sysmlDir / "sysml-aadl-libraries").exists && Os.envs.contains("SYSML_AADL_
   sourcePath = s"$sourcePath:${Os.env("SYSML_AADL_LIBRARIES").get}"
 }
 
-val slangOutputDir: Os.Path = hamrDir / (if (platform == "JVM") "slang_sysml" else "sysml")
-val sel4OutputDir: Os.Path = hamrDir / (if (platform == "Microkit") "microkit_mcs_sysml" else "sysml")
+val sel4OutputDir: Os.Path =
+  if (platform == "Microkit") sysmlDir.up / "Ground-Station-SysMLv2"
+  else hamrDir / "sysml"
 
 val codegenArgs: ISZ[String] = ISZ(
   sireum.value, "hamr", "sysml", "codegen",
