@@ -1,5 +1,12 @@
 # Setting Up Virtual Machines on sel4 Microkit
 
+## Directory structure
+
+| Directory | Contents |
+| --- | --- |
+| `QEMU-VM/` | QEMU kernel, device tree, root filesystem, and configuration files. |
+| `RPI4B-VM/` | Raspberry Pi 4B kernel, device tree, root filesystem, and configuration files. |
+
 To setup a guest VM on seL4 Microkit, the following are required:
 
 - Kernel Image

@@ -2,6 +2,17 @@
 
 This is a HAMR-generated system based on the [AADL model](../AADL-Model/).
 
+## Directory structure
+
+| Directory | Contents |
+| --- | --- |
+| `components/` | Generated C components and VM integration. |
+| `crates/` | Generated Rust components. |
+| `attestation/` | Attestation scripts and configuration. |
+| `bin/`, `scheduler/`, `types/`, `util/` | Build helpers and shared system code. |
+
+## Running the Ground Station
+
 To run the ground station perform the following:
 
 1. Launch Docker from this directory with the following command:
