@@ -60,6 +60,9 @@ verus! {
     b ||
       a && prev_result
   }
+
+  pub assume_specification[ AGREE_Since ](a: bool, b: bool, prev_result: bool) -> (res: bool)
+    ensures res == AGREE_Since_spec(a, b, prev_result);
   // END MARKER GUMBO VERUS MARKER
 
 }

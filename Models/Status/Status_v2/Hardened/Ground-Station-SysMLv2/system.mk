@@ -374,7 +374,7 @@ clobber:: clean
 	rm -f *.a
 	rm -f ${IMAGE_FILE} ${REPORT_FILE}
 
-test:: 
+test::
 	make -C ${CRATES_DIR}/cpuSw_wifiDriver_wifiDriver_wifiDriver test
 	make -C ${CRATES_DIR}/cpuSw_btDriver_btDriver test
 	make -C ${CRATES_DIR}/cpuSw_usbDriver_usbDriver test
@@ -386,7 +386,7 @@ test::
 	make -C ${CRATES_DIR}/cpuSw_reportMonitor_reportMonitor test
 	make -C ${CRATES_DIR}/cpuSw_firewall_firewall test
 
-clean:: 
+clean::
 	make -C ${CRATES_DIR}/cpuSw_wifiDriver_wifiDriver_wifiDriver clean
 	make -C ${CRATES_DIR}/cpuSw_btDriver_btDriver clean
 	make -C ${CRATES_DIR}/cpuSw_usbDriver_usbDriver clean
@@ -416,7 +416,14 @@ clean::
 	rm -rf ${TOP_DIR}/components/cpuSw_wifiDriver_wifiDriverVM_wifiDriver/build
 	rm -rf ${TOP_DIR}/components/cpuSw_dataManager_dataStorage_dataStorage/build
 
-verus: 
+coverage:
+	@open=; if [ ! -f $(TOP_DIR)/target/coverage/report/index.html ]; then open=open; fi; \
+	$(TOP_DIR)/bin/coverage-report.cmd ${CRATES_DIR}/cpuSw_wifiDriver_wifiDriver_wifiDriver ${CRATES_DIR}/cpuSw_btDriver_btDriver ${CRATES_DIR}/cpuSw_usbDriver_usbDriver ${CRATES_DIR}/cpuSw_dataManager_dataManager_dataManager ${CRATES_DIR}/cpuSw_dataAnalysis_dataAnalysis ${CRATES_DIR}/cpuSw_decryptor_decryptor ${CRATES_DIR}/cpuSw_encryptor_encryptor ${CRATES_DIR}/cpuSw_logMonitor_logMonitor ${CRATES_DIR}/cpuSw_reportMonitor_reportMonitor ${CRATES_DIR}/cpuSw_firewall_firewall out=$(TOP_DIR)/target/coverage $$open $(args)
+
+coverage-report:
+	$(TOP_DIR)/bin/coverage-report.cmd ${CRATES_DIR}/cpuSw_wifiDriver_wifiDriver_wifiDriver ${CRATES_DIR}/cpuSw_btDriver_btDriver ${CRATES_DIR}/cpuSw_usbDriver_usbDriver ${CRATES_DIR}/cpuSw_dataManager_dataManager_dataManager ${CRATES_DIR}/cpuSw_dataAnalysis_dataAnalysis ${CRATES_DIR}/cpuSw_decryptor_decryptor ${CRATES_DIR}/cpuSw_encryptor_encryptor ${CRATES_DIR}/cpuSw_logMonitor_logMonitor ${CRATES_DIR}/cpuSw_reportMonitor_reportMonitor ${CRATES_DIR}/cpuSw_firewall_firewall out=$(TOP_DIR)/target/coverage no-run
+
+verus:
 	make -C ${CRATES_DIR}/cpuSw_wifiDriver_wifiDriver_wifiDriver verus
 	make -C ${CRATES_DIR}/cpuSw_btDriver_btDriver verus
 	make -C ${CRATES_DIR}/cpuSw_usbDriver_usbDriver verus
