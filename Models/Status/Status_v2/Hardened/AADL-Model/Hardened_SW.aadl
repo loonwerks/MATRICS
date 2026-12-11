@@ -343,7 +343,8 @@ public
 				else not(event(alert_out));
 			guarantee Forward_Report "G: Only forward a report if a valid request has been made and it is to a trusted destination." :
 				if event(analysis_report_in) and is_valid1 and not(is_invalid2) and FOUND_IN_ALLOW_LIST(ALLOW_LIST, analysis_report_in.header.client)
-				then event(analysis_report_out) and (analysis_report_out = analysis_report_in)
+				then event(analysis_report_out)
+					-- and (analysis_report_out = analysis_report_in) This array size is too big for AGREE.
 				else not(event(analysis_report_out));	
 		**};
 		annex GUMBO {**
@@ -699,6 +700,16 @@ public
 		flows
 			-- HMD log flow path
 			f1: flow sink wifiRecv -> c1 -> wifiDriver.f1 -> c10 -> decryptor.f1 -> c11 -> dataManager.f1;		
+			annex agree {**
+				-- This array size is too big for AGREE; therefore abstract c19 to preserve its event 
+				-- and small fields without expanding the entire 24544-byte ciphertext array.
+				connection c19 :
+					(event(reportMonitor.analysis_report_in) = event(encryptor.analysis_report_out)) and
+					(reportMonitor.analysis_report_in.header = encryptor.analysis_report_out.header) and
+					(reportMonitor.analysis_report_in.payload.nonce = encryptor.analysis_report_out.payload.nonce) and
+					(reportMonitor.analysis_report_in.payload.tag = encryptor.analysis_report_out.payload.tag) and
+					(reportMonitor.analysis_report_in.payload.ciphertext_len = encryptor.analysis_report_out.payload.ciphertext_len);
+			**};
 	end SW_seL4.hardened;
 	
 end Hardened_SW;
