@@ -2,21 +2,19 @@
 
 ## Conclusion
 
-AGREE is the ground truth for this analysis.
+**The equivalence conclusion below is invalid for the current R2U2 4.2.4
+runtime and generated verdict cache.** The replay in
+[`Test-Suite/r2u2_replay`](../../../../../Test-Suite/r2u2_replay/README.md)
+uses the compiled `spec.bin` and demonstrates a response for which AGREE
+requires both alerts and suppresses forwarding, while the runtime emits no new
+verdict and the cached true verdict causes forwarding without an alert.
 
-For executions that fit within `630720000` dispatches, the AADL GUMBO
-formulas, C2PO specification, verdict handler, and alert routing implement
-both AGREE guarantees:
-
-- `Alert` emits `alert_out` and `storage_alert_out` exactly when a response has
-  no unused request.
-- `Forward_Response` copies `response_log_in` to `response_log_out` exactly when
-  a response is present and no alert has occurred through the current dispatch.
-
-This conclusion relies on the ground station's maintenance policy: it is
-rebooted at least once every 365 days. Each reboot starts a new execution and a
-fresh R2U2 history. Under the assumptions below, the numeric history bound
-covers every execution between reboots.
+The AADL AGREE and GUMBO source formulas now require an unused request for
+every response. The generated `spec.bin` has not been regenerated from those
+formulas. A trial compilation of the revised GUMBO shape still misses a second
+response after a request and response in separate dispatches when used with
+the generated verdict cache. The original argument below is historical and
+must be revised after the runtime behavior is corrected and revalidated.
 
 ## Operational assumption
 
