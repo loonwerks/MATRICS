@@ -1,5 +1,7 @@
-"""Run six HMD tests, pausing for restarts and the malware build."""
+"""Run the test suite on QEMU or Raspberry Pi 4B."""
 
+import argparse
+import ipaddress
 import subprocess
 import ssl
 import sys
@@ -14,20 +16,19 @@ from verify_usb import DEFAULT_USB_IMAGE, verify_all_usb_files_encrypted
 TEST_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TEST_DIR.parent
 TEST_NUMBERS = (1, 2, 3, 4, 5, 6)
-RESTART_AFTER = (3, 4)
-HELLO_URL = "https://localhost:8443/hello"
 HELLO_WAIT_SECONDS = 60
 
-
-def wait_for_hello() -> bool:
-    """Wait for the Wi-Fi guest to answer locally before running a test."""
-    print("Waiting for the ground station to answer /hello...", flush=True)
+def ground_station_ready(base_url: str) -> bool:
+    """Wait for the Wi-Fi guest to answer hello before running a test."""
+    print("Waiting for the ground station to be ready to receive messages", flush=True)
     deadline = time.monotonic() + HELLO_WAIT_SECONDS
     context = ssl._create_unverified_context()
     last_error = "no response"
     while True:
         try:
-            with urllib.request.urlopen(HELLO_URL, timeout=2, context=context) as response:
+            with urllib.request.urlopen(
+                base_url + "/hello", timeout=2, context=context
+            ) as response:
                 if response.status == 200 and response.read() == b"hello":
                     print("Ground station is ready.", flush=True)
                     return True
@@ -39,61 +40,79 @@ def wait_for_hello() -> bool:
             return False
         time.sleep(1)
 
-
-def main() -> int:
-    """Run every test and report which ones passed."""
-    results = {}
-    usb_passed = False
-    if not wait_for_hello():
-        return 2
-    for number in TEST_NUMBERS:
-        if number == 6:
-            # Check the normal build before Test 6 intentionally wipes the USB.
-            print("\n=== Checking all USB files for encrypted content ===", flush=True)
-            try:
-                checked_files = verify_all_usb_files_encrypted(DEFAULT_USB_IMAGE)
-                usb_passed = True
-                print(f"\nUSB: PASS ({checked_files} files checked; nonempty content looks encrypted)")
-            except (OSError, ValueError) as error:
-                print(f"\nUSB: FAIL ({error})")
-            try:
-                input(
-                    "\nBuild with CONFIG=qemu-dataStorage-malware.mk and boot with the same usb.img "
-                    "(leave RECREATE_USB_IMG unset), "
-                    "then press Enter to run Test 6: "
-                )
-            except EOFError:
-                print("\nStopped: malware build confirmation requires interactive input.",
-                      file=sys.stderr)
-                return 2
-            if not wait_for_hello():
-                return 2
-
-        print(f"\n=== Running Test {number} of {len(TEST_NUMBERS)} ===", flush=True)
-        result = subprocess.run(
-            [sys.executable, str(TEST_DIR / f"run_test{number}.py")],
-            cwd=REPO_ROOT,
-            check=False,
-        )
-        results[number] = result.returncode == 0
-        print(f"\nTest {number}: {'PASS' if results[number] else 'FAIL'}", flush=True)
-
-        if number in RESTART_AFTER:
-            try:
-                input("\nRestart the ground station, then press Enter to continue: ")
-            except EOFError:
-                print("\nStopped: restart confirmation requires interactive input.", file=sys.stderr)
-                return 2
-            if not wait_for_hello():
-                return 2
-
-    print("\n=== Suite results ===")
-    for number in TEST_NUMBERS:
-        print(f"Test {number}: {'PASS' if results[number] else 'FAIL'}")
-    print(f"USB content: {'PASS' if usb_passed else 'FAIL'}")
-    print(f"Passed {sum(results.values())}/{len(TEST_NUMBERS)} tests.")
-    return 0 if all(results.values()) and usb_passed else 1
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+     target = "qemu"
+     base_url = "https://localhost:8443"
+          
+     parser = argparse.ArgumentParser(description="Run the test suite for either QEMU or RPI4B")
+     parser.add_argument("--qemu", action="store_true", help="use local QEMU")
+     parser.add_argument("--rpi4b", action="store_true", help="use a Raspberry Pi 4B")
+     parser.add_argument("--ip", help="Raspberry Pi 4B IPv4 address (requires --rpi4b)")
+     args = parser.parse_args()
+     if args.rpi4b:
+          if not args.ip:
+               parser.error("--rpi4b requires --ip <ip>")
+          try:
+               address = ipaddress.IPv4Address(args.ip)
+          except ipaddress.AddressValueError:
+               parser.error("--ip must be a valid IPv4 address")
+          target = "rpi4b"
+          base_url = f"https://{address}"
+     if args.ip:
+          parser.error("--ip can only be used with --rpi4b")
+
+     results = {}
+     if target == "rpi4b":
+          # To-Do
+          print("Raspberry Pi 4B test flow is not implemented yet.", flush=True)
+          sys.exit(2)
+     elif target == "qemu":
+          usb_passed = False
+          if not ground_station_ready(base_url):
+               sys.exit(2)
+          for number in TEST_NUMBERS:
+               if number == 6:
+                    # Check the normal build before Test 6 intentionally wipes the USB.
+                    print("\n=== Checking all USB files for encrypted content ===", flush=True)
+                    try:
+                         checked_files = verify_all_usb_files_encrypted(DEFAULT_USB_IMAGE)
+                         usb_passed = True
+                         print(f"\nUSB: PASS ({checked_files} files checked; nonempty content looks encrypted)")
+                    except (OSError, ValueError) as error:
+                         print(f"\nUSB: FAIL ({error})")
+                    try:
+                         input("\nRestart the ground station with the following command: make CONFIG=qemu-dataStorage-malware.mk qemu, then press Enter to continue: ")
+                    except EOFError:
+                         print("\nStopped: malware build confirmation requires interactive input.", file=sys.stderr)
+                         sys.exit(2)
+                    if not ground_station_ready(base_url):
+                         sys.exit(2)
+
+               print(f"\n=== Running Test {number} of {len(TEST_NUMBERS)} ===", flush=True)
+               result = subprocess.run(
+                    [sys.executable, str(TEST_DIR / f"run_test{number}.py"),
+                    "--base-url", base_url],
+                    cwd=REPO_ROOT,
+                    check=False,
+               )
+               results[number] = result.returncode == 0
+               print(f"\nTest {number}: {'PASS' if results[number] else 'FAIL'}", flush=True)
+
+               if number == 3 or number == 4: # Restart the ground station after tests 3 and 4
+                    try:
+                         input("\nRestart the ground station with the following command: make CONFIG=qemu.mk qemu, then press Enter to continue: ")
+                    except EOFError:
+                         print("\nStopped: restart confirmation requires interactive input.", file=sys.stderr)
+                         sys.exit(2)
+                    if not ground_station_ready(base_url):
+                         sys.exit(2)
+
+          print("\n=== Suite results ===")
+          for number in TEST_NUMBERS:
+               print(f"Test {number}: {'PASS' if results[number] else 'FAIL'}")
+          print(f"USB content: {'PASS' if usb_passed else 'FAIL'}")
+          print(f"Passed {sum(results.values())}/{len(TEST_NUMBERS)} tests.")
+          if all(results.values()) and usb_passed:
+               sys.exit(0)
+          else:
+               sys.exit(1)

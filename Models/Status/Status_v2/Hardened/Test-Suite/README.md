@@ -18,7 +18,9 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
 | Test 5 | Send authorized and unauthorized requests with no more than two unauthorized requests in a row (while HMD logs continue to arrive). | Authorized requests still receive encrypted responses, while unauthorized requests time out. |
 | Test 6 | Equivalent to Test 2, but with malware present in the dataStorage VM that tries to serve an unsolicited response. | The Ground Station stops responding and the on-disk storage (i.e., the USB image) is zeroized. |
 
-## Running the Test Suite
+The tests recreate their request, HMD log, and response files in this folder on each run.
+
+## Running the Test Suite on the QEMU Ground Station
 
 1. Start the [Ground Station](../Ground-Station/README.md) in QEMU by navigating to `Ground-Station/` and performing the following:
    ```sh
@@ -29,9 +31,11 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
 
    ```sh
    python3 -m pip install -r requirements.txt
-   python3 run_suite.py
+   python3 run_suite.py --qemu
    ```
 
 3. Follow the prompts as the test suite script proceeds through tests 1-6.
 
-The tests recreate their request, HMD log, and response files in this folder on each run.
+## Running the Test Suite on the Raspberry Pi 4B Ground Station
+
+To-Do
