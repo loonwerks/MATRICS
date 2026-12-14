@@ -169,19 +169,24 @@ def check_encrypted_file(name: str, data: bytes, plaintext: bytes = b"") -> None
         raise ValueError(f"{name}: ciphertext does not look encrypted (entropy {entropy:.2f})")
 
 
+def wait_for_usb_writeback(seconds: float) -> None:
+    """Show progress while buffered USB writes finish."""
+    if not seconds:
+        return
+    wait_start = time.monotonic()
+    while True:
+        elapsed = min(seconds, time.monotonic() - wait_start)
+        show_progress("Buffer", elapsed, seconds, "waiting for USB writes")
+        if elapsed >= seconds:
+            return
+        time.sleep(min(1, seconds - elapsed))
+
+
 def verify_usb_image(csv_path: Path, timeout_seconds: float = 120,
                      buffer_wait_seconds: float = 0) -> int:
     """Wait for USB writeback, then retry until every expected file checks out."""
     expected = expected_files(csv_path)
-    if buffer_wait_seconds:
-        # The HTTP response arrives before the guest has necessarily written USB.
-        wait_start = time.monotonic()
-        while True:
-            elapsed = min(buffer_wait_seconds, time.monotonic() - wait_start)
-            show_progress("Buffer", elapsed, buffer_wait_seconds, "waiting for USB writes")
-            if elapsed >= buffer_wait_seconds:
-                break
-            time.sleep(min(1, buffer_wait_seconds - elapsed))
+    wait_for_usb_writeback(buffer_wait_seconds)
     deadline = time.monotonic() + timeout_seconds
     valid = 0
     while True:
@@ -213,14 +218,7 @@ def verify_usb_image(csv_path: Path, timeout_seconds: float = 120,
 def verify_all_usb_files_encrypted(timeout_seconds: float = 120,
                                    buffer_wait_seconds: float = 60) -> int:
     """Accept empty files and check nonempty files for encrypted log layout."""
-    if buffer_wait_seconds:
-        wait_start = time.monotonic()
-        while True:
-            elapsed = min(buffer_wait_seconds, time.monotonic() - wait_start)
-            show_progress("Buffer", elapsed, buffer_wait_seconds, "waiting for USB writes")
-            if elapsed >= buffer_wait_seconds:
-                break
-            time.sleep(min(1, buffer_wait_seconds - elapsed))
+    wait_for_usb_writeback(buffer_wait_seconds)
 
     deadline = time.monotonic() + timeout_seconds
     checked = 0

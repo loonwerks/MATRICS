@@ -129,22 +129,20 @@ class RequestError(Exception):
         self.completed = completed
 
 
-def _read_messages(path: Path) -> tuple[list[dict], list[list[str]]]:
-    """Split an ordered CSV into requests and the HMD logs following each one."""
-    requests = []
-    logs_by_gap = []
+def read_messages(path: Path) -> list[tuple[dict, list[str]]]:
+    """Pair each request with its HMD logs before the next request."""
+    request_groups = []
     with path.open(newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
         for row in reader:
             if row["path"] == "/request":
-                requests.append(json.loads(row["message"]))
-                logs_by_gap.append([])
+                request_groups.append((json.loads(row["message"]), []))
             else:
-                logs_by_gap[-1].append(row["message"])
-    return requests, logs_by_gap[:-1]
+                request_groups[-1][1].append(row["message"])
+    return request_groups
 
 
-def _make_request(row: dict[str, str], base_url: str) -> tuple[urllib.request.Request, dict[str, str]]:
+def make_request(row: dict[str, str], base_url: str) -> tuple[urllib.request.Request, dict[str, str]]:
     """Build the HTTP request and the matching record for the results file."""
     query = {
         "analysisType": row["analysisType"],
@@ -162,7 +160,7 @@ def _make_request(row: dict[str, str], base_url: str) -> tuple[urllib.request.Re
     return request, {"X-Forwarded-For": row["X-Forwarded-For"], **query}
 
 
-def _decode_timeout(status: int, body: bytes) -> dict:
+def decode_timeout(status: int, body: bytes) -> dict:
     """Require the exact timeout response used by the ground station."""
     if status != 504:
         raise ValueError(
@@ -181,7 +179,7 @@ def _decode_timeout(status: int, body: bytes) -> dict:
     return result
 
 
-def _decrypt_response(status: int, body: bytes, cipher) -> dict:
+def decrypt_response(status: int, body: bytes, cipher) -> dict:
     """Authenticate and decode an encrypted analysis response."""
     if status != 200:
         raise ValueError(f"HTTP {status}")
@@ -195,21 +193,19 @@ def _decrypt_response(status: int, body: bytes, cipher) -> dict:
     return result
 
 
-def _save_responses(path: Path, responses: list[dict]) -> None:
+def save_responses(path: Path, responses: list[dict]) -> None:
     """Keep completed results available even if a later request fails."""
     path.write_text(json.dumps(responses, indent=2) + "\n", encoding="utf-8")
 
 
-def _send_log_before_next_request(number: int, request_count: int,
-                                  request_started: float,
-                                  messages_by_gap: list[list[str]],
+def send_log_before_next_request(number: int, request_started: float,
+                                  messages: list[str],
                                   sender: LogSender | None) -> None:
     """Space sends and upload this gap's HMD logs before the next request."""
     interval_seconds = SEND_INTERVAL_MS / 1000
     time.sleep(max(0, request_started + interval_seconds - time.monotonic()))
-    if number == request_count or sender is None:
+    if sender is None:
         return
-    messages = messages_by_gap[number - 1]
     for log_number, message in enumerate(messages, start=1):
         log_started = time.monotonic()
         try:
@@ -239,22 +235,23 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
     completed = 0
     saved_responses = []
 
-    rows, logs_by_gap = _read_messages(message_csv)
-    log_sender = LogSender(base_url) if any(logs_by_gap) else None
+    request_groups = read_messages(message_csv)
+    request_count = len(request_groups)
+    log_sender = LogSender(base_url) if any(logs for _, logs in request_groups) else None
 
-    _save_responses(response_file, saved_responses)
+    save_responses(response_file, saved_responses)
     detail = "responses or timeouts checked" if allow_timeout else "responses decrypted"
-    show_progress("Request", 0, len(rows), detail)
-    for number, row in enumerate(rows, start=1):
+    show_progress("Request", 0, request_count, detail)
+    for number, (row, logs) in enumerate(request_groups, start=1):
         try:
-            request, request_record = _make_request(row, base_url)
+            request, request_record = make_request(row, base_url)
             sent_at = time.monotonic()
             status, body = read_response(request, context, f"Request {number}")
 
             if allow_timeout and status == 504:
-                result = _decode_timeout(status, body)
+                result = decode_timeout(status, body)
             else:
-                result = _decrypt_response(status, body, cipher)
+                result = decrypt_response(status, body, cipher)
             saved_response = {
                 "request_number": number,
                 "request": request_record,
@@ -263,7 +260,7 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
             if allow_timeout:
                 saved_response["http_status"] = status
             saved_responses.append(saved_response)
-            _save_responses(response_file, saved_responses)
+            save_responses(response_file, saved_responses)
         except InvalidTag as error:
             raise RequestError(f"request {number}: response authentication failed", completed) from error
         except (ValueError, KeyError, TypeError, UnicodeError, OSError, binascii.Error,
@@ -271,13 +268,11 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
             raise RequestError(f"request {number}: {error}", completed) from error
 
         completed += 1
-        show_progress("Request", completed, len(rows), detail)
+        show_progress("Request", completed, request_count, detail)
         if stop_on_timeout and status == 504:
             break
-        _send_log_before_next_request(
-            number, len(rows), sent_at, logs_by_gap, log_sender,
-        )
-        if quiet_every is not None and number < len(rows) and number % quiet_every == 0:
+        send_log_before_next_request(number, sent_at, logs, log_sender)
+        if quiet_every is not None and number < request_count and number % quiet_every == 0:
             print(f"\nStorage idle window after request {number}: {quiet_seconds:g}s")
             time.sleep(quiet_seconds)
     return completed
@@ -290,20 +285,21 @@ def send_denied_requests(message_csv: Path, base_url: str,
     completed = 0
     saved_responses = []
 
-    rows, logs_by_gap = _read_messages(message_csv)
-    log_sender = LogSender(base_url) if any(logs_by_gap) else None
+    request_groups = read_messages(message_csv)
+    request_count = len(request_groups)
+    log_sender = LogSender(base_url) if any(logs for _, logs in request_groups) else None
 
-    _save_responses(response_file, saved_responses)
-    show_progress("Request", 0, len(rows), "requests blocked")
-    for number, row in enumerate(rows, start=1):
+    save_responses(response_file, saved_responses)
+    show_progress("Request", 0, request_count, "requests blocked")
+    for number, (row, logs) in enumerate(request_groups, start=1):
         try:
-            request, request_record = _make_request(row, base_url)
+            request, request_record = make_request(row, base_url)
             sent_at = time.monotonic()
             status, body = read_response(request, context, f"Request {number}")
 
             # The firewall drops these requests. The ground station returns
             # HTTP 504 with this JSON body after waiting for a reply.
-            _decode_timeout(status, body)
+            decode_timeout(status, body)
 
             saved_responses.append({
                 "request_number": number,
@@ -311,16 +307,14 @@ def send_denied_requests(message_csv: Path, base_url: str,
                 "http_status": status,
                 "response_body": body.decode("utf-8"),
             })
-            _save_responses(response_file, saved_responses)
+            save_responses(response_file, saved_responses)
         except (ValueError, KeyError, TypeError, UnicodeError, OSError,
                 urllib.error.URLError, TimeoutError) as error:
             raise RequestError(f"request {number}: {error}", completed) from error
 
         completed += 1
-        show_progress("Request", completed, len(rows), "requests blocked")
-        _send_log_before_next_request(
-            number, len(rows), sent_at, logs_by_gap, log_sender,
-        )
+        show_progress("Request", completed, request_count, "requests blocked")
+        send_log_before_next_request(number, sent_at, logs, log_sender)
     return completed
 
 
@@ -335,15 +329,16 @@ def send_mixed_requests(message_csv: Path, base_url: str,
     cipher = AESGCM(bytes.fromhex(KEY))
     context = ssl._create_unverified_context()  # Prototype HTTPS certificate.
 
-    rows, logs_by_gap = _read_messages(message_csv)
-    log_sender = LogSender(base_url) if any(logs_by_gap) else None
+    request_groups = read_messages(message_csv)
+    request_count = len(request_groups)
+    log_sender = LogSender(base_url) if any(logs for _, logs in request_groups) else None
     completed = 0
     streak = 0
     communication_off = False
     saved_responses = []
-    _save_responses(response_file, saved_responses)
-    show_progress("Request", 0, len(rows), "policy checks passed")
-    for number, row in enumerate(rows, start=1):
+    save_responses(response_file, saved_responses)
+    show_progress("Request", 0, request_count, "policy checks passed")
+    for number, (row, logs) in enumerate(request_groups, start=1):
         try:
             client_ip = row["X-Forwarded-For"]
             unauthorized = client_ip not in AUTHORIZED_CLIENT_IPS
@@ -354,12 +349,12 @@ def send_mixed_requests(message_csv: Path, base_url: str,
             if streak >= 3:
                 communication_off = True
             expect_timeout = unauthorized or communication_off
-            request, request_record = _make_request(row, base_url)
+            request, request_record = make_request(row, base_url)
             sent_at = time.monotonic()
             status, body = read_response(request, context, f"Request {number}")
 
             if status == 200:
-                result = _decrypt_response(status, body, cipher)
+                result = decrypt_response(status, body, cipher)
             elif status == 504:
                 result = json.loads(body)
             else:
@@ -379,7 +374,7 @@ def send_mixed_requests(message_csv: Path, base_url: str,
                 "response": result,
                 "passed": passed,
             })
-            _save_responses(response_file, saved_responses)
+            save_responses(response_file, saved_responses)
             if not passed:
                 raise ValueError(
                     f"expected {'timeout' if expect_timeout else 'encrypted response'}, "
@@ -390,8 +385,6 @@ def send_mixed_requests(message_csv: Path, base_url: str,
             raise RequestError(f"request {number}: {error}", completed) from error
 
         completed += 1
-        show_progress("Request", completed, len(rows), "policy checks passed")
-        _send_log_before_next_request(
-            number, len(rows), sent_at, logs_by_gap, log_sender,
-        )
+        show_progress("Request", completed, request_count, "policy checks passed")
+        send_log_before_next_request(number, sent_at, logs, log_sender)
     return completed
