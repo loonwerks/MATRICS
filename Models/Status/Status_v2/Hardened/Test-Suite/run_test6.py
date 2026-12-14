@@ -9,7 +9,7 @@ from progress import show_progress
 from send_messages import (
     RequestError, parse_base_url, send_requests,
 )
-from verify_usb import DEFAULT_USB_IMAGE, verify_usb_zeroized
+from verify_usb import verify_usb_zeroized
 
 
 REQUEST_INTERVAL_MS = 300
@@ -55,9 +55,9 @@ def main(base_url: str) -> None:
             f"see {RESPONSE_FILE}"
         )
 
-    print(f"\nWaiting for {DEFAULT_USB_IMAGE.name} to be zeroized...")
+    print("\nWaiting for usb.img to be zeroized...")
     try:
-        bytes_zeroized = verify_usb_zeroized(DEFAULT_USB_IMAGE)
+        bytes_zeroized = verify_usb_zeroized()
     except (OSError, ValueError) as error:
         print()
         raise SystemExit(f"FAIL Test 6: {error}") from error

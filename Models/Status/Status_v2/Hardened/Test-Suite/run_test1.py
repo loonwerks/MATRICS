@@ -12,7 +12,7 @@ from progress import show_progress
 from send_messages import (
     DEFAULT_KEY, SendError, parse_base_url, send_logs,
 )
-from verify_usb import DEFAULT_USB_IMAGE, verify_usb_image
+from verify_usb import verify_usb_image
 
 
 MESSAGE_COUNT = 100
@@ -21,7 +21,7 @@ DEVICE_COUNT = 5
 SEND_INTERVAL_MS = 300
 USB_BUFFER_WAIT_SECONDS = 60
 USB_VERIFY_TIMEOUT_SECONDS = 120
-MESSAGE_CSV = Path(__file__).with_name("test1_hmd_logs.csv")
+MESSAGES_CSV = Path(__file__).with_name("test1_hmd_logs.csv")
 
 
 def main(base_url: str) -> None:
@@ -46,7 +46,7 @@ def main(base_url: str) -> None:
     print("Checking usb.img for every expected filename and encrypted file content...")
     try:
         verified = verify_usb_image(
-            DEFAULT_USB_IMAGE, MESSAGES_CSV,
+            MESSAGES_CSV,
             USB_VERIFY_TIMEOUT_SECONDS, USB_BUFFER_WAIT_SECONDS,
         )
     except (OSError, ValueError) as error:

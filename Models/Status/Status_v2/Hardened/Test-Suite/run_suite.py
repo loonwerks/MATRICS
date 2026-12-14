@@ -10,8 +10,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from verify_usb import DEFAULT_USB_IMAGE, verify_all_usb_files_encrypted
-
+from verify_usb import verify_all_usb_files_encrypted
 
 TEST_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TEST_DIR.parent
@@ -75,7 +74,7 @@ if __name__ == "__main__":
                     # Check the normal build before Test 6 intentionally wipes the USB.
                     print("\n=== Checking all USB files for encrypted content ===", flush=True)
                     try:
-                         checked_files = verify_all_usb_files_encrypted(DEFAULT_USB_IMAGE)
+                         checked_files = verify_all_usb_files_encrypted()
                          usb_passed = True
                          print(f"\nUSB: PASS ({checked_files} files checked; nonempty content looks encrypted)")
                     except (OSError, ValueError) as error:

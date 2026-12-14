@@ -18,7 +18,7 @@ from generate_messages import MESSAGE_FIELDS
 from progress import show_progress
 
 
-DEFAULT_USB_IMAGE = (
+USB_IMG = (
     Path(__file__).resolve().parent.parent
     / "withAGREEAndGumbo/hamr/microkit_mcs/components"
     / "cpuSw_dataManager_dataStorage_dataStorage/board/qemu_virt_aarch64/usb.img"
@@ -176,7 +176,7 @@ def check_encrypted_file(name: str, data: bytes, plaintext: bytes = b"") -> None
         raise ValueError(f"{name}: ciphertext does not look encrypted (entropy {entropy:.2f})")
 
 
-def verify_usb_image(image_path: Path, csv_path: Path, timeout_seconds: float = 120,
+def verify_usb_image(csv_path: Path, timeout_seconds: float = 120,
                      buffer_wait_seconds: float = 0) -> int:
     """Wait for USB writeback, then retry until every expected file checks out."""
     if buffer_wait_seconds < 0:
@@ -195,7 +195,7 @@ def verify_usb_image(image_path: Path, csv_path: Path, timeout_seconds: float = 
     valid = 0
     while True:
         try:
-            found = read_image_files(image_path, set(expected))
+            found = read_image_files(USB_IMG, set(expected))
             missing = set(expected) - set(found)
             invalid = []
             for name, data in found.items():
@@ -219,7 +219,7 @@ def verify_usb_image(image_path: Path, csv_path: Path, timeout_seconds: float = 
         time.sleep(1)
 
 
-def verify_all_usb_files_encrypted(image_path: Path, timeout_seconds: float = 120,
+def verify_all_usb_files_encrypted(timeout_seconds: float = 120,
                                    buffer_wait_seconds: float = 60) -> int:
     """Accept empty files and check nonempty files for encrypted log layout."""
     if buffer_wait_seconds < 0 or timeout_seconds < 0:
@@ -238,7 +238,7 @@ def verify_all_usb_files_encrypted(image_path: Path, timeout_seconds: float = 12
     total = 1
     while True:
         try:
-            found = read_image_files(image_path)
+            found = read_image_files(USB_IMG)
             if not found:
                 raise ValueError("no regular files found in usb.img")
             total = len(found)
@@ -258,14 +258,14 @@ def verify_all_usb_files_encrypted(image_path: Path, timeout_seconds: float = 12
         time.sleep(1)
 
 
-def verify_usb_zeroized(image_path: Path, timeout_seconds: float = 120) -> int:
+def verify_usb_zeroized(timeout_seconds: float = 120) -> int:
     """Wait until every byte of the USB image is zero; return its size."""
     if timeout_seconds < 0:
         raise ValueError("USB zeroize timeout must be non-negative")
     deadline = time.monotonic() + timeout_seconds
     while True:
         try:
-            with image_path.open("rb") as image:
+            with USB_IMG.open("rb") as image:
                 size = 0
                 zeroized = True
                 while chunk := image.read(1024 * 1024):
@@ -275,7 +275,7 @@ def verify_usb_zeroized(image_path: Path, timeout_seconds: float = 120) -> int:
                         break
             if size and zeroized:
                 show_progress("USB", 1, 1, "image zeroized")
-                return image_path.stat().st_size
+                return USB_IMG.stat().st_size
             problem = "USB image still contains nonzero bytes"
         except OSError as error:
             problem = str(error)
