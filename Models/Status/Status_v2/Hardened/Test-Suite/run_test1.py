@@ -15,7 +15,7 @@ from verify_usb import verify_usb_image
 
 
 MESSAGE_COUNT = 100
-USB_BUFFER_WAIT_SECONDS = 60
+USB_VISIBILITY_WAIT_SECONDS = 60
 USB_VERIFY_TIMEOUT_SECONDS = 120
 MESSAGES_CSV = Path(__file__).with_name("test1_hmd_logs.csv")
 
@@ -41,7 +41,7 @@ def main(base_url: str) -> None:
     try:
         verified = verify_usb_image(
             MESSAGES_CSV,
-            USB_VERIFY_TIMEOUT_SECONDS, USB_BUFFER_WAIT_SECONDS,
+            USB_VERIFY_TIMEOUT_SECONDS, USB_VISIBILITY_WAIT_SECONDS,
         )
     except (OSError, ValueError) as error:
         print()

@@ -169,24 +169,25 @@ def check_encrypted_file(name: str, data: bytes, plaintext: bytes = b"") -> None
         raise ValueError(f"{name}: ciphertext does not look encrypted (entropy {entropy:.2f})")
 
 
-def wait_for_usb_writeback(seconds: float) -> None:
-    """Show progress while buffered USB writes finish."""
+def wait_for_usb_visibility(seconds: float) -> None:
+    """Allow filesystem changes to become readable to the test suite."""
     if not seconds:
         return
+    print("\nWaiting for the filesystem to make USB image updates readable to the test suite...")
     wait_start = time.monotonic()
     while True:
         elapsed = min(seconds, time.monotonic() - wait_start)
-        show_progress("Buffer", elapsed, seconds, "waiting for USB writes")
+        show_progress("USB read", elapsed, seconds, "filesystem visibility")
         if elapsed >= seconds:
             return
         time.sleep(min(1, seconds - elapsed))
 
 
 def verify_usb_image(csv_path: Path, timeout_seconds: float = 120,
-                     buffer_wait_seconds: float = 0) -> int:
-    """Wait for USB writeback, then retry until every expected file checks out."""
+                     visibility_wait_seconds: float = 0) -> int:
+    """Wait for filesystem visibility, then check each expected file."""
     expected = expected_files(csv_path)
-    wait_for_usb_writeback(buffer_wait_seconds)
+    wait_for_usb_visibility(visibility_wait_seconds)
     deadline = time.monotonic() + timeout_seconds
     valid = 0
     while True:
@@ -216,9 +217,9 @@ def verify_usb_image(csv_path: Path, timeout_seconds: float = 120,
 
 
 def verify_all_usb_files_encrypted(timeout_seconds: float = 120,
-                                   buffer_wait_seconds: float = 60) -> int:
+                                   visibility_wait_seconds: float = 60) -> int:
     """Accept empty files and check nonempty files for encrypted log layout."""
-    wait_for_usb_writeback(buffer_wait_seconds)
+    wait_for_usb_visibility(visibility_wait_seconds)
 
     deadline = time.monotonic() + timeout_seconds
     checked = 0

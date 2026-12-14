@@ -353,7 +353,7 @@ def send_mixed_requests(message_csv: Path, base_url: str,
             sent_at = time.monotonic()
             status, body = read_response(request, context, f"Request {number}")
 
-            if status == 200:
+            if status == 200 and not expect_timeout:
                 result = decrypt_response(status, body, cipher)
             elif status == 504:
                 result = json.loads(body)
@@ -378,7 +378,7 @@ def send_mixed_requests(message_csv: Path, base_url: str,
             if not passed:
                 raise ValueError(
                     f"expected {'timeout' if expect_timeout else 'encrypted response'}, "
-                    f"received HTTP {status}"
+                    f"received HTTP {status}: {result!r}"
                 )
         except (InvalidTag, ValueError, KeyError, TypeError, UnicodeError,
                 OSError, binascii.Error, urllib.error.URLError, TimeoutError) as error:

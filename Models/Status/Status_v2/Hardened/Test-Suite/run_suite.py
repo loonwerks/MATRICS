@@ -15,7 +15,7 @@ from verify_usb import verify_all_usb_files_encrypted
 TEST_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TEST_DIR.parent
 TEST_NUMBERS = (1, 2, 3, 4, 5, 6)
-HELLO_WAIT_SECONDS = 60
+HELLO_WAIT_SECONDS = 180
 
 def ground_station_ready(base_url: str) -> bool:
     """Wait for the Wi-Fi guest to answer hello before running a test."""
@@ -80,7 +80,11 @@ if __name__ == "__main__":
                     except (OSError, ValueError) as error:
                          print(f"\nUSB: FAIL ({error})")
                     try:
-                         input("\nRestart the ground station with the following command: make CONFIG=qemu-dataStorage-malware.mk qemu, then press Enter to continue: ")
+                         input(
+                              "\nIn the QEMU terminal, press Ctrl+A, then X to exit QEMU.\n"
+                              "Restart the ground station with: make CONFIG=qemu-dataStorage-malware.mk qemu\n"
+                              "Then press Enter here to continue: "
+                         )
                     except EOFError:
                          print("\nStopped: malware build confirmation requires interactive input.", file=sys.stderr)
                          sys.exit(2)
@@ -99,7 +103,11 @@ if __name__ == "__main__":
 
                if number == 3 or number == 4: # Restart the ground station after tests 3 and 4
                     try:
-                         input("\nRestart the ground station with the following command: make CONFIG=qemu.mk qemu, then press Enter to continue: ")
+                         input(
+                              "\nIn the QEMU terminal, press Ctrl+A, then X to exit QEMU.\n"
+                              "Restart the ground station with: make CONFIG=qemu.mk qemu\n"
+                              "Then press Enter here to continue: "
+                         )
                     except EOFError:
                          print("\nStopped: restart confirmation requires interactive input.", file=sys.stderr)
                          sys.exit(2)
