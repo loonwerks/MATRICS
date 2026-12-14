@@ -18,8 +18,6 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
 | Test 5 | Send authorized and unauthorized requests with no more than two unauthorized requests in a row (while HMD logs continue to arrive). | Authorized requests still receive encrypted responses, while unauthorized requests time out. |
 | Test 6 | Equivalent to Test 2, but with malware present in the dataStorage VM that tries to serve an unsolicited response. | The Ground Station stops responding and the on-disk storage (i.e., the USB image) is zeroized. |
 
-The tests recreate their request, HMD log, and response files in this folder on each run.
-
 ## Running the Test Suite on the QEMU Ground Station
 
 1. Start the [Ground Station](../Ground-Station/README.md) in QEMU by navigating to `Ground-Station/` and performing the following:
@@ -39,3 +37,20 @@ The tests recreate their request, HMD log, and response files in this folder on 
 ## Running the Test Suite on the Raspberry Pi 4B Ground Station
 
 To-Do
+
+## Directory structure
+
+| File | Contents |
+| --- | --- |
+| `run_suite.py` | Runs Tests 1–6 and prints the final PASS/FAIL summary. |
+| `run_test1.py` | Checks HMD log uploads and encrypted USB storage. |
+| `run_test2.py` | Checks encrypted responses to authorized requests. |
+| `run_test3.py` | Checks timeouts for unauthorized requests. |
+| `run_test4.py` | Checks shutdown after three consecutive unauthorized requests. |
+| `run_test5.py` | Checks that shorter unauthorized streaks allow authorized responses. |
+| `run_test6.py` | Checks shutdown and USB zeroization after an unsolicited storage response. |
+| `generate_messages.py` | Creates the HMD logs and ordered request/upload inputs. |
+| `send_messages.py` | Sends inputs and records and checks HTTP responses. |
+| `verify_usb.py` | Checks encrypted USB contents and zeroization. |
+| `progress.py` | Displays progress while tests run. |
+| `requirements.txt` | Python dependency for the suite. |

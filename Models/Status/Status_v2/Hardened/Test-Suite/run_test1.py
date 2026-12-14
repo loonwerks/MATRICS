@@ -7,9 +7,11 @@ resulting files in usb.img without the storage decryption key.
 import secrets
 from pathlib import Path
 
-from generate_logs import DEFAULT_CSV, generate_logs
+from generate_messages import generate_logs
 from progress import show_progress
-from send_logs import DEFAULT_KEY, DEFAULT_URL, SendError, send_logs
+from send_messages import (
+    DEFAULT_KEY, SendError, parse_base_url, send_logs,
+)
 from verify_usb import DEFAULT_USB_IMAGE, verify_usb_image
 
 
@@ -19,45 +21,42 @@ DEVICE_COUNT = 5
 SEND_INTERVAL_MS = 300
 USB_BUFFER_WAIT_SECONDS = 60
 USB_VERIFY_TIMEOUT_SECONDS = 120
+MESSAGE_CSV = Path(__file__).with_name("test1_hmd_logs.csv")
 
 
-def main(log_csv: Path = DEFAULT_CSV, test_number: int = 1,
-         verify_storage: bool = True) -> None:
-    """Generate and send logs; Test 1 also verifies USB storage."""
-    print(f"TEST {test_number}: Store encrypted HMD logs")
+def main(base_url: str) -> None:
+    """Generate, upload, and verify encrypted HMD logs on USB."""
+    print("TEST 1: Store encrypted HMD logs")
     print(f"Preparing {MESSAGE_COUNT} logs from {GUARD_COUNT} guards and {DEVICE_COUNT} devices...")
     seed = secrets.randbits(64)
     generated = generate_logs(
-        log_csv, MESSAGE_COUNT, GUARD_COUNT, DEVICE_COUNT,
+        MESSAGES_CSV, MESSAGE_COUNT, GUARD_COUNT, DEVICE_COUNT,
         SEND_INTERVAL_MS, seed,
     )
     show_progress("Generate", generated, generated, "HMD logs prepared")
     print("\nSending each encrypted log and checking upload acceptance...")
     try:
-        accepted = send_logs(log_csv, DEFAULT_URL, SEND_INTERVAL_MS, DEFAULT_KEY)
+        accepted = send_logs(MESSAGES_CSV, base_url, SEND_INTERVAL_MS, DEFAULT_KEY)
     except SendError as error:
         print()
         raise SystemExit(
-            f"FAIL Test {test_number}: upload {error}\nAccepted {error.accepted} of {generated} logs"
+            f"FAIL Test 1: upload {error}\nAccepted {error.accepted} of {generated} logs"
         ) from error
     print(f"\nWi-Fi endpoint accepted {accepted}/{generated} encrypted logs.")
-    if not verify_storage:
-        print(f"\nPASS Test {test_number} upload: {accepted}/{generated} logs accepted.")
-        return
     print("Checking usb.img for every expected filename and encrypted file content...")
     try:
         verified = verify_usb_image(
-            DEFAULT_USB_IMAGE, log_csv,
+            DEFAULT_USB_IMAGE, MESSAGES_CSV,
             USB_VERIFY_TIMEOUT_SECONDS, USB_BUFFER_WAIT_SECONDS,
         )
     except (OSError, ValueError) as error:
         print()
-        raise SystemExit(f"FAIL Test {test_number}: USB verification failed: {error}") from error
+        raise SystemExit(f"FAIL Test 1: USB verification failed: {error}") from error
     print(
-        f"\nPASS Test {test_number} storage: {accepted}/{generated} uploads accepted; "
+        f"\nPASS Test 1 storage: {accepted}/{generated} uploads accepted; "
         f"{verified}/{generated} expected files found with encrypted content."
     )
 
 
 if __name__ == "__main__":
-    main()
+    main(parse_base_url())

@@ -14,6 +14,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Optional
 
+from generate_messages import MESSAGE_FIELDS
 from progress import show_progress
 
 
@@ -36,7 +37,12 @@ def expected_files(csv_path: Path) -> dict[str, bytes]:
     """Map each sent JSON message to the filename storage should create."""
     expected = {}
     with csv_path.open(newline="", encoding="utf-8") as file:
-        for row in csv.DictReader(file):
+        reader = csv.DictReader(file)
+        if tuple(reader.fieldnames or ()) != MESSAGE_FIELDS:
+            raise ValueError("HMD log CSV must have path and message columns")
+        for row in reader:
+            if row["path"] != "/hmd":
+                raise ValueError("USB verification expects only /hmd messages")
             message = row["message"].encode("utf-8")
             log = json.loads(message)
             name = f"g{log['guardID']}_d{log['deviceID']}_t{log['timestamp']}.hmdlog"
