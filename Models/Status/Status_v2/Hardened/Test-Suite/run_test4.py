@@ -55,7 +55,7 @@ def main(base_url: str) -> None:
         "all responses timed out after three unauthorized requests in a row."
     )
     print(f"View the request and response data in {RESPONSE_FILE}")
-    print(f"View send order in {MESSAGES_CSV}")
+    print(f"View the planned messages in {MESSAGES_CSV}")
 
 
 if __name__ == "__main__":

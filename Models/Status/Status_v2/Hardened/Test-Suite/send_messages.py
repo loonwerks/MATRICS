@@ -13,11 +13,10 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from generate_messages import AUTHORIZED_CLIENT_IPS, MESSAGE_FIELDS
+from generate_messages import AUTHORIZED_CLIENT_IPS
 from progress import show_progress
 
 
-# This key protects client traffic in both directions. USB storage uses another key.
 KEY = "a8f0e578e826086d3042a05022a78b26"
 SEND_INTERVAL_MS = 300
 REQUEST_TIMEOUT_SECONDS = 5
@@ -26,7 +25,6 @@ TEST_CLIENT_IP = "192.168.34.5"
 
 
 def parse_base_url() -> str:
-    """Read the ground station URL passed by run_suite or a direct test run."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", required=True, help="ground station URL")
     return parser.parse_args().base_url
@@ -34,7 +32,6 @@ def parse_base_url() -> str:
 
 class SendError(Exception):
     """A send failure, including how many messages were accepted first."""
-
     def __init__(self, message: str, accepted: int):
         super().__init__(message)
         self.accepted = accepted
@@ -68,8 +65,7 @@ def read_response(request: urllib.request.Request, context: ssl.SSLContext,
 
 
 class LogSender:
-    """Encrypt and send individual HMD logs using the test client's settings."""
-
+    """Encrypt and send individual HMD logs."""
     def __init__(self, base_url: str):
         try:
             from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -128,26 +124,9 @@ def send_logs(csv_path: Path, base_url: str) -> int:
 
 class RequestError(Exception):
     """A request failure, including the count of completed responses."""
-
     def __init__(self, message: str, completed: int):
         super().__init__(message)
         self.completed = completed
-
-
-class SentMessages:
-    """Replace the plan with the messages actually attempted so far."""
-
-    def __init__(self, path: Path):
-        self.path = path
-        with path.open("w", newline="", encoding="utf-8") as file:
-            csv.DictWriter(file, fieldnames=MESSAGE_FIELDS).writeheader()
-
-    def record(self, path: str, payload: dict) -> None:
-        with self.path.open("a", newline="", encoding="utf-8") as file:
-            csv.DictWriter(file, fieldnames=MESSAGE_FIELDS).writerow({
-                "path": path,
-                "message": json.dumps(payload, separators=(",", ":")),
-            })
 
 
 def _read_messages(path: Path) -> tuple[list[dict], list[list[str]]]:
@@ -224,8 +203,7 @@ def _save_responses(path: Path, responses: list[dict]) -> None:
 def _send_log_before_next_request(number: int, request_count: int,
                                   request_started: float,
                                   messages_by_gap: list[list[str]],
-                                  sender: LogSender | None,
-                                  sent_messages: SentMessages) -> None:
+                                  sender: LogSender | None) -> None:
     """Space sends and upload this gap's HMD logs before the next request."""
     interval_seconds = SEND_INTERVAL_MS / 1000
     time.sleep(max(0, request_started + interval_seconds - time.monotonic()))
@@ -235,7 +213,6 @@ def _send_log_before_next_request(number: int, request_count: int,
     for log_number, message in enumerate(messages, start=1):
         log_started = time.monotonic()
         try:
-            sent_messages.record("/hmd", json.loads(message))
             sender.send(message)
         except (ValueError, KeyError, TypeError, OSError,
                 urllib.error.URLError, TimeoutError) as error:
@@ -266,14 +243,12 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
     log_sender = LogSender(base_url) if any(logs_by_gap) else None
 
     _save_responses(response_file, saved_responses)
-    sent_messages = SentMessages(message_csv)
     detail = "responses or timeouts checked" if allow_timeout else "responses decrypted"
     show_progress("Request", 0, len(rows), detail)
     for number, row in enumerate(rows, start=1):
         try:
             request, request_record = _make_request(row, base_url)
             sent_at = time.monotonic()
-            sent_messages.record("/request", request_record)
             status, body = read_response(request, context, f"Request {number}")
 
             if allow_timeout and status == 504:
@@ -301,7 +276,6 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
             break
         _send_log_before_next_request(
             number, len(rows), sent_at, logs_by_gap, log_sender,
-            sent_messages,
         )
         if quiet_every is not None and number < len(rows) and number % quiet_every == 0:
             print(f"\nStorage idle window after request {number}: {quiet_seconds:g}s")
@@ -320,13 +294,11 @@ def send_denied_requests(message_csv: Path, base_url: str,
     log_sender = LogSender(base_url) if any(logs_by_gap) else None
 
     _save_responses(response_file, saved_responses)
-    sent_messages = SentMessages(message_csv)
     show_progress("Request", 0, len(rows), "requests blocked")
     for number, row in enumerate(rows, start=1):
         try:
             request, request_record = _make_request(row, base_url)
             sent_at = time.monotonic()
-            sent_messages.record("/request", request_record)
             status, body = read_response(request, context, f"Request {number}")
 
             # The firewall drops these requests. The ground station returns
@@ -348,7 +320,6 @@ def send_denied_requests(message_csv: Path, base_url: str,
         show_progress("Request", completed, len(rows), "requests blocked")
         _send_log_before_next_request(
             number, len(rows), sent_at, logs_by_gap, log_sender,
-            sent_messages,
         )
     return completed
 
@@ -371,7 +342,6 @@ def send_mixed_requests(message_csv: Path, base_url: str,
     communication_off = False
     saved_responses = []
     _save_responses(response_file, saved_responses)
-    sent_messages = SentMessages(message_csv)
     show_progress("Request", 0, len(rows), "policy checks passed")
     for number, row in enumerate(rows, start=1):
         try:
@@ -386,7 +356,6 @@ def send_mixed_requests(message_csv: Path, base_url: str,
             expect_timeout = unauthorized or communication_off
             request, request_record = _make_request(row, base_url)
             sent_at = time.monotonic()
-            sent_messages.record("/request", request_record)
             status, body = read_response(request, context, f"Request {number}")
 
             if status == 200:
@@ -424,6 +393,5 @@ def send_mixed_requests(message_csv: Path, base_url: str,
         show_progress("Request", completed, len(rows), "policy checks passed")
         _send_log_before_next_request(
             number, len(rows), sent_at, logs_by_gap, log_sender,
-            sent_messages,
         )
     return completed

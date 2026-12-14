@@ -39,7 +39,7 @@ def main(base_url: str) -> None:
         "timed out without log data."
     )
     print(f"View the HTTP responses in {RESPONSE_FILE}")
-    print(f"View send order in {MESSAGES_CSV}")
+    print(f"View the planned messages in {MESSAGES_CSV}")
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ def main(base_url: str) -> None:
         "returned decryptable responses."
     )
     print(f"View the request and response data in {RESPONSE_FILE}")
-    print(f"View send order in {MESSAGES_CSV}")
+    print(f"View the planned messages in {MESSAGES_CSV}")
 
 
 if __name__ == "__main__":
