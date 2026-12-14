@@ -7,7 +7,7 @@ resulting files in usb.img without the storage decryption key.
 import secrets
 from pathlib import Path
 
-from generate_messages import generate_logs
+from generate_messages import generate_messages
 from progress import show_progress
 from send_messages import (
     DEFAULT_KEY, SendError, parse_base_url, send_logs,
@@ -16,8 +16,6 @@ from verify_usb import verify_usb_image
 
 
 MESSAGE_COUNT = 100
-GUARD_COUNT = 10
-DEVICE_COUNT = 5
 SEND_INTERVAL_MS = 300
 USB_BUFFER_WAIT_SECONDS = 60
 USB_VERIFY_TIMEOUT_SECONDS = 120
@@ -27,11 +25,11 @@ MESSAGES_CSV = Path(__file__).with_name("test1_hmd_logs.csv")
 def main(base_url: str) -> None:
     """Generate, upload, and verify encrypted HMD logs on USB."""
     print("TEST 1: Store encrypted HMD logs")
-    print(f"Preparing {MESSAGE_COUNT} logs from {GUARD_COUNT} guards and {DEVICE_COUNT} devices...")
+    print(f"Preparing {MESSAGE_COUNT} HMD logs...")
     seed = secrets.randbits(64)
-    generated = generate_logs(
-        MESSAGES_CSV, MESSAGE_COUNT, GUARD_COUNT, DEVICE_COUNT,
-        SEND_INTERVAL_MS, seed,
+    generated = generate_messages(
+        MESSAGES_CSV, seed, request_count=0, hmd_log_count=MESSAGE_COUNT,
+        period_ms=SEND_INTERVAL_MS,
     )
     show_progress("Generate", generated, generated, "HMD logs prepared")
     print("\nSending each encrypted log and checking upload acceptance...")

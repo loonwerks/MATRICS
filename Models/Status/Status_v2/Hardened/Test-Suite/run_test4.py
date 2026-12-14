@@ -4,7 +4,7 @@ import secrets
 from pathlib import Path
 
 from generate_messages import (
-    AUTHORIZED_CLIENT_IPS, UNAUTHORIZED_CLIENT_IPS, generate_message_sequence,
+    AUTHORIZED_CLIENT_IPS, UNAUTHORIZED_CLIENT_IPS, generate_messages,
 )
 from progress import show_progress
 from send_messages import (
@@ -36,7 +36,7 @@ def main(base_url: str) -> None:
     """Send mixed requests and check the timeout threshold."""
     print("TEST 4: Timeout after repeated unauthorized requests")
     print("\nPreparing authorized and unauthorized requests in a fixed order...")
-    count = generate_message_sequence(
+    count = generate_messages(
         MESSAGES_CSV, secrets.randbits(64), CLIENT_SEQUENCE,
         shuffle_clients=False,
     )

@@ -10,6 +10,8 @@ from pathlib import Path
 
 
 MESSAGE_FIELDS = ("path", "message")
+GUARD_COUNT = 10
+DEVICE_COUNT = 5
 
 # Fixed target positions in millimeters, relative to the room origin.
 ROOM_TARGETS = (
@@ -28,6 +30,8 @@ ANALYSIS_TYPES = (
     "All_Records", "Threat_Only", "Safe_Only", "Unreviewed_Only",
     "Target_History",
 )
+
+
 def write_messages(output: Path, messages: list[tuple[str, dict]]) -> None:
     """Write each endpoint path beside its JSON message, preserving order."""
     with output.open("w", newline="", encoding="utf-8") as file:
@@ -40,8 +44,7 @@ def write_messages(output: Path, messages: list[tuple[str, dict]]) -> None:
             })
 
 
-def make_hmd_logs(count: int, guard_count: int, device_count: int,
-                   period_ms: int, seed: int) -> list[dict]:
+def make_hmd_logs(count: int, period_ms: int, seed: int) -> list[dict]:
     """Create plausible HMD messages with independent device positions."""
     rng = random.Random(seed)
     start_ms = time.time_ns() // 1_000_000
@@ -50,8 +53,8 @@ def make_hmd_logs(count: int, guard_count: int, device_count: int,
     logs = []
     for index in range(count):
         # Visit each guard and device pair before repeating one.
-        guard_id = index % guard_count + 1
-        device_id = (index // guard_count) % device_count + 1
+        guard_id = index % GUARD_COUNT + 1
+        device_id = (index // GUARD_COUNT) % DEVICE_COUNT + 1
         hmd_id = (guard_id, device_id)
         if hmd_id not in positions:
             positions[hmd_id] = (
@@ -101,15 +104,7 @@ def make_hmd_logs(count: int, guard_count: int, device_count: int,
     return logs
 
 
-def generate_logs(output: Path, count: int, guard_count: int, device_count: int,
-                  period_ms: int, seed: int) -> int:
-    """Write only /hmd rows for Test 1."""
-    logs = make_hmd_logs(count, guard_count, device_count, period_ms, seed)
-    write_messages(output, [("/hmd", log) for log in logs])
-    return len(logs)
-
-
-def _make_requests(logs: list[dict], seed: int, client_ips: tuple[str, ...],
+def make_requests(logs: list[dict], seed: int, client_ips: tuple[str, ...],
                    shuffle_clients: bool, request_count: int) -> list[dict]:
     """Build requests over the planned HMD log timestamps and targets."""
     logs_by_guard = {}
@@ -134,7 +129,7 @@ def _make_requests(logs: list[dict], seed: int, client_ips: tuple[str, ...],
 
     requests = []
     for index in range(request_count):
-        guard_id = index % 10 + 1
+        guard_id = index % GUARD_COUNT + 1
         guard_logs = logs_by_guard.get(guard_id)
         guard_times = sorted(guard_logs["times"]) if guard_logs else []
         analysis_type = analysis_types[index % len(analysis_types)]
@@ -156,24 +151,35 @@ def _make_requests(logs: list[dict], seed: int, client_ips: tuple[str, ...],
     return requests
 
 
-def generate_message_sequence(output: Path, seed: int,
-                              client_ips: tuple[str, ...] = AUTHORIZED_CLIENT_IPS,
-                              shuffle_clients: bool = True,
-                              request_count: int = 10,
-                              max_logs_per_gap: int = 20) -> int:
-    """Write one CSV with each request followed by its HMD uploads."""
-    gap_counts = [secrets.randbelow(max_logs_per_gap + 1)
-                  for _ in range(request_count - 1)]
-    logs = make_hmd_logs(sum(gap_counts), 10, 5, 300, secrets.randbits(64))
-    requests = _make_requests(logs, seed, client_ips, shuffle_clients, request_count)
+def generate_messages(output: Path, seed: int,
+                      client_ips: tuple[str, ...] = AUTHORIZED_CLIENT_IPS,
+                      shuffle_clients: bool = True,
+                      request_count: int = 10,
+                      max_logs_per_gap: int = 20,
+                      hmd_log_count: int = 0,
+                      period_ms: int = 300) -> int:
+    """Write HMD uploads alone or requests interleaved with HMD uploads.
 
-    messages = []
-    log_index = 0
-    for index, request in enumerate(requests):
-        messages.append(("/request", request))
-        if index < len(gap_counts):
-            next_index = log_index + gap_counts[index]
-            messages.extend(("/hmd", log) for log in logs[log_index:next_index])
-            log_index = next_index
+    A zero request count produces the HMD-only Test 1 input. Return the number
+    of requests, or the number of HMD logs for that case.
+    """
+    if request_count == 0:
+        logs = make_hmd_logs(hmd_log_count, period_ms, seed)
+        messages = [("/hmd", log) for log in logs]
+        count = len(logs)
+    else:
+        gap_counts = [secrets.randbelow(max_logs_per_gap + 1)
+                      for _ in range(request_count - 1)]
+        logs = make_hmd_logs(sum(gap_counts), period_ms, secrets.randbits(64))
+        requests = make_requests(logs, seed, client_ips, shuffle_clients, request_count)
+        messages = []
+        log_index = 0
+        for index, request in enumerate(requests):
+            messages.append(("/request", request))
+            if index < len(gap_counts):
+                next_index = log_index + gap_counts[index]
+                messages.extend(("/hmd", log) for log in logs[log_index:next_index])
+                log_index = next_index
+        count = len(requests)
     write_messages(output, messages)
-    return len(requests)
+    return count

@@ -3,7 +3,7 @@
 import secrets
 from pathlib import Path
 
-from generate_messages import generate_message_sequence
+from generate_messages import generate_messages
 from progress import show_progress
 from send_messages import (
     RequestError, parse_base_url, send_requests,
@@ -19,7 +19,7 @@ def main(base_url: str) -> None:
     """Generate requests, then send and count the responses."""
     print("TEST 2: Authorized log requests")
     print("\nPreparing one request per guard with authorized client addresses...")
-    count = generate_message_sequence(MESSAGES_CSV, secrets.randbits(64))
+    count = generate_messages(MESSAGES_CSV, secrets.randbits(64))
     show_progress("Generate", count, count, "authorized requests ready")
     print("\nSending requests and checking their responses...")
     try:

@@ -4,7 +4,7 @@ import json
 import secrets
 from pathlib import Path
 
-from generate_messages import generate_message_sequence
+from generate_messages import generate_messages
 from progress import show_progress
 from send_messages import (
     RequestError, parse_base_url, send_requests,
@@ -24,8 +24,8 @@ RESPONSE_FILE = Path(__file__).with_name("test6_analysis_responses.json")
 def main(base_url: str) -> None:
     """Send up to 100 authorized requests until shutdown is observed."""
     print("TEST 6: Unsolicited storage response")
-    print("\nPreparing up to 100 authorized requests across ten guards...")
-    count = generate_message_sequence(
+    print("\nPreparing up to 100 authorized requests...")
+    count = generate_messages(
         MESSAGES_CSV, secrets.randbits(64),
         request_count=MAX_REQUESTS, max_logs_per_gap=2,
     )

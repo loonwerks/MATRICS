@@ -4,7 +4,7 @@ import secrets
 from pathlib import Path
 
 from generate_messages import (
-    UNAUTHORIZED_CLIENT_IPS, generate_message_sequence,
+    UNAUTHORIZED_CLIENT_IPS, generate_messages,
 )
 from progress import show_progress
 from send_messages import (
@@ -21,7 +21,7 @@ def main(base_url: str) -> None:
     """Generate unauthorized requests, then check every response."""
     print("TEST 3: Unauthorized log requests")
     print("\nPreparing one request per guard with unauthorized client addresses...")
-    count = generate_message_sequence(
+    count = generate_messages(
         MESSAGES_CSV, secrets.randbits(64), UNAUTHORIZED_CLIENT_IPS,
     )
     show_progress("Generate", count, count, "unauthorized requests ready")
