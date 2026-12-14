@@ -1,6 +1,5 @@
 """Check authorized requests while HMD logs arrive between requests."""
 
-import secrets
 from pathlib import Path
 
 from generate_messages import generate_messages
@@ -19,7 +18,7 @@ def main(base_url: str) -> None:
     """Generate requests, then send and count the responses."""
     print("TEST 2: Authorized log requests")
     print("\nPreparing one request per guard with authorized client addresses...")
-    count = generate_messages(MESSAGES_CSV, secrets.randbits(64))
+    count = generate_messages(MESSAGES_CSV)
     show_progress("Generate", count, count, "authorized requests ready")
     print("\nSending requests and checking their responses...")
     try:

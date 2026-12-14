@@ -1,7 +1,6 @@
 """Check shutdown and USB zeroization after an unsolicited storage response."""
 
 import json
-import secrets
 from pathlib import Path
 
 from generate_messages import generate_messages
@@ -26,7 +25,7 @@ def main(base_url: str) -> None:
     print("TEST 6: Unsolicited storage response")
     print("\nPreparing up to 100 authorized requests...")
     count = generate_messages(
-        MESSAGES_CSV, secrets.randbits(64),
+        MESSAGES_CSV,
         request_count=MAX_REQUESTS, max_logs_per_gap=2,
     )
     show_progress("Generate", count, count, "authorized requests ready")

@@ -4,7 +4,6 @@ Generate 100 logs, send them 300 ms apart, wait for USB writes, and check the
 resulting files in usb.img without the storage decryption key.
 """
 
-import secrets
 from pathlib import Path
 
 from generate_messages import generate_messages
@@ -26,9 +25,8 @@ def main(base_url: str) -> None:
     """Generate, upload, and verify encrypted HMD logs on USB."""
     print("TEST 1: Store encrypted HMD logs")
     print(f"Preparing {MESSAGE_COUNT} HMD logs...")
-    seed = secrets.randbits(64)
     generated = generate_messages(
-        MESSAGES_CSV, seed, request_count=0, hmd_log_count=MESSAGE_COUNT,
+        MESSAGES_CSV, request_count=0, hmd_log_count=MESSAGE_COUNT,
         period_ms=SEND_INTERVAL_MS,
     )
     show_progress("Generate", generated, generated, "HMD logs prepared")

@@ -1,6 +1,5 @@
 """Confirm unauthorized clients receive no log data as HMD logs arrive."""
 
-import secrets
 from pathlib import Path
 
 from generate_messages import (
@@ -22,7 +21,7 @@ def main(base_url: str) -> None:
     print("TEST 3: Unauthorized log requests")
     print("\nPreparing one request per guard with unauthorized client addresses...")
     count = generate_messages(
-        MESSAGES_CSV, secrets.randbits(64), UNAUTHORIZED_CLIENT_IPS,
+        MESSAGES_CSV, UNAUTHORIZED_CLIENT_IPS,
     )
     show_progress("Generate", count, count, "unauthorized requests ready")
     print("\nSending requests and checking that every response times out...")

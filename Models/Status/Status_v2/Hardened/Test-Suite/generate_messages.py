@@ -4,7 +4,6 @@ import csv
 import json
 import math
 import random
-import secrets
 import time
 from pathlib import Path
 
@@ -12,6 +11,7 @@ from pathlib import Path
 MESSAGE_FIELDS = ("path", "message")
 GUARD_COUNT = 10
 DEVICE_COUNT = 5
+SEED = 42
 
 # Fixed target positions in millimeters, relative to the room origin.
 ROOM_TARGETS = (
@@ -33,7 +33,7 @@ ANALYSIS_TYPES = (
 
 
 def write_messages(output: Path, messages: list[tuple[str, dict]]) -> None:
-    """Write each endpoint path beside its JSON message, preserving order."""
+    """Write each endpoint path beside its JSON message."""
     with output.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=MESSAGE_FIELDS)
         writer.writeheader()
@@ -44,9 +44,9 @@ def write_messages(output: Path, messages: list[tuple[str, dict]]) -> None:
             })
 
 
-def make_hmd_logs(count: int, period_ms: int, seed: int) -> list[dict]:
-    """Create plausible HMD messages with independent device positions."""
-    rng = random.Random(seed)
+def make_hmd_logs(count: int, period_ms: int) -> list[dict]:
+    """Generate random but plausible HMD log messages."""
+    rng = random.Random(SEED)
     start_ms = time.time_ns() // 1_000_000
     positions = {}
     assessments = {}
@@ -104,7 +104,7 @@ def make_hmd_logs(count: int, period_ms: int, seed: int) -> list[dict]:
     return logs
 
 
-def make_requests(logs: list[dict], seed: int, client_ips: tuple[str, ...],
+def make_requests(logs: list[dict], client_ips: tuple[str, ...],
                    shuffle_clients: bool, request_count: int) -> list[dict]:
     """Build requests over the planned HMD log timestamps and targets."""
     logs_by_guard = {}
@@ -120,7 +120,7 @@ def make_requests(logs: list[dict], seed: int, client_ips: tuple[str, ...],
     default_time = time.time_ns() // 1_000_000
     first_time = min(times, default=default_time)
     last_time = max(times, default=default_time)
-    rng = random.Random(seed)
+    rng = random.Random(SEED)
     analysis_types = list(ANALYSIS_TYPES)
     client_ips = list(client_ips)
     rng.shuffle(analysis_types)
@@ -151,7 +151,7 @@ def make_requests(logs: list[dict], seed: int, client_ips: tuple[str, ...],
     return requests
 
 
-def generate_messages(output: Path, seed: int,
+def generate_messages(output: Path,
                       client_ips: tuple[str, ...] = AUTHORIZED_CLIENT_IPS,
                       shuffle_clients: bool = True,
                       request_count: int = 10,
@@ -164,14 +164,15 @@ def generate_messages(output: Path, seed: int,
     of requests, or the number of HMD logs for that case.
     """
     if request_count == 0:
-        logs = make_hmd_logs(hmd_log_count, period_ms, seed)
+        logs = make_hmd_logs(hmd_log_count, period_ms)
         messages = [("/hmd", log) for log in logs]
         count = len(logs)
     else:
-        gap_counts = [secrets.randbelow(max_logs_per_gap + 1)
+        rng = random.Random(SEED)
+        gap_counts = [rng.randrange(max_logs_per_gap + 1)
                       for _ in range(request_count - 1)]
-        logs = make_hmd_logs(sum(gap_counts), period_ms, secrets.randbits(64))
-        requests = make_requests(logs, seed, client_ips, shuffle_clients, request_count)
+        logs = make_hmd_logs(sum(gap_counts), period_ms)
+        requests = make_requests(logs, client_ips, shuffle_clients, request_count)
         messages = []
         log_index = 0
         for index, request in enumerate(requests):

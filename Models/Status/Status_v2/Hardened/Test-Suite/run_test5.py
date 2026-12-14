@@ -1,6 +1,5 @@
 """Check that short unauthorized streaks never stop communication."""
 
-import secrets
 from pathlib import Path
 
 from generate_messages import (
@@ -37,7 +36,7 @@ def main(base_url: str) -> None:
     print("TEST 5: Short unauthorized streaks do not stop communication")
     print("\nPreparing requests with no three unauthorized requests in a row...")
     count = generate_messages(
-        MESSAGES_CSV, secrets.randbits(64), CLIENT_SEQUENCE,
+        MESSAGES_CSV, CLIENT_SEQUENCE,
         shuffle_clients=False,
     )
     show_progress("Generate", count, count, "mixed requests ready")
