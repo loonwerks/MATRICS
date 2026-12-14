@@ -18,9 +18,10 @@ from progress import show_progress
 
 
 # This key protects client traffic in both directions. USB storage uses another key.
-DEFAULT_KEY = "a8f0e578e826086d3042a05022a78b26"
+KEY = "a8f0e578e826086d3042a05022a78b26"
+SEND_INTERVAL_MS = 300
 REQUEST_TIMEOUT_SECONDS = 5
-MAX_SOCKET_TIMEOUT_RETRIES = 5
+SOCKET_TIMEOUT_RETRIES = 5
 TEST_CLIENT_IP = "192.168.34.5"
 
 
@@ -40,14 +41,13 @@ class SendError(Exception):
 
 
 def read_response(request: urllib.request.Request, context: ssl.SSLContext,
-                  label: str, timeout_seconds: float = REQUEST_TIMEOUT_SECONDS,
-                  max_retries: int = MAX_SOCKET_TIMEOUT_RETRIES) -> tuple[int, bytes]:
+                  label: str) -> tuple[int, bytes]:
     """Retry the same HTTP operation on socket timeouts; return status and body."""
-    for attempt in range(1, max_retries + 2):
+    for attempt in range(1, SOCKET_TIMEOUT_RETRIES + 2):
         try:
             try:
                 with urllib.request.urlopen(
-                    request, timeout=timeout_seconds, context=context
+                    request, timeout=REQUEST_TIMEOUT_SECONDS, context=context
                 ) as response:
                     return response.status, response.read()
             except urllib.error.HTTPError as error:
@@ -59,25 +59,25 @@ def read_response(request: urllib.request.Request, context: ssl.SSLContext,
             is_timeout = isinstance(error, TimeoutError) or isinstance(
                 getattr(error, "reason", None), TimeoutError
             )
-            if not is_timeout or attempt > max_retries:
+            if not is_timeout or attempt > SOCKET_TIMEOUT_RETRIES:
                 raise
             print(
-                f"\n{label}: socket timed out after {timeout_seconds:g}s "
-                f"(attempt {attempt}/{max_retries + 1}); retrying"
+                f"\n{label}: socket timed out after {REQUEST_TIMEOUT_SECONDS:g}s "
+                f"(attempt {attempt}/{SOCKET_TIMEOUT_RETRIES + 1}); retrying"
             )
 
 
 class LogSender:
     """Encrypt and send individual HMD logs using the test client's settings."""
 
-    def __init__(self, base_url: str, key_hex: str):
+    def __init__(self, base_url: str):
         try:
             from cryptography.hazmat.primitives.ciphers.aead import AESGCM
         except ImportError as error:
             raise RuntimeError(
                 "Install dependencies: python3 -m pip install -r Test-Suite/requirements.txt"
             ) from error
-        key = bytes.fromhex(key_hex)
+        key = bytes.fromhex(KEY)
         self.url = base_url + "/hmd"
         self.cipher = AESGCM(key)
         self.context = ssl._create_unverified_context()
@@ -99,14 +99,13 @@ class LogSender:
             raise ValueError(f"server replied HTTP {status}: {reply}")
 
 
-def send_logs(csv_path: Path, base_url: str, period_ms: int,
-              key_hex: str) -> int:
+def send_logs(csv_path: Path, base_url: str) -> int:
     """Send each CSV row and return the number accepted by HTTP.
 
     Wait for each response before sending the next message. Starts are at least
-    ``period_ms`` apart; socket timeouts retry the same upload.
+    ``SEND_INTERVAL_MS`` apart; socket timeouts retry the same upload.
     """
-    sender = LogSender(base_url, key_hex)
+    sender = LogSender(base_url)
     accepted = 0
 
     with csv_path.open(newline="", encoding="utf-8") as file:
@@ -123,8 +122,9 @@ def send_logs(csv_path: Path, base_url: str, period_ms: int,
             accepted += 1
             show_progress("Send", accepted, len(rows), "accepted by endpoint")
             # A slow HTTP response already counts toward the send interval.
-            time.sleep(max(0, sent_at + period_ms / 1000 - time.monotonic()))
+            time.sleep(max(0, sent_at + SEND_INTERVAL_MS / 1000 - time.monotonic()))
     return accepted
+
 
 class RequestError(Exception):
     """A request failure, including the count of completed responses."""
@@ -222,12 +222,12 @@ def _save_responses(path: Path, responses: list[dict]) -> None:
 
 
 def _send_log_before_next_request(number: int, request_count: int,
-                                  request_started: float, interval_ms: int,
+                                  request_started: float,
                                   messages_by_gap: list[list[str]],
                                   sender: LogSender | None,
                                   sent_messages: SentMessages) -> None:
     """Space sends and upload this gap's HMD logs before the next request."""
-    interval_seconds = interval_ms / 1000
+    interval_seconds = SEND_INTERVAL_MS / 1000
     time.sleep(max(0, request_started + interval_seconds - time.monotonic()))
     if number == request_count or sender is None:
         return
@@ -247,10 +247,8 @@ def _send_log_before_next_request(number: int, request_count: int,
 
 
 def send_requests(message_csv: Path, base_url: str, response_file: Path,
-                  interval_ms: int = 300,
                   allow_timeout: bool = False,
                   stop_on_timeout: bool = False,
-                  request_timeout_seconds: float = REQUEST_TIMEOUT_SECONDS,
                   quiet_every: int | None = None,
                   quiet_seconds: float = 0) -> int:
     """Send authorized requests and check normal or shut-off responses."""
@@ -260,12 +258,12 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
     except ImportError as error:
         raise RuntimeError("Install dependencies: python3 -m pip install -r Test-Suite/requirements.txt") from error
     context = ssl._create_unverified_context()  # Prototype HTTPS certificate.
-    cipher = AESGCM(bytes.fromhex(DEFAULT_KEY))
+    cipher = AESGCM(bytes.fromhex(KEY))
     completed = 0
     saved_responses = []
 
     rows, logs_by_gap = _read_messages(message_csv)
-    log_sender = LogSender(base_url, DEFAULT_KEY) if any(logs_by_gap) else None
+    log_sender = LogSender(base_url) if any(logs_by_gap) else None
 
     _save_responses(response_file, saved_responses)
     sent_messages = SentMessages(message_csv)
@@ -276,9 +274,7 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
             request, request_record = _make_request(row, base_url)
             sent_at = time.monotonic()
             sent_messages.record("/request", request_record)
-            status, body = read_response(
-                request, context, f"Request {number}", request_timeout_seconds
-            )
+            status, body = read_response(request, context, f"Request {number}")
 
             if allow_timeout and status == 504:
                 result = _decode_timeout(status, body)
@@ -304,7 +300,7 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
         if stop_on_timeout and status == 504:
             break
         _send_log_before_next_request(
-            number, len(rows), sent_at, interval_ms, logs_by_gap, log_sender,
+            number, len(rows), sent_at, logs_by_gap, log_sender,
             sent_messages,
         )
         if quiet_every is not None and number < len(rows) and number % quiet_every == 0:
@@ -313,15 +309,15 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
     return completed
 
 
-def send_denied_requests(message_csv: Path, base_url: str, response_file: Path,
-                         interval_ms: int = 300) -> int:
+def send_denied_requests(message_csv: Path, base_url: str,
+                         response_file: Path) -> int:
     """Send unauthorized requests and confirm that none returns log data."""
     context = ssl._create_unverified_context()  # Prototype HTTPS certificate.
     completed = 0
     saved_responses = []
 
     rows, logs_by_gap = _read_messages(message_csv)
-    log_sender = LogSender(base_url, DEFAULT_KEY) if any(logs_by_gap) else None
+    log_sender = LogSender(base_url) if any(logs_by_gap) else None
 
     _save_responses(response_file, saved_responses)
     sent_messages = SentMessages(message_csv)
@@ -351,25 +347,25 @@ def send_denied_requests(message_csv: Path, base_url: str, response_file: Path,
         completed += 1
         show_progress("Request", completed, len(rows), "requests blocked")
         _send_log_before_next_request(
-            number, len(rows), sent_at, interval_ms, logs_by_gap, log_sender,
+            number, len(rows), sent_at, logs_by_gap, log_sender,
             sent_messages,
         )
     return completed
 
 
-def send_mixed_requests(message_csv: Path, base_url: str, response_file: Path,
-                        interval_ms: int = 300) -> int:
+def send_mixed_requests(message_csv: Path, base_url: str,
+                        response_file: Path) -> int:
     """Check each mixed response against the three-request shutdown policy."""
     try:
         from cryptography.exceptions import InvalidTag
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     except ImportError as error:
         raise RuntimeError("Install dependencies: python3 -m pip install -r Test-Suite/requirements.txt") from error
-    cipher = AESGCM(bytes.fromhex(DEFAULT_KEY))
+    cipher = AESGCM(bytes.fromhex(KEY))
     context = ssl._create_unverified_context()  # Prototype HTTPS certificate.
 
     rows, logs_by_gap = _read_messages(message_csv)
-    log_sender = LogSender(base_url, DEFAULT_KEY) if any(logs_by_gap) else None
+    log_sender = LogSender(base_url) if any(logs_by_gap) else None
     completed = 0
     streak = 0
     communication_off = False
@@ -427,7 +423,7 @@ def send_mixed_requests(message_csv: Path, base_url: str, response_file: Path,
         completed += 1
         show_progress("Request", completed, len(rows), "policy checks passed")
         _send_log_before_next_request(
-            number, len(rows), sent_at, interval_ms, logs_by_gap, log_sender,
+            number, len(rows), sent_at, logs_by_gap, log_sender,
             sent_messages,
         )
     return completed

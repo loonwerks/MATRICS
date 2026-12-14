@@ -11,8 +11,6 @@ from send_messages import (
 from verify_usb import verify_usb_zeroized
 
 
-REQUEST_INTERVAL_MS = 300
-REQUEST_TIMEOUT_SECONDS = 5
 MAX_REQUESTS = 100
 QUIET_EVERY_REQUESTS = 10
 QUIET_SECONDS = 8
@@ -33,10 +31,9 @@ def main(base_url: str) -> None:
     print("\nSending requests while the malware response triggers shutdown...")
     try:
         completed = send_requests(
-            MESSAGES_CSV, base_url, RESPONSE_FILE, REQUEST_INTERVAL_MS,
+            MESSAGES_CSV, base_url, RESPONSE_FILE,
             allow_timeout=True,
             stop_on_timeout=True,
-            request_timeout_seconds=REQUEST_TIMEOUT_SECONDS,
             quiet_every=QUIET_EVERY_REQUESTS,
             quiet_seconds=QUIET_SECONDS,
         )

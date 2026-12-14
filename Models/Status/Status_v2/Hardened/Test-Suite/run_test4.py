@@ -11,7 +11,6 @@ from send_messages import (
 )
 
 
-REQUEST_INTERVAL_MS = 300
 MESSAGES_CSV = Path(__file__).with_name("test4_hmds_logs_and_requests.csv")
 RESPONSE_FILE = Path(__file__).with_name("test4_analysis_responses.json")
 
@@ -43,7 +42,7 @@ def main(base_url: str) -> None:
     print("\nChecking the reset, then shutdown after three unauthorized requests in a row...")
     try:
         checked = send_mixed_requests(
-            MESSAGES_CSV, base_url, RESPONSE_FILE, REQUEST_INTERVAL_MS,
+            MESSAGES_CSV, base_url, RESPONSE_FILE,
         )
     except RequestError as error:
         print()

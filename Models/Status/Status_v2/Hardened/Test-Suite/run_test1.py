@@ -9,13 +9,12 @@ from pathlib import Path
 from generate_messages import generate_messages
 from progress import show_progress
 from send_messages import (
-    DEFAULT_KEY, SendError, parse_base_url, send_logs,
+    SendError, parse_base_url, send_logs,
 )
 from verify_usb import verify_usb_image
 
 
 MESSAGE_COUNT = 100
-SEND_INTERVAL_MS = 300
 USB_BUFFER_WAIT_SECONDS = 60
 USB_VERIFY_TIMEOUT_SECONDS = 120
 MESSAGES_CSV = Path(__file__).with_name("test1_hmd_logs.csv")
@@ -27,12 +26,11 @@ def main(base_url: str) -> None:
     print(f"Preparing {MESSAGE_COUNT} HMD logs...")
     generated = generate_messages(
         MESSAGES_CSV, request_count=0, hmd_log_count=MESSAGE_COUNT,
-        period_ms=SEND_INTERVAL_MS,
     )
     show_progress("Generate", generated, generated, "HMD logs prepared")
     print("\nSending each encrypted log and checking upload acceptance...")
     try:
-        accepted = send_logs(MESSAGES_CSV, base_url, SEND_INTERVAL_MS, DEFAULT_KEY)
+        accepted = send_logs(MESSAGES_CSV, base_url)
     except SendError as error:
         print()
         raise SystemExit(
