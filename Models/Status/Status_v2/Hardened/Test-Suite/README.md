@@ -4,7 +4,7 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
 
 ## Dependencies
 
-- Python 3 with pip to run the tests.
+- Python 3.10 or newer to run the tests.
 - Docker (with Docker Compose) to build and run the Ground Station.
 
 ## Tests
@@ -23,16 +23,24 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
 1. Start the [Ground Station](../Ground-Station/README.md) in QEMU by navigating to `Ground-Station/` and performing the following:
    ```sh
    docker compose run --remove-orphans -P ground_station
-   make RECREATE_USB_IMG=1 CONFIG=qemu.mk qemu
    ```
-2. In another terminal (outside the Docker container from Step 1), install the Python dependency and run the suite from this folder:
 
    ```sh
-   python3 -m pip install -r requirements.txt
-   python3 run_suite.py --qemu
+   make RECREATE_USB_IMG=1 CONFIG=qemu.mk qemu
+   ```
+2. In another terminal (outside the Docker container from Step 1), create a virtual environment, install the Python dependency, and run the suite from this folder:
+
+   ```sh
+   python3 -m venv .venv && \
+   source .venv/bin/activate && \
+   python -m pip install -r requirements.txt
    ```
 
-3. Follow the prompts as the test suite script proceeds through tests 1-6.
+   ```sh
+   python run_suite.py --qemu
+   ```
+
+3. **Follow the prompts** as the test suite script proceeds through tests 1-6.
 
 ## Running the Test Suite on the Raspberry Pi 4B Ground Station
 

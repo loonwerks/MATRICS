@@ -5,3 +5,4 @@ usb.img
 *.csv
 *.pyc
 *responses.json
+Test-Suite/.venv/
