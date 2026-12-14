@@ -19,7 +19,7 @@ from progress import show_progress
 
 USB_IMG = (
     Path(__file__).resolve().parent.parent
-    / "withAGREEAndGumbo/hamr/microkit_mcs/components"
+    / "Ground-Station/components"
     / "cpuSw_dataManager_dataStorage_dataStorage/board/qemu_virt_aarch64/usb.img"
 )
 # Layout of one stored EncryptedLogMessage_Impl:
