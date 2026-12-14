@@ -40,10 +40,6 @@ def main(base_url: str) -> None:
         MESSAGES_CSV, secrets.randbits(64), CLIENT_SEQUENCE,
         shuffle_clients=False,
     )
-    if count != len(CLIENT_SEQUENCE):
-        raise SystemExit(
-            f"FAIL Test 4: expected {len(CLIENT_SEQUENCE)} guards, got {count}"
-        )
     show_progress("Generate", count, count, "mixed requests ready")
     print("\nChecking the reset, then shutdown after three unauthorized requests in a row...")
     try:

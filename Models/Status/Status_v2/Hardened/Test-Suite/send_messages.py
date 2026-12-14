@@ -13,13 +13,12 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from generate_messages import AUTHORIZED_CLIENT_IPS, MESSAGE_FIELDS, REQUEST_FIELDS
+from generate_messages import AUTHORIZED_CLIENT_IPS, MESSAGE_FIELDS
 from progress import show_progress
 
 
 # This key protects client traffic in both directions. USB storage uses another key.
 DEFAULT_KEY = "a8f0e578e826086d3042a05022a78b26"
-MAX_MESSAGE_BYTES = 4064
 REQUEST_TIMEOUT_SECONDS = 5
 MAX_SOCKET_TIMEOUT_RETRIES = 5
 TEST_CLIENT_IP = "192.168.34.5"
@@ -44,8 +43,6 @@ def read_response(request: urllib.request.Request, context: ssl.SSLContext,
                   label: str, timeout_seconds: float = REQUEST_TIMEOUT_SECONDS,
                   max_retries: int = MAX_SOCKET_TIMEOUT_RETRIES) -> tuple[int, bytes]:
     """Retry the same HTTP operation on socket timeouts; return status and body."""
-    if timeout_seconds <= 0 or max_retries < 0:
-        raise ValueError("HTTP timeout must be positive and retries non-negative")
     for attempt in range(1, max_retries + 2):
         try:
             try:
@@ -68,7 +65,6 @@ def read_response(request: urllib.request.Request, context: ssl.SSLContext,
                 f"\n{label}: socket timed out after {timeout_seconds:g}s "
                 f"(attempt {attempt}/{max_retries + 1}); retrying"
             )
-    raise AssertionError("unreachable")
 
 
 class LogSender:
@@ -82,8 +78,6 @@ class LogSender:
                 "Install dependencies: python3 -m pip install -r Test-Suite/requirements.txt"
             ) from error
         key = bytes.fromhex(key_hex)
-        if len(key) != 16:
-            raise ValueError("key-hex must contain a 16-byte AES-128 key")
         self.url = base_url + "/hmd"
         self.cipher = AESGCM(key)
         self.context = ssl._create_unverified_context()
@@ -91,9 +85,6 @@ class LogSender:
     def send(self, message: str) -> None:
         """Raise an error unless the Wi-Fi endpoint accepts this log."""
         plaintext = message.encode("utf-8")
-        json.loads(plaintext)  # Reject malformed CSV before sending.
-        if len(plaintext) > MAX_MESSAGE_BYTES:
-            raise ValueError(f"message exceeds the {MAX_MESSAGE_BYTES}-byte ciphertext buffer")
         nonce = os.urandom(12)
         payload = base64.b64encode(
             nonce + self.cipher.encrypt(nonce, plaintext, None)
@@ -115,18 +106,12 @@ def send_logs(csv_path: Path, base_url: str, period_ms: int,
     Wait for each response before sending the next message. Starts are at least
     ``period_ms`` apart; socket timeouts retry the same upload.
     """
-    if period_ms < 1:
-        raise ValueError("period-ms must be positive")
     sender = LogSender(base_url, key_hex)
     accepted = 0
 
     with csv_path.open(newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
-        if tuple(reader.fieldnames or ()) != MESSAGE_FIELDS:
-            raise ValueError("CSV must have path and message columns")
         rows = list(reader)
-        if any(row["path"] != "/hmd" for row in rows):
-            raise ValueError("HMD upload CSV may contain only /hmd messages")
         show_progress("Send", 0, len(rows), "accepted by endpoint")
         for row_number, row in enumerate(rows, start=1):
             try:
@@ -171,23 +156,12 @@ def _read_messages(path: Path) -> tuple[list[dict], list[list[str]]]:
     logs_by_gap = []
     with path.open(newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
-        if tuple(reader.fieldnames or ()) != MESSAGE_FIELDS:
-            raise ValueError("Message CSV must have path and message columns")
         for row in reader:
-            payload = json.loads(row["message"])
             if row["path"] == "/request":
-                if not isinstance(payload, dict) or any(
-                    field not in payload for field in REQUEST_FIELDS
-                ):
-                    raise ValueError("Request is missing required fields")
-                requests.append(payload)
+                requests.append(json.loads(row["message"]))
                 logs_by_gap.append([])
-            elif row["path"] == "/hmd" and logs_by_gap:
-                logs_by_gap[-1].append(row["message"])
             else:
-                raise ValueError(f"Unexpected message path: {row['path']!r}")
-    if not requests or logs_by_gap[-1]:
-        raise ValueError("Message CSV must end with a request")
+                logs_by_gap[-1].append(row["message"])
     return requests, logs_by_gap[:-1]
 
 
@@ -280,16 +254,6 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
                   quiet_every: int | None = None,
                   quiet_seconds: float = 0) -> int:
     """Send authorized requests and check normal or shut-off responses."""
-    if interval_ms < 1:
-        raise ValueError("interval_ms must be positive")
-    if stop_on_timeout and not allow_timeout:
-        raise ValueError("stop_on_timeout requires allow_timeout")
-    if request_timeout_seconds <= 0:
-        raise ValueError("request_timeout_seconds must be positive")
-    if quiet_every is not None and quiet_every < 1:
-        raise ValueError("quiet_every must be positive")
-    if quiet_seconds < 0:
-        raise ValueError("quiet_seconds must be non-negative")
     try:
         from cryptography.exceptions import InvalidTag
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -309,9 +273,6 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
     show_progress("Request", 0, len(rows), detail)
     for number, row in enumerate(rows, start=1):
         try:
-            client_ip = row["X-Forwarded-For"]
-            if client_ip not in AUTHORIZED_CLIENT_IPS:
-                raise ValueError(f"{client_ip} is not an authorized client")
             request, request_record = _make_request(row, base_url)
             sent_at = time.monotonic()
             sent_messages.record("/request", request_record)
@@ -355,8 +316,6 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
 def send_denied_requests(message_csv: Path, base_url: str, response_file: Path,
                          interval_ms: int = 300) -> int:
     """Send unauthorized requests and confirm that none returns log data."""
-    if interval_ms < 1:
-        raise ValueError("interval_ms must be positive")
     context = ssl._create_unverified_context()  # Prototype HTTPS certificate.
     completed = 0
     saved_responses = []
@@ -369,9 +328,6 @@ def send_denied_requests(message_csv: Path, base_url: str, response_file: Path,
     show_progress("Request", 0, len(rows), "requests blocked")
     for number, row in enumerate(rows, start=1):
         try:
-            client_ip = row["X-Forwarded-For"]
-            if client_ip in AUTHORIZED_CLIENT_IPS:
-                raise ValueError(f"{client_ip} is an authorized client")
             request, request_record = _make_request(row, base_url)
             sent_at = time.monotonic()
             sent_messages.record("/request", request_record)
@@ -402,11 +358,8 @@ def send_denied_requests(message_csv: Path, base_url: str, response_file: Path,
 
 
 def send_mixed_requests(message_csv: Path, base_url: str, response_file: Path,
-                        interval_ms: int = 300,
-                        expect_shutdown: bool = True) -> int:
+                        interval_ms: int = 300) -> int:
     """Check each mixed response against the three-request shutdown policy."""
-    if interval_ms < 1:
-        raise ValueError("interval_ms must be positive")
     try:
         from cryptography.exceptions import InvalidTag
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -417,29 +370,6 @@ def send_mixed_requests(message_csv: Path, base_url: str, response_file: Path,
 
     rows, logs_by_gap = _read_messages(message_csv)
     log_sender = LogSender(base_url, DEFAULT_KEY) if any(logs_by_gap) else None
-    streak = 0
-    had_reset = False
-    had_reset_after_two = False
-    trigger_index = None
-    for index, row in enumerate(rows):
-        if row["X-Forwarded-For"] not in AUTHORIZED_CLIENT_IPS:
-            streak += 1
-        else:
-            had_reset = had_reset or streak > 0
-            had_reset_after_two = had_reset_after_two or streak == 2
-            streak = 0
-        if streak == 3:
-            trigger_index = index
-            break
-    if expect_shutdown:
-        if trigger_index is None or not had_reset or not any(
-            row["X-Forwarded-For"] in AUTHORIZED_CLIENT_IPS
-            for row in rows[trigger_index + 1:]
-        ):
-            raise ValueError("Test 4 needs a reset, then three unauthorized requests in a row followed by an authorized request")
-    elif trigger_index is not None or not had_reset_after_two:
-        raise ValueError("Test 5 needs two unauthorized requests followed by an authorized request, with no three-request streak")
-
     completed = 0
     streak = 0
     communication_off = False

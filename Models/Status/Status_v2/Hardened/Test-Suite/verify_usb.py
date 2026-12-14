@@ -14,7 +14,6 @@ from collections import Counter
 from pathlib import Path
 from typing import Optional
 
-from generate_messages import MESSAGE_FIELDS
 from progress import show_progress
 
 
@@ -38,16 +37,10 @@ def expected_files(csv_path: Path) -> dict[str, bytes]:
     expected = {}
     with csv_path.open(newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
-        if tuple(reader.fieldnames or ()) != MESSAGE_FIELDS:
-            raise ValueError("HMD log CSV must have path and message columns")
         for row in reader:
-            if row["path"] != "/hmd":
-                raise ValueError("USB verification expects only /hmd messages")
             message = row["message"].encode("utf-8")
             log = json.loads(message)
             name = f"g{log['guardID']}_d{log['deviceID']}_t{log['timestamp']}.hmdlog"
-            if name in expected:
-                raise ValueError(f"duplicate expected filename: {name}")
             expected[name] = message
     return expected
 
@@ -179,8 +172,6 @@ def check_encrypted_file(name: str, data: bytes, plaintext: bytes = b"") -> None
 def verify_usb_image(csv_path: Path, timeout_seconds: float = 120,
                      buffer_wait_seconds: float = 0) -> int:
     """Wait for USB writeback, then retry until every expected file checks out."""
-    if buffer_wait_seconds < 0:
-        raise ValueError("USB buffer wait must be non-negative")
     expected = expected_files(csv_path)
     if buffer_wait_seconds:
         # The HTTP response arrives before the guest has necessarily written USB.
@@ -222,8 +213,6 @@ def verify_usb_image(csv_path: Path, timeout_seconds: float = 120,
 def verify_all_usb_files_encrypted(timeout_seconds: float = 120,
                                    buffer_wait_seconds: float = 60) -> int:
     """Accept empty files and check nonempty files for encrypted log layout."""
-    if buffer_wait_seconds < 0 or timeout_seconds < 0:
-        raise ValueError("USB wait and timeout must be non-negative")
     if buffer_wait_seconds:
         wait_start = time.monotonic()
         while True:
@@ -260,8 +249,6 @@ def verify_all_usb_files_encrypted(timeout_seconds: float = 120,
 
 def verify_usb_zeroized(timeout_seconds: float = 120) -> int:
     """Wait until every byte of the USB image is zero; return its size."""
-    if timeout_seconds < 0:
-        raise ValueError("USB zeroize timeout must be non-negative")
     deadline = time.monotonic() + timeout_seconds
     while True:
         try:

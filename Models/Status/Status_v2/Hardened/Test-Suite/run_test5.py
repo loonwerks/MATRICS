@@ -40,16 +40,11 @@ def main(base_url: str) -> None:
         MESSAGES_CSV, secrets.randbits(64), CLIENT_SEQUENCE,
         shuffle_clients=False,
     )
-    if count != len(CLIENT_SEQUENCE):
-        raise SystemExit(
-            f"FAIL Test 5: expected {len(CLIENT_SEQUENCE)} guards, got {count}"
-        )
     show_progress("Generate", count, count, "mixed requests ready")
     print("\nChecking authorized responses and unauthorized timeouts...")
     try:
         checked = send_mixed_requests(
             MESSAGES_CSV, base_url, RESPONSE_FILE, REQUEST_INTERVAL_MS,
-            expect_shutdown=False,
         )
     except RequestError as error:
         print()

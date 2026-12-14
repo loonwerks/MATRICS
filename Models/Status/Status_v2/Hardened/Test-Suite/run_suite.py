@@ -22,7 +22,7 @@ def ground_station_ready(base_url: str) -> bool:
     print("Waiting for the ground station to be ready to receive messages", flush=True)
     deadline = time.monotonic() + HELLO_WAIT_SECONDS
     context = ssl._create_unverified_context()
-    last_error = "no response"
+    last_error = "No Response"
     while True:
         try:
             with urllib.request.urlopen(
