@@ -43,6 +43,7 @@ crate-type = ["staticlib"]
 
 [features]
 sel4 = ["dep:sel4", "dep:sel4-logging" ]
+data_analysis_malware = []
 
 [package.metadata.verus]
 verify = true

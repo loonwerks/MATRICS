@@ -27,6 +27,9 @@ mod bridge;
 mod component;
 mod logging;
 
+#[cfg(feature = "data_analysis_malware")]
+mod malware;
+
 #[cfg(test)]
 mod test;
 
@@ -60,6 +63,9 @@ pub extern "C-unwind" fn cpuSw_dataAnalysis_dataAnalysis_initialize() {
 pub extern "C-unwind" fn cpuSw_dataAnalysis_dataAnalysis_timeTriggered() {
   unsafe {
     if let Some(_app) = app.as_mut() {
+      #[cfg(feature = "data_analysis_malware")]
+      malware::on_dispatch(&mut compute_api);
+
       _app.timeTriggered(&mut compute_api);
     } else {
       panic!("Unexpected: app is None");

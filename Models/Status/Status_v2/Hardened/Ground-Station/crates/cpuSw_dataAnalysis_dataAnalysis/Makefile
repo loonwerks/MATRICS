@@ -19,6 +19,11 @@ CARGO_FLAGS = -Z build-std=core,alloc,compiler_builtins \
               -Z build-std-features=compiler-builtins-mem \
               --target aarch64-unknown-none
 
+CARGO_FEATURES := sel4
+ifeq ($(DATA_ANALYSIS_MALWARE),1)
+CARGO_FEATURES := sel4,data_analysis_malware
+endif
+
 # Extra arguments forwarded to Verus (placed after `--`), for every
 # cargo-verus target below. These apply to dependency crates too -- notably
 # vstd, which is verified from source on a clean build, so its proofs must
@@ -44,16 +49,16 @@ all: build-verus-release
 #       holds the Verus-irrelevant options, so it must come last.
 
 build-verus-release: $(R2U2_BUILD_DEPS)
-	$(BUILD_ENV_VARS) cargo-verus build --features sel4 --release $(CARGO_FLAGS) -- $(SMT_OPTS)
+	$(BUILD_ENV_VARS) cargo-verus build --features $(CARGO_FEATURES) --release $(CARGO_FLAGS) -- $(SMT_OPTS)
 
 build-verus: $(R2U2_BUILD_DEPS)
-	$(BUILD_ENV_VARS) cargo-verus build --features sel4 $(CARGO_FLAGS) -- $(SMT_OPTS)
+	$(BUILD_ENV_VARS) cargo-verus build --features $(CARGO_FEATURES) $(CARGO_FLAGS) -- $(SMT_OPTS)
 
 build-release: $(R2U2_BUILD_DEPS)
-	$(BUILD_ENV_VARS) cargo build --features sel4 $(CARGO_FLAGS) --release
+	$(BUILD_ENV_VARS) cargo build --features $(CARGO_FEATURES) $(CARGO_FLAGS) --release
 
 build: $(R2U2_BUILD_DEPS)
-	$(BUILD_ENV_VARS) cargo build --features sel4 $(CARGO_FLAGS)
+	$(BUILD_ENV_VARS) cargo build --features $(CARGO_FEATURES) $(CARGO_FLAGS)
 
 verus: $(R2U2_BUILD_DEPS)
 	$(ENV_VARS) cargo-verus verify $(CARGO_FLAGS) -- $(SMT_OPTS)
