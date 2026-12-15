@@ -213,10 +213,10 @@ package GroundStation {
                             true else
                             (HasEvent(response_log_in) implies In(since_result)));
 
-                guarantee since_result_variable "G: since_result is equivalent to (not response_log_in event) Since (request_log event)":
+                guarantee since_result_variable "G: since_result is equivalent to (not response_log_in event) Since (request_log event and not response_log_in event)":
                     since_result == GUMBO_PLTL::GUMBO__Library::AGREE_Since(
                         not HasEvent(response_log_in),
-                        HasEvent(request_log),
+                        HasEvent(request_log) & not HasEvent(response_log_in),
                         In(since_result));
 
                 guarantee historically_no_alert_cmd_variable "G: historically_no_alert_cmd is true if and only if no alert has been sent.":
@@ -272,10 +272,10 @@ package GroundStation {
                         HasEvent(analysis_report_in),
                         In(counter));
 
-                guarantee since_result_variable "G: Internal variable since_result is equivalent to (not analysis_report_in event) Since (analysis_request event)":
+                guarantee since_result_variable "G: Internal variable since_result is equivalent to (not analysis_report_in event) Since (analysis_request event and not analysis_report_in event)":
                     since_result == GUMBO_PLTL::GUMBO__Library::AGREE_Since(
                         not HasEvent(analysis_report_in),
-                        HasEvent(analysis_request),
+                        HasEvent(analysis_request) & not HasEvent(analysis_report_in),
                         In(since_result));
 
                 guarantee valid1 "G: is_valid1 set correctly":

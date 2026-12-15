@@ -334,7 +334,7 @@ public
 			eq is_valid1: bool = 
 				if event(analysis_request) and event(analysis_report_in)
 				then true
-				else event(analysis_report_in) => Yesterday(Since(not(event(analysis_report_in)), event(analysis_request)));
+				else event(analysis_report_in) => Yesterday(Since(not(event(analysis_report_in)), event(analysis_request) and not event(analysis_report_in)));
 			eq is_invalid2: bool = Counter(event(analysis_request), event(analysis_report_in)) >= threshold;
 								 
 			guarantee Alert "G: Send an alert if a report is received without a valid request or if three or more requests are received without a report." :
@@ -373,9 +373,9 @@ public
 							HasEvent(analysis_report_in), In(counter));
 			monitor
 				guarantee Valid_Response_Request_Behavior "G: A report is not received without a valid request and no more than three requests are received without a report (only looks back 365 days)" :
-					(HasEvent(analysis_report_in) ->: (HasEvent(analysis_request) or (!HasEvent(analysis_report_in) Since[1, 126144000] HasEvent(analysis_request)))) and (counter < s32"3");
+					(HasEvent(analysis_report_in) ->: (HasEvent(analysis_request) or (!HasEvent(analysis_report_in) Since[1, 126144000] (HasEvent(analysis_request) and !HasEvent(analysis_report_in))))) and (counter < s32"3");
 				guarantee Valid_And_Trusted_Report "G: A valid request has been made (only looks back 365 days)" :
-					HasEvent(analysis_report_in) and (HasEvent(analysis_request) or (!HasEvent(analysis_report_in) Since[1, 126144000] HasEvent(analysis_request))) and (counter < s32"3");
+					HasEvent(analysis_report_in) and (HasEvent(analysis_request) or (!HasEvent(analysis_report_in) Since[1, 126144000] (HasEvent(analysis_request) and !HasEvent(analysis_report_in)))) and (counter < s32"3");
 					 
 				alert Valid_Response_Request_Behavior on alert_out;
 		**};
