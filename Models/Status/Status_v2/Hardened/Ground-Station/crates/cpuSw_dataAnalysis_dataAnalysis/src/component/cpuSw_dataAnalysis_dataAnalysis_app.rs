@@ -8,13 +8,15 @@ verus! {
 
   pub struct cpuSw_dataAnalysis_dataAnalysis {
     // PLACEHOLDER MARKER STATE VARS
+    pub num_requests: i64,
   }
 
   impl cpuSw_dataAnalysis_dataAnalysis {
     pub fn new() -> Self
     {
       Self {
-        // PLACEHOLDER MARKER STATE VAR INIT
+          // PLACEHOLDER MARKER STATE VAR INIT
+          num_requests: 0,
       }
     }
 
@@ -24,6 +26,9 @@ verus! {
       ensures
         // PLACEHOLDER MARKER INITIALIZATION ENSURES
     {
+          if cfg!(feature = "data_analysis_bug") {
+               self.num_requests = 0;
+          }
     }
 
     pub fn timeTriggered<API: cpuSw_dataAnalysis_dataAnalysis_Full_Api> (
@@ -47,11 +52,15 @@ verus! {
                0 <= i < old(api).response_log.unwrap().payload.validLogCount as int ==>
                     #[trigger] old(api).response_log.unwrap().payload.logs[i].targetCount
                          <= Common::Common_TargetObservationArray_Impl_DIM_0 as u32,
+        old(self).num_requests < i64::MAX,
       ensures
         // PLACEHOLDER MARKER TIME TRIGGERED ENSURES
     {
           if let Some(request) = api.get_analysis_request() { // Send Request to dataManager and logMonitor
                api.put_request_log(request);
+               if cfg!(feature = "data_analysis_bug") {
+                    self.num_requests += 1;
+               }
           }
 
           if let Some(response) = api.get_response_log() { // Analyze and send report to encryptor
@@ -201,7 +210,10 @@ verus! {
                }
                api.put_analysis_report(report);
           } else if cfg!(feature = "data_analysis_bug"){
-               log_info("We have a bug! We have a bug! We have a bug!");
+               if (self.num_requests % 10) == 0 && self.num_requests > 0{
+                    // After 10 requests, provide an empty response to ensure that the ground station is receiving some response
+                    api.put_analysis_report(Common::AnalysisResponse_Impl::default());
+               }
           }
     }
 

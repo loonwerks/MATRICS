@@ -1,3 +1,3 @@
-# Application build configuration with malware on dataAnalysis: make CONFIG=qemu-dataAnalysis-change.mk qemu
+# Application build configuration with the dataAnalysis bug: make CONFIG=qemu-dataAnalysis-bug.mk qemu
 include qemu.mk
 export DATA_ANALYSIS_BUG := 1

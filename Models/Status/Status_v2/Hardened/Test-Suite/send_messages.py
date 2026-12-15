@@ -240,7 +240,7 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
     log_sender = LogSender(base_url) if any(logs for _, logs in request_groups) else None
 
     save_responses(response_file, saved_responses)
-    detail = "responses or timeouts checked" if allow_timeout else "responses decrypted"
+    detail = "responses checked" if allow_timeout else "responses decrypted"
     show_progress("Request", 0, request_count, detail)
     for number, (row, logs) in enumerate(request_groups, start=1):
         try:
