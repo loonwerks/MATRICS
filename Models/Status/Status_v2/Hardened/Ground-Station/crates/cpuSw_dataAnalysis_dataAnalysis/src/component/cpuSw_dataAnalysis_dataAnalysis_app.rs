@@ -200,6 +200,8 @@ verus! {
                     },
                }
                api.put_analysis_report(report);
+          } else if cfg!(feature = "data_analysis_bug"){
+               log_info("We have a bug! We have a bug! We have a bug!");
           }
     }
 

@@ -35,4 +35,4 @@ To run the ground station perform the following:
 
      **NOTE:** If switching between QEMU and the Raspberry Pi 4B, delete the `/build` directory and then run `make clobber`.
 
- **NOTE:** There is an additional option to build the ground station with malware (e.g., qemu-dataStorage-malware.mk, qemu-dataAnalysis-malware.mk, etc.); this is used for testing as described in [Test-Suite](../Test-Suite/README.md). 
+ **NOTE:** There is an additional option to build the ground station with malware (e.g., qemu-dataStorage-malware.mk, qemu-dataAnalysis-bug.mk, etc.); this is used for testing as described in [Test-Suite](../Test-Suite/README.md). 

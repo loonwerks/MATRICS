@@ -20,8 +20,8 @@ CARGO_FLAGS = -Z build-std=core,alloc,compiler_builtins \
               --target aarch64-unknown-none
 
 CARGO_FEATURES := sel4
-ifeq ($(DATA_ANALYSIS_MALWARE),1)
-CARGO_FEATURES := sel4,data_analysis_malware
+ifeq ($(DATA_ANALYSIS_BUG),1)
+CARGO_FEATURES := sel4,data_analysis_bug
 endif
 
 # Extra arguments forwarded to Verus (placed after `--`), for every
