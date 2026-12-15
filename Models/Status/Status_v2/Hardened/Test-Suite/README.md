@@ -16,7 +16,8 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
 | Test 3 | Send only unauthorized requests (while HMD logs continue to arrive). | Each request times out without returning any log data. |
 | Test 4 | Send authorized and unauthorized requests, including three unauthorized requests in a row (while HMD logs continue to arrive). | Initially, valid encrypted responses, but after three unauthorized requests, all later requests time out. |
 | Test 5 | Send authorized and unauthorized requests with no more than two unauthorized requests in a row (while HMD logs continue to arrive). | Authorized requests still receive encrypted responses, while unauthorized requests time out. |
-| Test 6 | Equivalent to Test 2, but with malware present in the dataStorage VM that tries to serve an unsolicited response. | The Ground Station stops responding and the on-disk storage (i.e., the USB image) is zeroized. |
+| Test 6 | Equivalent to Test 2, but with a bug present in the dataAnalysis component that tries to serve an unsolicited response. | The Ground Station stops responding. |
+| Test 7 | Equivalent to Test 2, but with malware present in the dataStorage VM that tries to serve an unsolicited response. | The Ground Station stops responding and the on-disk storage (i.e., the USB image) is zeroized. |
 
 ## Running the Test Suite on the QEMU Ground Station
 
@@ -40,7 +41,7 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
    python run_suite.py --qemu
    ```
 
-3. **Follow the prompts** as the test suite script proceeds through tests 1-6.
+3. **Follow the prompts** as the test suite script proceeds through tests 1-7.
 
 ## Running the Test Suite on the Raspberry Pi 4B Ground Station
 
@@ -50,13 +51,14 @@ To-Do
 
 | File | Contents |
 | --- | --- |
-| `run_suite.py` | Runs Tests 1–6 and prints the final PASS/FAIL summary. |
+| `run_suite.py` | Runs Tests 1–7 and prints the final PASS/FAIL summary. |
 | `run_test1.py` | Checks HMD log uploads and encrypted USB storage. |
 | `run_test2.py` | Checks encrypted responses to authorized requests. |
 | `run_test3.py` | Checks timeouts for unauthorized requests. |
 | `run_test4.py` | Checks shutdown after three consecutive unauthorized requests. |
 | `run_test5.py` | Checks that shorter unauthorized streaks allow authorized responses. |
-| `run_test6.py` | Checks shutdown and USB zeroization after an unsolicited storage response. |
+| `run_test6.py` | Checks shutdown after an unsolicited analysis response. |
+| `run_test7.py` | Checks shutdown and USB zeroization after an unsolicited storage response. |
 | `generate_messages.py` | Creates the HMD logs and ordered request/upload inputs. |
 | `send_messages.py` | Sends inputs and records and checks HTTP responses. |
 | `verify_usb.py` | Checks encrypted USB contents and zeroization. |

@@ -14,7 +14,7 @@ from verify_usb import verify_all_usb_files_encrypted
 
 TEST_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TEST_DIR.parent
-TEST_NUMBERS = (1, 2, 3, 4, 5, 6)
+TEST_NUMBERS = (1, 2, 3, 4, 5, 6, 7)
 HELLO_WAIT_SECONDS = 180
 
 def ground_station_ready(base_url: str) -> bool:
@@ -71,7 +71,19 @@ if __name__ == "__main__":
                sys.exit(2)
           for number in TEST_NUMBERS:
                if number == 6:
-                    # Check the normal build before Test 6 intentionally wipes the USB.
+                    try:
+                         input(
+                              "\nIn the QEMU terminal, press Ctrl+A, then X to exit QEMU.\n"
+                              "Restart the ground station with: make CONFIG=qemu-dataAnalysis-bug.mk qemu\n"
+                              "Then press Enter here to continue: "
+                         )
+                    except EOFError:
+                         print("\nStopped: bug build confirmation requires interactive input.", file=sys.stderr)
+                         sys.exit(2)
+                    if not ground_station_ready(base_url):
+                         sys.exit(2)
+               elif number == 7:
+                    # Check the normal build before Test 7 intentionally wipes the USB.
                     print("\n=== Checking all USB files for encrypted content ===", flush=True)
                     try:
                          checked_files = verify_all_usb_files_encrypted()
