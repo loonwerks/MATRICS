@@ -58,6 +58,7 @@ def main():
                                    if usb_path.is_mount():
                                         with open(usb_path/filename, "wb") as file:
                                              file.write(log)
+                                             print("Wrote HMD log to USB storage")
                               except Exception as e:
                                    print(f"Exception {e} occurred")
                          ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x00 # set to NOP
@@ -79,13 +80,13 @@ def main():
                                              payload = (usb_path / file).read_bytes()
                                              if len(payload) != 4096:
                                                   raise ValueError(f"{file}: expected 4096 bytes, got {len(payload)}")
-
                                              start = 0x300 + i * 0x1008
                                              if start + 4096 > len(mm):
                                                   raise ValueError("Shared buffer is too small")
                                              mm[start:start + 4096] = payload
                                         data = file_names.encode("utf-8")
                                         mm[0x08:0x08 + len(data)] = data
+                                        print("Read HMD logs from USB storage")
                                         ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x03 # set read complete byte
                                    else:
                                         ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x04 # set read failure byte

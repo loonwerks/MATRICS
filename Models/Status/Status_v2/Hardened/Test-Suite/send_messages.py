@@ -20,7 +20,7 @@ from progress import show_progress
 KEY = "a8f0e578e826086d3042a05022a78b26"
 SEND_INTERVAL_MS = 300
 REQUEST_TIMEOUT_SECONDS = 5
-SOCKET_TIMEOUT_RETRIES = 5
+SOCKET_TIMEOUT_RETRIES = 3
 TEST_CLIENT_IP = "192.168.34.5"
 
 
@@ -37,19 +37,19 @@ class SendError(Exception):
         self.accepted = accepted
 
 
-def read_response(request: urllib.request.Request, context: ssl.SSLContext,
-                  label: str) -> tuple[int, bytes]:
-    """Retry the same HTTP operation on socket timeouts; return status and body."""
+def read_response(request: urllib.request.Request,
+                  context: ssl.SSLContext) -> tuple[int, bytes]:
+    """Retry socket timeouts and JSON failure responses up to three times."""
     for attempt in range(1, SOCKET_TIMEOUT_RETRIES + 2):
         try:
             try:
                 with urllib.request.urlopen(
                     request, timeout=REQUEST_TIMEOUT_SECONDS, context=context
                 ) as response:
-                    return response.status, response.read()
+                    status, body = response.status, response.read()
             except urllib.error.HTTPError as error:
                 try:
-                    return error.code, error.read()
+                    status, body = error.code, error.read()
                 finally:
                     error.close()
         except (TimeoutError, urllib.error.URLError) as error:
@@ -58,10 +58,16 @@ def read_response(request: urllib.request.Request, context: ssl.SSLContext,
             )
             if not is_timeout or attempt > SOCKET_TIMEOUT_RETRIES:
                 raise
-            print(
-                f"\n{label}: socket timed out after {REQUEST_TIMEOUT_SECONDS:g}s "
-                f"(attempt {attempt}/{SOCKET_TIMEOUT_RETRIES + 1}); retrying"
-            )
+            continue
+        try:
+            reply = json.loads(body)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return status, body
+        if (isinstance(reply, dict) and reply.get("status") == "failure"
+                and attempt <= SOCKET_TIMEOUT_RETRIES):
+            time.sleep(SEND_INTERVAL_MS / 1000)
+            continue
+        return status, body
 
 
 class LogSender:
@@ -89,7 +95,7 @@ class LogSender:
             self.url, data=payload, method="POST",
             headers={"Content-Type": "text/plain", "X-Forwarded-For": TEST_CLIENT_IP},
         )
-        status, body = read_response(request, self.context, "HMD upload")
+        status, body = read_response(request, self.context)
         reply = json.loads(body)
         if status != 200 or reply.get("status") != "success":
             raise ValueError(f"server replied HTTP {status}: {reply}")
@@ -99,7 +105,8 @@ def send_logs(csv_path: Path, base_url: str) -> int:
     """Send each CSV row and return the number accepted by HTTP.
 
     Wait for each response before sending the next message. Starts are at least
-    ``SEND_INTERVAL_MS`` apart; socket timeouts retry the same upload.
+    ``SEND_INTERVAL_MS`` apart; socket timeouts and JSON failure responses
+    retry the same upload.
     """
     sender = LogSender(base_url)
     accepted = 0
@@ -246,7 +253,7 @@ def send_requests(message_csv: Path, base_url: str, response_file: Path,
         try:
             request, request_record = make_request(row, base_url)
             sent_at = time.monotonic()
-            status, body = read_response(request, context, f"Request {number}")
+            status, body = read_response(request, context)
 
             if allow_timeout and status == 504:
                 result = decode_timeout(status, body)
@@ -295,7 +302,7 @@ def send_denied_requests(message_csv: Path, base_url: str,
         try:
             request, request_record = make_request(row, base_url)
             sent_at = time.monotonic()
-            status, body = read_response(request, context, f"Request {number}")
+            status, body = read_response(request, context)
 
             # The firewall drops these requests. The ground station returns
             # HTTP 504 with this JSON body after waiting for a reply.
@@ -351,7 +358,7 @@ def send_mixed_requests(message_csv: Path, base_url: str,
             expect_timeout = unauthorized or communication_off
             request, request_record = make_request(row, base_url)
             sent_at = time.monotonic()
-            status, body = read_response(request, context, f"Request {number}")
+            status, body = read_response(request, context)
 
             if status == 200 and not expect_timeout:
                 result = decrypt_response(status, body, cipher)

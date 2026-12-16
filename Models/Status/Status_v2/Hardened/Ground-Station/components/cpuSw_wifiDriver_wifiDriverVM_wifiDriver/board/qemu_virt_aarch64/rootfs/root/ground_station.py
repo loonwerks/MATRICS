@@ -170,6 +170,7 @@ def request_hmd_data():
           while time.monotonic() < deadline:
                (data, status) = read_tx_buffer(request.access_route[0])
                if status == Status.SUCCESS:
+                    print("Sending requested response to user")
                     return data, 200
                elif status == Status.FAILURE:
                     return {"status": "failure"}, 500

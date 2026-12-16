@@ -48,6 +48,7 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
    ```sh
    python run_suite.py --qemu
    ```
+  ** NOTE:** The suite automatically waits for the Ground Station to be up and running.
 
 3. **Follow the prompts** as the test suite script proceeds through tests 1-7.
 
@@ -72,3 +73,9 @@ To-Do
 | `verify_usb.py` | Checks encrypted USB contents and zeroization. |
 | `progress.py` | Displays progress while tests run. |
 | `requirements.txt` | Python dependency for the suite. |
+
+## Generated files
+
+Each test writes a CSV file in `Test-Suite/` with the messages it plans to send. `test1_hmd_logs.csv` contains HMD uploads; `test2_hmds_logs_and_requests.csv` through `test7_hmds_logs_and_requests.csv` contain analysis requests interleaved with HMD uploads. Each row has a `path` and a JSON `message`.
+
+Tests 2–7 also write `test2_analysis_responses.json` through `test7_analysis_responses.json`. These files record completed requests and their responses as the test runs, so they may contain partial results if a test stops early. The generated CSV and response JSON files are replaced on the next run of that test.
