@@ -19,6 +19,10 @@ To run the ground station perform the following:
 
           docker compose run --remove-orphans -P ground_station
 
+   **Note:** On Ubuntu, use the following to avoid permission errors with the mounted project directory:
+
+          docker compose run --remove-orphans -u "1001:$(id -g)" -P ground_station
+
 2. There are two build targets for the ground station: QEMU and the Raspberry Pi 4B.
 
      a. To verify the ground station with Verus and run the QEMU instance perform the following command within the Docker container:
