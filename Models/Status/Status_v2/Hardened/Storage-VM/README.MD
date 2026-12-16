@@ -176,9 +176,11 @@ We must create and compress an initial root file system.
 
      **NOTE:** You will have to navigate to the `Filesystem images` menu and select `cpio the root filesystem (for use as an initial RAM filesystem)` and `Compression method` -> `(gzip)`.
 
-     **NOTE:** You will have to naviate to the `Toolchain` >> `C Library` and select the `glibc` option.
+     **NOTE:** You will have to navigate to the `Toolchain` >> `C Library` and select the `glibc` option.
 
      **NOTE:** You will want to deselect `Kernel` >> `Linux Kernel` so Buildroot doesn't compile a linux kernel (because we already did that above).
+
+     **NOTE:** You will have to navigate to the `Target Packages` >> `Interpreter languages and scripting` and select the `python3` option.
 
      **NOTE:** To enable console, go to `System Configuration` >> `Run a getty (login prompt) after boot` and change to `(ttyS0) TTY port`.
 
