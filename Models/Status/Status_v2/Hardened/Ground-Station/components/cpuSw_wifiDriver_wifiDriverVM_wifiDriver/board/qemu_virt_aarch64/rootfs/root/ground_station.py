@@ -55,7 +55,6 @@ def read_tx_buffer(client):
                ptr = ctypes.addressof(ctypes.c_char.from_buffer(mm))
                flag =  ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value
                if flag != 0x0:
-
                     end_of_data = mm.find(b"\x00", 0x04)
                     if end_of_data != -1 and end_of_data < memory_size:
                          null_terminated_bytes = mm[0x04:end_of_data]
