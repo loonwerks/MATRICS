@@ -180,41 +180,6 @@ We must create and compress an initial root file system.
 
      **NOTE:** You will want to deselect `Kernel` >> `Linux Kernel` so Buildroot doesn't compile a linux kernel (because we already did that above).
 
-     <!-- **NOTE:** To connect to WiFi, select the following:
-     
-     - `System Configuration` >> `/dev managment` >> `Dynamic using devtempfs + eudev)`
-     - `Target Packages` >> `Networking Applications` >> `network-manager` >> `nmcli support`
-
-     **NOTE:** For nginx webserver, enable `Target Packages` >> `Networking applications` >> `nginx` and enable the following modules:
-
-     - `ngx_http_ssl_module`
-     - `ngx_http_proxy_module`
-
-     **NOTE:** For Flask Python Webserver, enable `Target Packages` >> `Interpreter languages and scripting` >> `python3` and enable the following modules:
-
-     - `python-flask`
-     - `python-flask-expects-json`
-     - `python-gunicorn`
-     - 
-     **NOTE:** For creating SSL certificates with OpenSSL, enable `Target Packages` >> `Libraries` >> `Crypto` and enable the following:
-
-     - `openssl binary`
-
-     **NOTE:** To enable WiFi, enable the following in `Target Packages`:
-     
-     - `Hardware Handling` >> `Firmware`
-       - `brcmfmac-sdio-firmware-rpi`
-       - `brcmfmac-sdio-firmware-rpi-wifi`
-     - `Networking Applications`
-       - `iw`
-       - `wireless-regdb`
-       - `wpa_supplicant`
-         - `Install wpa_cli binary`
-         - `Install wpa_passphrase binary`
-         - `Enable the Unix-socket control interface`
-
-     **NOTE:** To disable ethernet and enable WiFi on bootup, go to `System Configuration` >> `Network interface to configure through DHCP` and change text to `wlan0`. -->
-
      **NOTE:** To enable console, go to `System Configuration` >> `Run a getty (login prompt) after boot` and change to `(ttyS0) TTY port`.
 
      <u>Option 2:</u> Utilize already created .config:
