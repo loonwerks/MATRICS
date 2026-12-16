@@ -65,22 +65,17 @@ We must compile a linux kernel image from source for each platform.
 
      **NOTE:** Disable `Virtualization` to remove interrupt error.
 
-     <!-- **NOTE:** To ensure WiFi driver is built-in, enable the following in `Networking support`:
+     **NOTE:** To ensure USB device driver is built-in, enable the following in `Device Drivers`:
      
-     - `RF switch subsystem support`
-       - `GPIO RFKILL driver`
-     - `Wireless`
-       - `cfg80211 - wireless configuration API`
-       - `Generic IEEE 802.11 Networking Stack (mac80211)`
-  
-     and enable the following in `Device Drivers` >> `Network Device Support` >> `Wireless LAN`:
-
-     - `Broadcom 43xx wireless support (mac80211 stack)`
-       - `Broadcom 43xx SDIO device support`
-       - `Support for N-PHY (the main 802.11n series) devices`
-       - `Broadcom 43xx debugging`
-       - `Broadcom 43xx-legacy wireless support (mac80211 stack)`
-     - `Broadcom FullMAC WLAN driver` -->
+     - `PCI support`
+       - `PCI controller drivers`
+         - `Broadcom Brcmstb PCIe controller`
+     - `USB support`
+       - `PCI based USB host interface`
+       - `xHCI HCD (USB 3.0) support`
+       - `USB Mass Storage support`
+     - `SCSI device support`
+       - `SCSI disk support`
 
      <u>Option 2:</u> Utilize already created .config:
      
