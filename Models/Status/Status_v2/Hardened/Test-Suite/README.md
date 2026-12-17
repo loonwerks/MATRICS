@@ -23,7 +23,7 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
 
 1. Start the [Ground Station](../Ground-Station/README.md) in QEMU by navigating to `Ground-Station/` and performing the following:
 
-   a. Launch Docker container by running the following:
+   a. Launch Docker container by running the following command:
      ```sh
      docker compose run --remove-orphans -P ground_station
      ```
@@ -33,11 +33,11 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
      ```sh
      docker compose run --remove-orphans -u "1001:$(id -g)" -P ground_station
      ```
-   b. Run the Ground Station:
+   b. Run the Ground Station by running the following command:
      ```sh
      make RECREATE_USB_IMG=1 CONFIG=qemu.mk qemu
      ```
-2. In another terminal (outside the Docker container from Step 1), create a virtual environment, install the Python dependency, and run the suite inside this `Test-Suite/` directory:
+2. In another terminal (outside the Docker container from Step 1), create a virtual environment, install the Python dependency, and run the suite inside this `Test-Suite/` directory by running the following commands:
 
    ```sh
    python3 -m venv .venv && \
