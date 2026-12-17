@@ -14,7 +14,7 @@ class Status(Enum):
      FAILURE = 3
 
 def write_rx_buffer(msg):
-     memory_addr = 0x60000000
+     memory_addr = 0xA0000000
      memory_size = 0x1000
      status = Status.SUCCESS
      with open("/dev/mem", "r+b") as f:
@@ -59,7 +59,7 @@ def hello_world():
     body = request.get_data().decode('utf-8')
     result = {"headers": headers,
                "body": body}
-    memory_addr = 0x60000000
+    memory_addr = 0xA0000000
     memory_size = 0x1000
     with open("/dev/mem", "r+b") as f:
           mm = mmap.mmap(f.fileno(), memory_size, offset=memory_addr, flags = mmap.MAP_SHARED | mmap.MAP_POPULATE)

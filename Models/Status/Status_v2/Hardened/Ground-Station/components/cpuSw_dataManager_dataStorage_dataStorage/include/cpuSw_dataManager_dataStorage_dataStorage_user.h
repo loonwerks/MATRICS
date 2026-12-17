@@ -16,9 +16,9 @@
 #define GUEST_INIT_RAM_DISK_VADDR 0x87000000
 #elif defined(BOARD_rpi4b_4gb)
 #define GUEST_RAM_SIZE 0x40000000
-#define GUEST_RAM_START_VADDR 0x00000000
-#define GUEST_DTB_VADDR           0x5f000000
-#define GUEST_INIT_RAM_DISK_VADDR 0x5c000000
+#define GUEST_RAM_START_VADDR 0x60000000
+#define GUEST_DTB_VADDR           0x9f000000
+#define GUEST_INIT_RAM_DISK_VADDR 0x9c000000
 #else
 #error Need to define guest kernel image address and DTB address
 #endif

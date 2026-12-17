@@ -471,7 +471,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         Log_Buffer = 0x50_00B_000
     elif board.name == "rpi4b_4gb":
         WIFI_RAM = 0x2000_0000
-        STORAGE_RAM = 0x4000_0000  # To-Do
+        STORAGE_RAM = 0x6000_0000
         RAM_SIZE = 0x4000_0000
         GIC_VM = 0xFF84_2000  # CPU interface
         GIC_VMM = 0xFF84_6000  # vCPU interface
@@ -479,8 +479,9 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         Serial_IRQ = 125
         Internet = 0xFE30_0000
         Internet_IRQ = 158
-        RX_Buffer = 0x60_000_000
-        TX_Buffer = 0x60_002_000
+        RX_Buffer = 0xA000_0000
+        TX_Buffer = 0xA000_2000
+        Log_Buffer = 0xA000_B000
     else:
         assert False
 
@@ -539,6 +540,16 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
                 Map(region, address, perms="rw", cached=False))
 
     if board.name == "rpi4b_4gb":
+        storage_log_buffer = MemoryRegion(
+            sdf, storage_vmm_prefix + "Guest_Log_Buffer", 0xB_000,
+            paddr=Log_Buffer)
+        sdf.add_mr(storage_log_buffer)
+        cpuSw_dataManager_dataStorage_dataStorage.add_map(Map(
+            storage_log_buffer, Log_Buffer, perms="rw",
+            setvar_vaddr=storage_vmm_prefix + "Guest_Log_Buffer_vaddr"))
+        cpuSw_dataManager_dataStorage_dataStorage_VM_vm.add_map(
+            Map(storage_log_buffer, Log_Buffer, perms="rw"))
+
         clock_manager = MemoryRegion(
             sdf, wifi_vmm_prefix + "Guest_Clock_Manager", 0x2_000,
             paddr=0xFE10_1000)

@@ -40,7 +40,7 @@ def find_log_files(guard_id, time_val):
 
 def main():
      warm_usb()
-     memory_addr = 0x6000B000
+     memory_addr = 0xA000B000
      memory_size = 0xB000
      with open("/dev/mem", "r+b") as f:
           mm = mmap.mmap(f.fileno(), memory_size, offset=memory_addr, flags = mmap.MAP_SHARED | mmap.MAP_POPULATE)
