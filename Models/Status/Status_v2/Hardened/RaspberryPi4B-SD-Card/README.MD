@@ -35,7 +35,7 @@ To load the SD card with the necessary files, one can either
 2. Insert into Raspberry Pi 4B
 3. Power on Raspberry Pi 4B
 
-## Optional: Connecting to UART
+## Connecting to UART
 Once seL4 is booted, seL4 debug output will be redirected to the UART interface on the Raspberry Pi. Perform the following:
 1. Get a USB to UART TTL Cable.
 2. Install applicable drivers to computer and software to read UART (e.g., PuTTY or CoolTerm)

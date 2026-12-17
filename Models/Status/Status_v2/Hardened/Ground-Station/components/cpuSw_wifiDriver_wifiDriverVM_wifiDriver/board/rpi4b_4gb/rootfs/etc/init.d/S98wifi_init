@@ -12,6 +12,7 @@ wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant.conf
 echo "Request IP address"
 udhcpc -i wlan0
 
-echo "Show IP address:"
+echo "Show default route (gateway):"
 ip route
+echo "Show this VM's IP address:"
 ip addr show wlan0

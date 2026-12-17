@@ -33,10 +33,24 @@ To run the ground station perform the following:
      
      b. To verify the ground station with Verus and build the Raspberry Pi 4B image perform the following command:
 
-          `make CONFIG=rpi4b.mk`
+          make CONFIG=rpi4b.mk
 
      To run on the Raspberry Pi 4B, take the `loader.img` that was just built in the `/build` directory and follow the additional instructions in [RaspberryPi4B-SD-Card](../RaspberryPi4B-SD-Card/README.MD) to load the SD Card for the Raspberry Pi 4B.
 
      **NOTE:** If switching between QEMU and the Raspberry Pi 4B, delete the `/build` directory and then run `make clobber`.
 
  **NOTE:** There is an additional option to build the ground station with malware (e.g., qemu-dataStorage-malware.mk, qemu-dataAnalysis-bug.mk, etc.); this is used for testing as described in [Test-Suite](../Test-Suite/README.md). 
+
+1. Send HMD logs or analysis requests to the Ground Station is a little different for both targets: QEMU and the Raspberry Pi 4B.
+
+     a. On Qemu...
+     b. On the Raspberry Pi 4B, the boot output shows both the default route and the Wi-Fi interface address:
+
+     ```sh
+     Show default route (gateway):
+     default via 192.168.40.1 dev wlan0
+     Show this VM's IP address:
+     ... inet 192.168.40.X/24 ... wlan0
+     ```
+
+     Use the address after `inet` on `wlan0` (for example, `192.168.40.X`) to connect to the Ground Station. The `default via` address is the router, not the Raspberry Pi.

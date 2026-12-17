@@ -485,6 +485,11 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
     else:
         assert False
 
+    # Each VMM also maps its guest RAM in its own address space. Keep that
+    # virtual mapping clear of HAMR's queue maps at 0x20000000 and the
+    # guest-physical RAM windows used by the virtual machines.
+    VMM_RAM_VADDR = 0x4_0000_0000
+
     wifi_vmm_prefix = \
         "GroundStation_Impl_Instance_cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_"
 
@@ -666,7 +671,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
              if pd.get('name') ==
              'cpuSw_wifiDriver_wifiDriverVM_wifiDriver'),
             "Wi-Fi VMM protection domain")
-        mapping(wifi_pd, wifi_guest_ram_name).set('vaddr', hex(WIFI_RAM))
+        mapping(wifi_pd, wifi_guest_ram_name).set('vaddr', hex(VMM_RAM_VADDR))
 
         storage_pd = require_one(
             (pd for pd in root.iter('protection_domain')
@@ -708,6 +713,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         if board.name == "rpi4b_4gb":
             ET.SubElement(wifi_pd, 'irq', irq='65', id='2')
             ET.SubElement(wifi_pd, 'irq', irq='66', id='3')
+            ET.SubElement(wifi_pd, 'irq', irq=str(Serial_IRQ), id='4')
 
         for irq in storage_pd.findall('irq'):
             storage_pd.remove(irq)
