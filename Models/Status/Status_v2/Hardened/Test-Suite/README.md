@@ -37,7 +37,7 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
      ```sh
      make RECREATE_USB_IMG=1 CONFIG=qemu.mk qemu
      ```
-2. In another terminal (outside the Docker container from Step 1), create a virtual environment, install the Python dependency, and run the suite from this folder:
+2. In another terminal (outside the Docker container from Step 1), create a virtual environment, install the Python dependency, and run the suite inside this `Test-Suite/` directory:
 
    ```sh
    python3 -m venv .venv && \
@@ -48,9 +48,11 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
    ```sh
    python run_suite.py --qemu
    ```
-  ** NOTE:** The suite automatically waits for the Ground Station to be up and running.
+   **NOTE:** The suite automatically waits for the Ground Station to be up and running.
 
 3. **Follow the prompts** as the test suite script proceeds through tests 1-7.
+
+     **NOTE:** There will be prompts to reset the Ground Station. These resets will **NOT** use the `RECREATE_USB_IMG=1` flag, and tests 6 and 7 will have alternative `CONFIG=...` options.
 
 ## Running the Test Suite on the Raspberry Pi 4B Ground Station
 
