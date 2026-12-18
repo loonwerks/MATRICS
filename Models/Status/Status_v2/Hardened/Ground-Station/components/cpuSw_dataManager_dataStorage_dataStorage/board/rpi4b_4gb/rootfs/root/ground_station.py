@@ -7,6 +7,14 @@ import subprocess
 
 usb_path = Path("/mnt/usb")
 
+def read_filename(mm, offset):
+     data = bytearray()
+     for index in range(offset, offset + 64):
+          value = mm[index]
+          if value == 0:
+               return bytes(data)
+          data.append(value)
+     return None
 def warm_usb():
      """Scan the mounted USB once and read one log before serving requests."""
      try:
@@ -49,9 +57,8 @@ def main():
                while True:
                     ctrl =  ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value
                     if ctrl == 0x01: # write
-                         end_of_filename = mm.find(b"\x00", 0x08)
-                         if end_of_filename != -1 and end_of_filename < 64:
-                              null_terminated_filename = mm[0x08:end_of_filename]
+                         null_terminated_filename = read_filename(mm, 0x08)
+                         if null_terminated_filename is not None:
                               try:
                                    filename = null_terminated_filename.decode('utf-8')
                                    log = mm[0x300:0x1300] #4096 bytes
@@ -63,9 +70,8 @@ def main():
                                    print(f"Exception {e} occurred")
                          ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x00 # set to NOP
                     elif ctrl == 0x02: # read
-                         end_of_request = mm.find(b"\x00", 0x08)
-                         if end_of_request != -1 and end_of_request < 64:
-                              null_terminated_request = mm[0x08:end_of_request]
+                         null_terminated_request = read_filename(mm, 0x08)
+                         if null_terminated_request is not None:
                               try:
                                    request = null_terminated_request.decode('utf-8')
                                    parts = request.split(", ")
