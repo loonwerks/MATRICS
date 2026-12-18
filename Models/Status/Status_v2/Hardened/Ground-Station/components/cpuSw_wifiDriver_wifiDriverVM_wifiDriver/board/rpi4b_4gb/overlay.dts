@@ -18,10 +18,17 @@
         phandle = <0x100>;
     };
 
-    memory@20000000 {
+    memory@60000000 {
         device_type = "memory";
-        // 1GB of guest RAM at GPA 0x20000000
-        reg = <0x00 0x20000000 0x40000000>;
+        // 1GB of guest RAM at GPA 0x60000000
+        reg = <0x00 0x60000000 0x40000000>;
+    };
+
+    reserved-memory {
+        // The base CMA window is below 0x30000000, outside this guest's RAM.
+        linux,cma {
+            status = "disabled";
+        };
     };
 
     cpus {
@@ -48,11 +55,6 @@
     };
 
     soc {
-        /delete-property/ dma-ranges;
-
-        // Guest RAM begins at 0x20000000; retain the existing DMA bus mapping.
-        dma-ranges = <0xd0000000 0x20000000 0x2c000000>;
-
         cprman@7e101000 {
             /delete-property/ firmware;
         };
@@ -130,6 +132,11 @@
 	};
 
     scb {
+        // The SDIO host uses PIO; this DMA controller has no guest consumer.
+        dma@7e007b00 {
+            status = "disabled";
+        };
+
         pcie@7d500000 {
             status = "disabled";
         };
@@ -149,8 +156,8 @@
 
     chosen {
         stdout-path = "serial0:115200n8";
-        linux,initrd-start = <0x00000000 0x5c000000>;
-        linux,initrd-end = <0x00000000 0x5f000000>;
+        linux,initrd-start = <0x00000000 0x9c000000>;
+        linux,initrd-end = <0x00000000 0x9f000000>;
         bootargs = "coherent_pool=1M 8250.nr_uarts=1 snd_bcm2835.enable_headphones=0 cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 nosmp debug earlycon maxcpus=1 loglevel=8 console=ttyS0,115200n8";
      };
 };

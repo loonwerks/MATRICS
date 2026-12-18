@@ -470,8 +470,8 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         TX_Buffer = 0x50_002_000
         Log_Buffer = 0x50_00B_000
     elif board.name == "rpi4b_4gb":
-        WIFI_RAM = 0x2000_0000
-        STORAGE_RAM = 0x6000_0000
+        WIFI_RAM = 0x6000_0000
+        STORAGE_RAM = 0x2000_0000  # Storage guest remains disabled for this test.
         RAM_SIZE = 0x4000_0000
         GIC_VM = 0xFF84_2000  # CPU interface
         GIC_VMM = 0xFF84_6000  # vCPU interface
@@ -711,9 +711,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         ET.SubElement(
             wifi_pd, 'irq', irq=str(Internet_IRQ), id='1')
         if board.name == "rpi4b_4gb":
-            ET.SubElement(wifi_pd, 'irq', irq='65', id='2')
-            ET.SubElement(wifi_pd, 'irq', irq='66', id='3')
-            ET.SubElement(wifi_pd, 'irq', irq=str(Serial_IRQ), id='4')
+            ET.SubElement(wifi_pd, 'irq', irq=str(Serial_IRQ), id='2')
 
         for irq in storage_pd.findall('irq'):
             storage_pd.remove(irq)
