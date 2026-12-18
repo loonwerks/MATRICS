@@ -3,19 +3,8 @@
 echo "Setting Up Data Storage"
 mkdir -p /mnt/usb
 for i in 1 2 3 4 5 6 7 8 9 10; do
-    [ -b /dev/sda ] && break
+    [ -b /dev/sda1 ] && break
     sleep 1
 done
-if [ ! -b /dev/sda ]; then
-    echo "No USB block device appeared; check earlier PCIe/xHCI messages" >&2
-    exit 1
-fi
-# Give the partition table time to appear before choosing the mount device.
-sleep 1
-if [ -b /dev/sda1 ]; then
-    usb_device=/dev/sda1
-else
-    usb_device=/dev/sda
-fi
-mount -t vfat "$usb_device" /mnt/usb || exit 1
+mount -t vfat /dev/sda1 /mnt/usb || exit 1
 python3 /root/ground_station.py
