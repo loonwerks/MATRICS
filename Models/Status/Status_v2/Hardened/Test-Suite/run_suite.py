@@ -73,7 +73,7 @@ if __name__ == "__main__":
                if number == 6:
                     try:
                          input(
-                              "\nIn the QEMU terminal, press Ctrl+A, then X to exit QEMU.\n"
+                              "\nIn the QEMU terminal, press ctrl+a, then x to exit QEMU.\n"
                               "Restart the ground station with: make CONFIG=qemu-dataAnalysis-bug.mk qemu\n"
                               "Then press Enter here to continue: "
                          )

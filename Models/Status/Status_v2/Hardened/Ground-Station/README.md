@@ -41,7 +41,16 @@ To run the ground station perform the following:
 
  **NOTE:** There is an additional option to build the ground station with malware (e.g., qemu-dataStorage-malware.mk, qemu-dataAnalysis-bug.mk, etc.); this is used for testing as described in [Test-Suite](../Test-Suite/README.md). 
 
-1. Send HMD logs or analysis requests to the Ground Station is a little different for both targets: QEMU and the Raspberry Pi 4B.
+3. Wait for the Ground Station to be up and running. The Ground Station should be fully up shortly after observing the following in the terminal window:
+     ```sh
+     Binding to Flask App with Gunicorn
+     [2026-01-01 00:00:34 +0000] [171] [INFO] Starting gunicorn 23.0.0
+     [2026-01-01 00:00:34 +0000] [171] [INFO] Listening at: unix:/root/ground_station.sock (171)
+     [2026-01-01 00:00:34 +0000] [171] [INFO] Using worker: sync
+     [2026-01-01 00:00:34 +0000] [172] [INFO] Booting worker with pid: 172
+     ```
+
+4. Send HMD logs or analysis requests to the Ground Station is a little different for both targets: QEMU and the Raspberry Pi 4B.
 
      a. On Qemu...
      b. On the Raspberry Pi 4B, the boot output shows both the default route and the Wi-Fi interface address:
