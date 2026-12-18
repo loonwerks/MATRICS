@@ -10,6 +10,14 @@
  */
 
 / {
+    wifi_sdio_clock {
+        compatible = "fixed-clock";
+        #clock-cells = <0>;
+        clock-frequency = <200000000>;
+        clock-output-names = "wifi-sdio";
+        phandle = <0x100>;
+    };
+
     memory@20000000 {
         device_type = "memory";
         // 1GB of guest RAM at GPA 0x20000000
@@ -42,10 +50,32 @@
     soc {
         /delete-property/ dma-ranges;
 
-        // Since we start guest RAM at 0x1000_0000 and it goes to 0x5000_0000,
-        // guest RAM would fall outside the VideoCore DMA range of 0x0..0x3C000000.
-        // Thus we need to tell the guest kernel the correct DMA-able memory range.
+        // Guest RAM begins at 0x20000000; retain the existing DMA bus mapping.
         dma-ranges = <0xd0000000 0x20000000 0x2c000000>;
+
+        cprman@7e101000 {
+            /delete-property/ firmware;
+        };
+
+        mailbox@7e00b880 {
+            status = "disabled";
+        };
+
+        firmware {
+            status = "disabled";
+        };
+
+        power {
+            status = "disabled";
+        };
+
+        mailbox@7e00b840 {
+            status = "disabled";
+        };
+
+        gpio@7e200000 {
+            /delete-property/ power-domains;
+        };
 
         dma-controller@7e007000 {
             status = "disabled";
@@ -54,6 +84,7 @@
         mmcnr@7e300000 {
           /delete-property/ dmas;
           /delete-property/ dma-names;
+          clocks = <0x100>;
         };
 
         avs-monitor@7d5d2000 {
@@ -63,6 +94,24 @@
         // bluetooth
         serial@7e201000 {
             status = "disabled";
+        };
+
+        serial@7e215040 {
+            status = "okay";
+        };
+
+        usb@7e980000 {
+            status = "disabled";
+        };
+
+        fb {
+            status = "disabled";
+        };
+
+        nvmem {
+            nvmem_otp { status = "disabled"; };
+            nvmem_cust { status = "disabled"; };
+            nvmem_priv { status = "disabled"; };
         };
 
         watchdog@7e100000 {
