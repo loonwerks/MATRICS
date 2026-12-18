@@ -1,0 +1,195 @@
+/*
+ * Copyright 2026, UNSW
+ *
+ * SPDX-License-Identifier: BSD-2-Clause
+ */
+
+/* Storage-only Pi 4B bring-up. The Wi-Fi guest is disabled, so Storage can
+ * use the lower RAM window for VideoCore mailbox DMA and PCIe USB DMA.
+ */
+
+/ {
+    memory@20000000 {
+        device_type = "memory";
+        // 1 GiB of guest RAM at GPA 0x20000000.
+        reg = <0x00 0x20000000 0x40000000>;
+    };
+
+    reserved-memory {
+        // Keep CMA in RAM reachable by VideoCore (below 0x40000000).
+        linux,cma {
+            alloc-ranges = <0x00 0x20000000 0x20000000>;
+        };
+    };
+
+    cpus {
+        cpu@0 {
+            /delete-property/ enable-method;
+            /delete-property/ cpu-release-addr;
+            enable-method = "psci";
+        };
+        cpu@1 {
+            /delete-property/ enable-method;
+            /delete-property/ cpu-release-addr;
+            enable-method = "psci";
+        };
+        cpu@2 {
+            /delete-property/ enable-method;
+            /delete-property/ cpu-release-addr;
+            enable-method = "psci";
+        };
+        cpu@3 {
+            /delete-property/ enable-method;
+            /delete-property/ cpu-release-addr;
+            enable-method = "psci";
+        };
+    };
+
+    soc {
+        // The clock driver can operate without firmware-backed VPU queries.
+        cprman@7e101000 {
+            /delete-property/ firmware;
+        };
+
+        dma-controller@7e007000 {
+            status = "disabled";
+        };
+
+        // On-board Wi-Fi uses this SDIO controller; storage does not.
+        mmcnr@7e300000 {
+            status = "disabled";
+        };
+
+        // USB-A ports use the PCIe VL805, not the SoC's DWC2 controller.
+        usb@7e980000 {
+            status = "disabled";
+        };
+
+        avs-monitor@7d5d2000 {
+            status = "disabled";
+        };
+
+        // bluetooth
+        serial@7e201000 {
+            status = "disabled";
+        };
+
+        watchdog@7e100000 {
+            status = "disabled";
+        };
+
+        mmc@7e300000 {
+            status = "disabled";
+        };
+
+        // The VL805 may need firmware reloaded after PCIe reset. The Storage
+        // guest owns the firmware mailbox in this Storage-only configuration.
+        mailbox@7e00b880 {
+            status = "okay";
+        };
+
+        firmware {
+            status = "okay";
+        };
+
+        power {
+            status = "disabled";
+        };
+
+        mailbox@7e00b840 {
+            status = "disabled";
+        };
+
+        fb {
+            status = "disabled";
+        };
+
+        gpiomem {
+            status = "disabled";
+        };
+
+        nvmem {
+            status = "disabled";
+        };
+
+        rng@7e104000 {
+            status = "disabled";
+        };
+    };
+
+    emmc2bus {
+		mmc@7e340000 {
+			status = "disabled";
+		};
+	};
+
+    scb {
+        // The Pi 4B's external USB ports are behind this PCIe root complex.
+        pcie@7d500000 {
+            status = "okay";
+            // Restrict the outbound aperture to the 64 MiB passed through
+            // by the dataStorage VMM (the VL805 BAR occupies its first page).
+            ranges = <0x02000000 0x00 0xc0000000
+                      0x06 0x00000000 0x00 0x04000000>;
+
+            pci@0,0 {
+                usb@0,0 {
+                    status = "okay";
+                };
+            };
+        };
+        ethernet@7d580000 {
+		  status = "disabled";
+        };
+
+        // This internal xHCI is unused on the Pi 4B USB-A path.
+        xhci@7e9c0000 {
+            status = "disabled";
+        };
+
+        codec@7eb10000 {
+            status = "disabled";
+        };
+
+        dma@7e007b00 {
+            status = "disabled";
+        };
+    };
+
+    leds {
+        status = "disabled";
+    };
+
+    // SD-card and camera power controls are not part of USB storage.
+    regulator-cam1 {
+        status = "disabled";
+    };
+
+    regulator-sd-io-1v8 {
+        status = "disabled";
+    };
+
+    regulator-sd-vcc {
+        status = "disabled";
+    };
+
+    cam_dummy_reg {
+        status = "disabled";
+    };
+
+	psci {
+		migrate = <0xc4000005>;
+		cpu_on = <0xc4000003>;
+		cpu_off = <0x84000002>;
+		cpu_suspend = <0xc4000001>;
+		method = "smc";
+		compatible = "arm,psci-0.2\0arm,psci";
+	};
+
+    chosen {
+        stdout-path = "serial0:115200n8";
+        linux,initrd-start = <0x00000000 0x5c000000>;
+        linux,initrd-end = <0x00000000 0x5f000000>;
+        bootargs = "coherent_pool=1M 8250.nr_uarts=1 snd_bcm2835.enable_headphones=0 cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 nosmp debug earlycon maxcpus=1 loglevel=8 console=ttyS0,115200n8";
+     };
+};

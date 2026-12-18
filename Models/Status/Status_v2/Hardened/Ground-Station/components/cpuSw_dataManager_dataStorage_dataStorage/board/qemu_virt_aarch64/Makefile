@@ -1,0 +1,1 @@
+include $(TOP_DIR)/components/cpuSw_dataManager_dataStorage_dataStorage/Makefile
