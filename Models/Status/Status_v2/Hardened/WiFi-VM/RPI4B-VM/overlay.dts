@@ -145,6 +145,24 @@
         };
     };
 
+    // These board peripherals are not needed by SDIO Wi-Fi; several depend on
+    // the firmware GPIO provider disabled above.
+    regulator-cam1 {
+        status = "disabled";
+    };
+
+    regulator-sd-vcc {
+        status = "disabled";
+    };
+
+    regulator-sd-io-1v8 {
+        status = "disabled";
+    };
+
+    leds {
+        status = "disabled";
+    };
+
 	psci {
 		migrate = <0xc4000005>;
 		cpu_on = <0xc4000003>;
