@@ -28,19 +28,18 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
      docker compose run --remove-orphans -P ground_station
      ```
 
-     > [!NOTE]
-     >  On Ubuntu, use the following to avoid permission errors with the mounted project directory:
-     >
-     >```sh
-     >docker compose run --remove-orphans -u "1001:$(id -g)" -P ground_station
-     >```
+     **NOTE:** On Ubuntu, use the following to avoid permission errors with the mounted project directory:
+     ```sh
+     docker compose run --remove-orphans -u "1001:$(id -g)" -P ground_station
+     ```
+
    b. Run the Ground Station by running the following command:
      ```sh
      make RECREATE_USB_IMG=1 CONFIG=qemu.mk qemu
      ```
 
-     > [!NOTE]
-     >  If switching between QEMU and the Raspberry Pi 4B, delete the `/build` directory and then run `make clobber`.
+  > [!NOTE]
+  >  If switching between QEMU and the Raspberry Pi 4B, delete the `/build` directory and then run `make clobber`.
 2. In another terminal (outside the Docker container from Step 1), create a virtual environment, install the Python dependency, and run the suite inside this `Test-Suite/` directory by running the following commands:
 
    ```sh
@@ -52,15 +51,15 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
    ```sh
    python run_suite.py --qemu
    ```
-     > [!NOTE]
-     >  The suite automatically waits (for a max of 3 minutes) for the Ground Station to be up and running.
+  > [!NOTE]
+  >  The suite automatically waits (for a max of 3 minutes) for the Ground Station to be up and running.
 
 3. **Follow the prompts** as the test suite script proceeds through tests 1-7.
 
-     > [!NOTE]
-     > There will be prompts to reset the Ground Station. These resets will **NOT** use the `RECREATE_USB_IMG=1` flag, and tests 6 and 7 will have alternative `CONFIG=...` options.
+  > [!NOTE]
+  > There will be prompts to reset the Ground Station. These resets will **NOT** use the `RECREATE_USB_IMG=1` flag, and tests 6 and 7 will have alternative `CONFIG=...` options.
 
-     **Optional:** Tests can be run individually by the following, where N is test 1, 2, 3, 4, 5, 5, 6, or 7. In this case, the Ground Station must already be up and running.
+**Optional:** Tests can be run individually by the following, where N is test 1, 2, 3, 4, 5, 5, 6, or 7. In this case, the Ground Station must already be up and running.
      ```sh
      python run_testN.py --base-url https://localhost:8443
      ```
@@ -85,12 +84,11 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
      docker compose run --remove-orphans -P ground_station
      ```
 
-     > [!NOTE]
-     >  On Ubuntu, use the following to avoid permission errors with the mounted project directory:
-     >
-     >```sh
-     >docker compose run --remove-orphans -u "1001:$(id -g)" -P ground_station
-     >```
+    **NOTE:** On Ubuntu, use the following to avoid permission errors with the mounted project directory:
+     ```sh
+     docker compose run --remove-orphans -u "1001:$(id -g)" -P ground_station
+     ```
+
    b. Run the Ground Station by running the following command:
      ```sh
      make CONFIG=rpi4b.mk
@@ -106,8 +104,8 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
            ... inet 192.168.40.X/24 ... wlan0
            ```
 
-     > [!NOTE]
-     >  If switching between QEMU and the Raspberry Pi 4B, delete the `/build` directory and then run `make clobber`.
+  > [!NOTE]
+  >  If switching between QEMU and the Raspberry Pi 4B, delete the `/build` directory and then run `make clobber`.
 2. In another terminal (outside the Docker container from Step 1), create a virtual environment, install the Python dependency, and run the suite inside this `Test-Suite/` directory by running the following commands, replacing 192.168.40.X with the IP address from Step 1:
 
    ```sh
@@ -119,15 +117,15 @@ This suite tests the [Ground Station](../Ground-Station/README.md) running in QE
    ```sh
    python run_suite.py --rpi4b --ip 192.168.40.X
    ```
-     > [!NOTE]
-     >  The suite automatically waits (for a max of 3 minutes) for the Ground Station to be up and running.
+  > [!NOTE]
+  >  The suite automatically waits (for a max of 3 minutes) for the Ground Station to be up and running.
 
 3. **Follow the prompts** as the test suite script proceeds through tests 1-7.
 
-     > [!NOTE]
-     > There will be prompts to reset the Ground Station and to verify the contents of the USB (optional). Tests 6 and 7 will have alternative `CONFIG=...` options.
+  > [!NOTE]
+  > There will be prompts to reset the Ground Station and to verify the contents of the USB (optional). Tests 6 and 7 will have alternative `CONFIG=...` options.
 
-     **Optional:** Tests can be run individually by the following, where N is test 1, 2, 3, 4, 5, 5, 6, or 7. In this case, the Ground Station must already be up and running.
+**Optional:** Tests can be run individually by the following, where N is test 1, 2, 3, 4, 5, 5, 6, or 7. In this case, the Ground Station must already be up and running.
      ```sh
      python run_testN.py --base-url https://192.168.40.X
      ```
