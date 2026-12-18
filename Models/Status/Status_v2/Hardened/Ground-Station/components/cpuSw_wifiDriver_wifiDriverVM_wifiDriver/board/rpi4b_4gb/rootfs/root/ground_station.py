@@ -45,7 +45,7 @@ def write_rx_buffer(msg):
      return status
 
 def read_tx_buffer(client):
-     memory_addr = 0x50002000
+     memory_addr = 0xA0002000
      memory_size = 0x9000
      status = Status.SUCCESS
      msg = ""
