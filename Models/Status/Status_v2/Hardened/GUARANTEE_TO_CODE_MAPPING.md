@@ -5,7 +5,7 @@ This file maps each guarantee in the model to where the guarantee is implementat
 ## Resolute Guarantees
 
 | Resolute Guarantee # | Model Guarantee | seL4 Configuration |
-|---|---|---|---|
+|---|---|---|
 | R1 | **is_seL4_compliant**<br>"Component cpuSW is seL4 compliant" |  |
 | R1.a | **is_seL4_compliant**<br>"Component cpuSW is only bound to a processor that has the 'seL4' OS property" |  |
 | R1.b | **each_thread_in_separate_process**<br>"Each thread is contained in a separate process" |  |
