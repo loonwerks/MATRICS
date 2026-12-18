@@ -57,13 +57,9 @@ def main():
      warm_usb()
      memory_addr = 0xA000B000
      memory_size = 0xB000
-     first_mapping = True
      while True:
           with open("/dev/mem", "r+b") as f:
                mm = mmap.mmap(f.fileno(), memory_size, offset=memory_addr, flags = mmap.MAP_SHARED | mmap.MAP_POPULATE)
-               if first_mapping:
-                    print("mmap is complete")
-                    first_mapping = False
                try:
                     ptr = ctypes.addressof(ctypes.c_char.from_buffer(mm))
                     ctrl =  ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value

@@ -77,6 +77,7 @@ verus! {
 
           if let Some(hmd_log) = api.get_HMD_log() { // Send HMD to dataStorage
                if let Some(log) = encrypt(hmd_log) {
+                    log_info("Sending HMD log to dataStorage");
                     api.put_encrypted_log(Common::StoredLogFile_Impl {
                          metadata: Common::LogFileMetadata_Impl {
                               guardID: hmd_log.guardID, 
@@ -136,11 +137,13 @@ verus! {
                     api.put_response_log(zero_response);
                     return;
                }
+               log_info("Sending request to dataStorage");
                api.put_storage_request(request_log);
           }
 
           if let Some(mut encrypted_response) = api.get_encrypted_response() { // Send Response to logMonitor
                if let Some(response_log) = decrypt(&mut encrypted_response.payload.logs) {
+                    log_info("Sending response to logMonitor");
                     api.put_response_log(Common::AnalysisResponse_Impl {
                          header: encrypted_response.header,
                          payload: Common::Response_Impl {

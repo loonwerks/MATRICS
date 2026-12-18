@@ -148,9 +148,10 @@ void cpuSw_wifiDriver_wifiDriverVM_wifiDriver_timeTriggered(void) {
                char encoded[32765]; // 24572 of encrypted message is represented in 32764 base64 bytes + null byte
                base64_encode(encrypted_data, Common_Nonce_Impl_DIM_0 + message.payload.ciphertext_len + Common_AuthenticationTag_Impl_DIM_0,encoded);
                
-               char *data = (char *)(GroundStation_Impl_Instance_cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_Guest_TX_Buffer_vaddr + 0x04);
-               int written = sddf_snprintf(data, 0x9000-0x04, "{\"client\": %u, \"body\": \"%s\"}", (uint32_t) message.header.client, encoded);
                static uint32_t tx_words[(0x9000 - 0x04) / sizeof(uint32_t)];
+               int written = sddf_snprintf((char *)tx_words, sizeof(tx_words),
+                                           "{\"client\": %u, \"body\": \"%s\"}",
+                                           (uint32_t) message.header.client, encoded);
                if (written >= 0 && written < 0x9000-0x04){
                     uint32_t *shared_words = (uint32_t *)(GroundStation_Impl_Instance_cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_Guest_TX_Buffer_vaddr + 0x04);
                     copy_words_to_shared(shared_words, tx_words, (size_t)written + 1);
