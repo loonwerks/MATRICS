@@ -44,6 +44,18 @@ def write_rx_buffer(msg):
                mm.close()
      return status
 
+def read_tx_json(ptr, memory_size):
+     data = bytearray()
+     for offset in range(0x04, memory_size, 4):
+          word = ctypes.cast(ptr + offset, ctypes.POINTER(ctypes.c_uint32)).contents.value
+          chunk = word.to_bytes(4, byteorder='little')
+          terminator = chunk.find(b"\x00")
+          if terminator != -1:
+               data.extend(chunk[:terminator])
+               return bytes(data)
+          data.extend(chunk)
+     return None
+
 def read_tx_buffer(client):
      memory_addr = 0xA0002000
      memory_size = 0x9000
@@ -55,9 +67,8 @@ def read_tx_buffer(client):
                ptr = ctypes.addressof(ctypes.c_char.from_buffer(mm))
                flag =  ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value
                if flag != 0x0:
-                    end_of_data = mm.find(b"\x00", 0x04)
-                    if end_of_data != -1 and end_of_data < memory_size:
-                         null_terminated_bytes = mm[0x04:end_of_data]
+                    null_terminated_bytes = read_tx_json(ptr, memory_size)
+                    if null_terminated_bytes is not None:
                          try:
                               data = null_terminated_bytes.decode('utf-8')
                               parsed_data = json.loads(data)

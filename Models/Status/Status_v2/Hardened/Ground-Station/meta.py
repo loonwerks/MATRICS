@@ -512,13 +512,13 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         wifi_rx_buffer, RX_Buffer, perms="rw",
         setvar_vaddr=wifi_vmm_prefix + "Guest_RX_Buffer_vaddr"))
     cpuSw_wifiDriver_wifiDriverVM_wifiDriver.add_map(Map(
-        wifi_tx_buffer, TX_Buffer, perms="rw",
+        wifi_tx_buffer, TX_Buffer, perms="rw", cached=False,
         setvar_vaddr=wifi_vmm_prefix + "Guest_TX_Buffer_vaddr"))
 
     cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_vm.add_map(
         Map(wifi_rx_buffer, RX_Buffer, perms="rw"))
     cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_vm.add_map(
-        Map(wifi_tx_buffer, TX_Buffer, perms="rw"))
+        Map(wifi_tx_buffer, TX_Buffer, perms="rw", cached=False))
     cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_vm.add_map(
         Map(wifi_internet, Internet, perms="rw", cached=False))
 

@@ -37,6 +37,22 @@ static bool is_passthrough_irq_ch(microkit_channel ch);
 static bool parse_message(const char* str, Common_IncomingWifiMessage_Impl *message);
 static void base64_encode(const uint8_t *src, size_t src_len, char *dst);
 
+static void copy_words_to_shared(uint32_t *destination, const void *source, size_t bytes)
+{
+  const uint8_t *input = source;
+  size_t whole_words = bytes / sizeof(uint32_t);
+  for (size_t i = 0; i < whole_words; ++i) {
+    uint32_t word;
+    memcpy(&word, input + i * sizeof(word), sizeof(word));
+    destination[i] = word;
+  }
+  if (bytes % sizeof(uint32_t) != 0) {
+    uint32_t word = 0;
+    memcpy(&word, input + whole_words * sizeof(word), bytes % sizeof(word));
+    destination[whole_words] = word;
+  }
+}
+
 void cpuSw_wifiDriver_wifiDriverVM_wifiDriver_initialize(void) {
   // Initialise the VMM, the VCPU(s), and start the guest
   LOG_VMM("starting \"%s\"\n", microkit_name);
@@ -134,7 +150,10 @@ void cpuSw_wifiDriver_wifiDriverVM_wifiDriver_timeTriggered(void) {
                
                char *data = (char *)(GroundStation_Impl_Instance_cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_Guest_TX_Buffer_vaddr + 0x04);
                int written = sddf_snprintf(data, 0x9000-0x04, "{\"client\": %u, \"body\": \"%s\"}", (uint32_t) message.header.client, encoded);
+               static uint32_t tx_words[(0x9000 - 0x04) / sizeof(uint32_t)];
                if (written >= 0 && written < 0x9000-0x04){
+                    uint32_t *shared_words = (uint32_t *)(GroundStation_Impl_Instance_cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_Guest_TX_Buffer_vaddr + 0x04);
+                    copy_words_to_shared(shared_words, tx_words, (size_t)written + 1);
                     // Set TX full flag
                     *(uint32_t *)GroundStation_Impl_Instance_cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_Guest_TX_Buffer_vaddr = 1;
                };
