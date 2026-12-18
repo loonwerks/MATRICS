@@ -550,10 +550,10 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
             paddr=Log_Buffer)
         sdf.add_mr(storage_log_buffer)
         cpuSw_dataManager_dataStorage_dataStorage.add_map(Map(
-            storage_log_buffer, Log_Buffer, perms="rw",
+            storage_log_buffer, Log_Buffer, perms="rw", cached=False,
             setvar_vaddr=storage_vmm_prefix + "Guest_Log_Buffer_vaddr"))
         cpuSw_dataManager_dataStorage_dataStorage_VM_vm.add_map(
-            Map(storage_log_buffer, Log_Buffer, perms="rw"))
+            Map(storage_log_buffer, Log_Buffer, perms="rw", cached=False))
 
         # BCM2711 PCIe control registers and the outbound window containing
         # the Pi 4B's VL805 USB controller. The window matches the Storage

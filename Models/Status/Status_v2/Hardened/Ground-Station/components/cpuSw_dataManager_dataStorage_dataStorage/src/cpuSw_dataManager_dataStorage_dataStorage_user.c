@@ -117,6 +117,27 @@ static void print_hex(const char *label, const uint8_t *data, size_t length)
     }
 }
 
+// Uncached ARM mappings require naturally aligned accesses. Keep each shared
+// buffer transfer to aligned 32-bit words, including the fixed-size fields.
+static void copy_words_to_shared(uint32_t *destination, const void *source, size_t bytes)
+{
+    const uint8_t *input = source;
+    for (size_t i = 0; i < bytes / sizeof(uint32_t); ++i) {
+        uint32_t word;
+        memcpy(&word, input + i * sizeof(word), sizeof(word));
+        destination[i] = word;
+    }
+}
+
+static void copy_words_from_shared(void *destination, const uint32_t *source, size_t bytes)
+{
+    uint8_t *output = destination;
+    for (size_t i = 0; i < bytes / sizeof(uint32_t); ++i) {
+        uint32_t word = source[i];
+        memcpy(output + i * sizeof(word), &word, sizeof(word));
+    }
+}
+
 void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
      if (get_zeroize()){
           zeroize_cmd = true;
@@ -151,7 +172,7 @@ void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
                     printf("Write failed due to error with filename!");
                }
                char *log_file = (char *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x300);
-               memcpy(log_file, &encrypted_log.encryptedLog, 4096);
+               copy_words_to_shared((uint32_t *)log_file, &encrypted_log.encryptedLog, sizeof(encrypted_log.encryptedLog));
                *(uint32_t *)GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr = 0x01; // Write
           }
      } else if (status == 0x03){ // A successful read has completed
@@ -172,7 +193,9 @@ void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
                     if (response.payload.logs[i].metadata.timestamp > last_request.payload.endTime) {
                          break;
                     }
-                    memcpy(&response.payload.logs[i].encryptedLog, (const void *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x300 + i * 0x1008), 4096);
+                    copy_words_from_shared(&response.payload.logs[i].encryptedLog,
+                         (const uint32_t *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x300 + i * 0x1008),
+                         sizeof(response.payload.logs[i].encryptedLog));
                     response.payload.validLogCount++;
                } else {
                     Common_LogFileMetadata_Impl meta;

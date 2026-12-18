@@ -4,6 +4,7 @@ import mmap
 import ctypes
 import os
 import subprocess
+import time
 
 usb_path = Path("/mnt/usb")
 
