@@ -57,14 +57,86 @@ if __name__ == "__main__":
                parser.error("--ip must be a valid IPv4 address")
           target = "rpi4b"
           base_url = f"https://{address}"
-     if args.ip:
+     elif args.ip:
           parser.error("--ip can only be used with --rpi4b")
 
      results = {}
      if target == "rpi4b":
-          # To-Do
-          print("Raspberry Pi 4B test flow is not implemented yet.", flush=True)
-          sys.exit(2)
+          if not ground_station_ready(base_url):
+               sys.exit(2)
+          for number in TEST_NUMBERS:
+               if number == 6:
+                    try:
+                         input(
+                              "\nRestart the Raspberry Pi 4B with a loader.img compiled with: make CONFIG=rpi4b-dataAnalysis-bug.mk\n"
+                              "Then press Enter here to continue: "
+                         )
+                    except EOFError:
+                         print("\nStopped: bug build confirmation requires interactive input.", file=sys.stderr)
+                         sys.exit(2)
+                    if not ground_station_ready(base_url):
+                         sys.exit(2)
+               elif number == 7:
+                    try:
+                         input(
+                              "\nPower down the Raspberry Pi 4B, insert the USB into a computer,\n"
+                               "and verify all data is encrypted.\n"
+                              "Then press Enter here to continue: "
+                         )
+                    except EOFError:
+                         print("\nStopped: bug build confirmation requires interactive input.", file=sys.stderr)
+                         sys.exit(2)
+                    try:
+                         input(
+                              "\nRestart the Raspberry Pi 4B with a loader.img compiled with: make CONFIG=rpi4b-dataStorage-malware.mk\n"
+                              "Then press Enter here to continue: "
+                         )
+                    except EOFError:
+                         print("\nStopped: malware build confirmation requires interactive input.", file=sys.stderr)
+                         sys.exit(2)
+                    if not ground_station_ready(base_url):
+                         sys.exit(2)
+
+               print(f"\n=== Running Test {number} of {len(TEST_NUMBERS)} ===", flush=True)
+               result = subprocess.run(
+                    [sys.executable, str(TEST_DIR / f"run_test{number}.py"),
+                    "--base-url", base_url],
+                    cwd=REPO_ROOT,
+                    check=False,
+               )
+               results[number] = result.returncode == 0
+               print(f"\nTest {number}: {'PASS' if results[number] else 'FAIL'}", flush=True)
+
+               if number == 3 or number == 4: # Restart the ground station after tests 3 and 4
+                    try:
+                         input(
+                              "\nRestart the Raspberry Pi 4B with a loader.img compiled with: make CONFIG=rpi4b.mk\n"
+                              "Then press Enter here to continue: "
+                         )
+                    except EOFError:
+                         print("\nStopped: restart confirmation requires interactive input.", file=sys.stderr)
+                         sys.exit(2)
+                    if not ground_station_ready(base_url):
+                         sys.exit(2)
+               if number == 7:
+                    try:
+                         input(
+                              "\nPower down the Raspberry Pi 4B, insert the USB into a computer,\n"
+                               "and verify all data is zeroized.\n"
+                              "Then press Enter here to continue: "
+                         )
+                    except EOFError:
+                         print("\nStopped: bug build confirmation requires interactive input.", file=sys.stderr)
+                         sys.exit(2)
+
+          print("\n=== Suite results ===")
+          for number in TEST_NUMBERS:
+               print(f"Test {number}: {'PASS' if results[number] else 'FAIL'}")
+          print(f"Passed {sum(results.values())}/{len(TEST_NUMBERS)} tests.")
+          if all(results.values()):
+               sys.exit(0)
+          else:
+               sys.exit(1)
      elif target == "qemu":
           usb_passed = False
           if not ground_station_ready(base_url):

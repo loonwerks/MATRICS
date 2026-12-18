@@ -1,3 +1,3 @@
-# Application build configuration with the dataAnalysis bug: make CONFIG=qemu-dataAnalysis-bug.mk qemu
+# Application build configuration with the dataAnalysis bug: make CONFIG=qemu-dataAnalysis-bug.mk ...
 include qemu.mk
 export DATA_ANALYSIS_BUG := 1
