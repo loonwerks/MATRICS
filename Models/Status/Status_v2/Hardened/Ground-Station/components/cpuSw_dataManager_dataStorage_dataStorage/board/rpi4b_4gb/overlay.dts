@@ -4,19 +4,18 @@
  * SPDX-License-Identifier: BSD-2-Clause
  */
 
-/* Storage-only Pi 4B bring-up. The Wi-Fi guest is disabled, so Storage can
- * use the lower RAM window for VideoCore mailbox DMA and PCIe USB DMA.
+/* Storage uses the verified lower RAM window for PCIe USB and the firmware
+ * mailbox. Wi-Fi owns the mini-UART and its clock and GPIO.
  */
 
 / {
     memory@20000000 {
         device_type = "memory";
-        // 1 GiB of guest RAM at GPA 0x20000000.
         reg = <0x00 0x20000000 0x40000000>;
     };
 
     reserved-memory {
-        // Keep CMA in RAM reachable by VideoCore (below 0x40000000).
+        // Keep CMA in the lower part of Storage's guest RAM.
         linux,cma {
             alloc-ranges = <0x00 0x20000000 0x20000000>;
         };
@@ -46,9 +45,21 @@
     };
 
     soc {
-        // The clock driver can operate without firmware-backed VPU queries.
+        // Wi-Fi owns the clock manager, GPIO, and mini-UART.
         cprman@7e101000 {
-            /delete-property/ firmware;
+            status = "disabled";
+        };
+
+        gpio@7e200000 {
+            status = "disabled";
+        };
+
+        aux@7e215000 {
+            status = "disabled";
+        };
+
+        serial@7e215040 {
+            status = "disabled";
         };
 
         dma-controller@7e007000 {
@@ -82,14 +93,18 @@
             status = "disabled";
         };
 
-        // The VL805 may need firmware reloaded after PCIe reset. The Storage
-        // guest owns the firmware mailbox in this Storage-only configuration.
+        // The VL805 reset path uses the firmware mailbox.
         mailbox@7e00b880 {
             status = "okay";
         };
 
         firmware {
             status = "okay";
+
+            // The USB reset needs firmware/reset, not the firmware GPIOs.
+            gpio {
+                status = "disabled";
+            };
         };
 
         power {
@@ -187,9 +202,9 @@
 	};
 
     chosen {
-        stdout-path = "serial0:115200n8";
+        /delete-property/ stdout-path;
         linux,initrd-start = <0x00000000 0x5c000000>;
         linux,initrd-end = <0x00000000 0x5f000000>;
-        bootargs = "coherent_pool=1M 8250.nr_uarts=1 snd_bcm2835.enable_headphones=0 cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 nosmp debug earlycon maxcpus=1 loglevel=8 console=ttyS0,115200n8";
+        bootargs = "coherent_pool=1M snd_bcm2835.enable_headphones=0 cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 nosmp debug maxcpus=1 loglevel=8 console=tty0";
      };
 };

@@ -571,10 +571,10 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
                 Map(region, address, perms="rw", cached=False))
 
         clock_manager = MemoryRegion(
-            sdf, storage_vmm_prefix + "Guest_Clock_Manager", 0x2_000,
+            sdf, wifi_vmm_prefix + "Guest_Clock_Manager", 0x2_000,
             paddr=0xFE10_1000)
         gpio = MemoryRegion(
-            sdf, storage_vmm_prefix + "Guest_GPIO", 0x1_000,
+            sdf, wifi_vmm_prefix + "Guest_GPIO", 0x1_000,
             paddr=0xFE20_0000)
         mailbox = MemoryRegion(
             sdf, storage_vmm_prefix + "Guest_Mailbox", 0x2_000,
@@ -718,8 +718,11 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         storage_gic_map.set('mr', shared_gic_name)
         storage_gic_map.set('vaddr', hex(GIC_VM))
         storage_serial_map = mapping(storage_vm, storage_serial_name)
-        storage_serial_map.set('mr', shared_serial_name)
-        storage_serial_map.set('vaddr', hex(Serial))
+        if board.name == "rpi4b_4gb":
+            storage_vm.remove(storage_serial_map)
+        else:
+            storage_serial_map.set('mr', shared_serial_name)
+            storage_serial_map.set('vaddr', hex(Serial))
 
         for irq in wifi_pd.findall('irq'):
             wifi_pd.remove(irq)
@@ -733,25 +736,10 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         if board.name == "qemu_virt_aarch64":
             ET.SubElement(storage_pd, 'irq', irq='36', id='1')
         elif board.name == "rpi4b_4gb":
-            # PCIe INTx A-D, root complex, MSI, UART, and firmware mailbox.
+            # PCIe INTx A-D, root complex, MSI, and firmware mailbox.
             for channel, irq in enumerate(range(175, 181), start=1):
                 ET.SubElement(storage_pd, 'irq', irq=str(irq), id=str(channel))
-            ET.SubElement(storage_pd, 'irq', irq=str(Serial_IRQ), id='7')
-            ET.SubElement(storage_pd, 'irq', irq='65', id='8')
-
-            # Storage-only Pi 4B test: leave the Wi-Fi HAMR component scheduled
-            # without its Linux guest, guest memory, MMIO, or hardware IRQs.
-            wifi_pd.remove(wifi_vm)
-            for irq in list(wifi_pd.findall('irq')):
-                wifi_pd.remove(irq)
-            for guest_map in list(wifi_pd.findall('map')):
-                if guest_map.get('mr', '').startswith(wifi_vmm_prefix):
-                    wifi_pd.remove(guest_map)
-            mapped_names = {m.get('mr') for m in root.iter('map')}
-            for mr in list(root.findall('memory_region')):
-                if (mr.get('name', '').startswith(wifi_vmm_prefix)
-                        and mr.get('name') not in mapped_names):
-                    root.remove(mr)
+            ET.SubElement(storage_pd, 'irq', irq='65', id='7')
 
         ET.indent(root, space='  ')
         return ET.tostring(
