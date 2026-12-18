@@ -471,7 +471,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         Log_Buffer = 0x50_00B_000
     elif board.name == "rpi4b_4gb":
         WIFI_RAM = 0x6000_0000
-        STORAGE_RAM = 0x2000_0000  # Storage guest remains disabled for this test.
+        STORAGE_RAM = 0x2000_0000
         RAM_SIZE = 0x4000_0000
         GIC_VM = 0xFF84_2000  # CPU interface
         GIC_VMM = 0xFF84_6000  # vCPU interface
@@ -555,14 +555,29 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
         cpuSw_dataManager_dataStorage_dataStorage_VM_vm.add_map(
             Map(storage_log_buffer, Log_Buffer, perms="rw"))
 
+        # BCM2711 PCIe control registers and the outbound window containing
+        # the Pi 4B's VL805 USB controller. The window matches the Storage
+        # guest's 64 MiB PCIe ranges property.
+        storage_pcie_regs = MemoryRegion(
+            sdf, storage_vmm_prefix + "Guest_PCIe_Registers", 0xA_000,
+            paddr=0xFD50_0000)
+        storage_pcie_mmio = MemoryRegion(
+            sdf, storage_vmm_prefix + "Guest_PCIe_MMIO", 0x400_0000,
+            paddr=0x6_0000_0000)
+        for region, address in ((storage_pcie_regs, 0xFD50_0000),
+                                (storage_pcie_mmio, 0x6_0000_0000)):
+            sdf.add_mr(region)
+            cpuSw_dataManager_dataStorage_dataStorage_VM_vm.add_map(
+                Map(region, address, perms="rw", cached=False))
+
         clock_manager = MemoryRegion(
-            sdf, wifi_vmm_prefix + "Guest_Clock_Manager", 0x2_000,
+            sdf, storage_vmm_prefix + "Guest_Clock_Manager", 0x2_000,
             paddr=0xFE10_1000)
         gpio = MemoryRegion(
-            sdf, wifi_vmm_prefix + "Guest_GPIO", 0x1_000,
+            sdf, storage_vmm_prefix + "Guest_GPIO", 0x1_000,
             paddr=0xFE20_0000)
         mailbox = MemoryRegion(
-            sdf, wifi_vmm_prefix + "Guest_Mailbox", 0x2_000,
+            sdf, storage_vmm_prefix + "Guest_Mailbox", 0x2_000,
             paddr=0xFE00_B000)
         rng = MemoryRegion(
             sdf, wifi_vmm_prefix + "Guest_Rng", 0x1_000,
@@ -574,7 +589,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
             Map(clock_manager, 0xFE10_1000, perms="rw", cached=False))
         cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_vm.add_map(
             Map(gpio, 0xFE20_0000, perms="rw", cached=False))
-        cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_vm.add_map(
+        cpuSw_dataManager_dataStorage_dataStorage_VM_vm.add_map(
             Map(mailbox, 0xFE00_B000, perms="rw", cached=False))
         cpuSw_wifiDriver_wifiDriverVM_wifiDriver_VM_vm.add_map(
             Map(rng, 0xFE10_4000, perms="rw", cached=False))
@@ -678,7 +693,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
              if pd.get('name') ==
              'cpuSw_dataManager_dataStorage_dataStorage'),
             "data-storage VMM protection domain")
-        mapping(storage_pd, storage_guest_ram_name).set('vaddr', hex(STORAGE_RAM))
+        mapping(storage_pd, storage_guest_ram_name).set('vaddr', hex(VMM_RAM_VADDR))
 
         wifi_vm = require_one(
             (vm for vm in wifi_pd.findall('virtual_machine')
@@ -717,6 +732,26 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
             storage_pd.remove(irq)
         if board.name == "qemu_virt_aarch64":
             ET.SubElement(storage_pd, 'irq', irq='36', id='1')
+        elif board.name == "rpi4b_4gb":
+            # PCIe INTx A-D, root complex, MSI, UART, and firmware mailbox.
+            for channel, irq in enumerate(range(175, 181), start=1):
+                ET.SubElement(storage_pd, 'irq', irq=str(irq), id=str(channel))
+            ET.SubElement(storage_pd, 'irq', irq=str(Serial_IRQ), id='7')
+            ET.SubElement(storage_pd, 'irq', irq='65', id='8')
+
+            # Storage-only Pi 4B test: leave the Wi-Fi HAMR component scheduled
+            # without its Linux guest, guest memory, MMIO, or hardware IRQs.
+            wifi_pd.remove(wifi_vm)
+            for irq in list(wifi_pd.findall('irq')):
+                wifi_pd.remove(irq)
+            for guest_map in list(wifi_pd.findall('map')):
+                if guest_map.get('mr', '').startswith(wifi_vmm_prefix):
+                    wifi_pd.remove(guest_map)
+            mapped_names = {m.get('mr') for m in root.iter('map')}
+            for mr in list(root.findall('memory_region')):
+                if (mr.get('name', '').startswith(wifi_vmm_prefix)
+                        and mr.get('name') not in mapped_names):
+                    root.remove(mr)
 
         ET.indent(root, space='  ')
         return ET.tostring(
