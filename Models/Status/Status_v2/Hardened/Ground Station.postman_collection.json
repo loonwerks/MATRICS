@@ -13,6 +13,7 @@
         {
           "listen": "prerequest",
           "script": {
+            "type": "text/javascript",
             "exec": [
               "function hexToBytes(hex) {",
               "    const bytes = new Uint8Array(hex.length / 2);",
@@ -25,7 +26,8 @@
               "async function encryptMessage() {",
               "    const keyBytes = hexToBytes('a8f0e578e826086d3042a05022a78b26'); // 16 bytes",
               "    const iv = crypto.getRandomValues(new Uint8Array(12)); // 12 bytes for GCM",
-              "    const message = \"Hello World! I think I am encrypted...am i?\";",
+              "    //const message = \"Hello World! I think I am encrypted...am i?\";",
+              "    const message = '{\"timestamp\":1729000000001,\"guardID\":42,\"deviceID\":8,\"hmdPosition\":{\"positionX\":100,\"positionY\":-25,\"positionZ\":350,\"orientationX\":0,\"orientationY\":0,\"orientationZ\":707,\"orientationW\":707},\"targetCount\":1,\"targets\":[{\"targetID\":1234,\"locationX\":500,\"locationY\":-100,\"locationZ\":25,\"assessment\":\"Threat\"}]}'",
               "",
               "    const key = await crypto.subtle.importKey(",
               "        'raw',",
@@ -68,10 +70,7 @@
               "}",
               "",
               "encryptMessage();"
-            ],
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {}
+            ]
           }
         }
       ],
@@ -80,8 +79,7 @@
         "header": [
           {
             "key": "X-Forwarded-For",
-            "value": "192.168.34.5",
-            "type": "text"
+            "value": "192.168.34.5"
           }
         ],
         "body": {
@@ -108,55 +106,41 @@
       "response": []
     },
     {
-      "name": "Request Log",
+      "name": "Request Log QEMU",
       "event": [
         {
-          "listen": "prerequest",
+          "listen": "test",
           "script": {
-            "exec": [
-              "function hexToBytes(hex) {",
-              "    const bytes = new Uint8Array(hex.length / 2);",
-              "    for (let i = 0; i < bytes.length; i++) {",
-              "        bytes[i] = parseInt(hex.substr(i * 2, 2), 16);",
-              "    }",
-              "    return bytes;",
-              "}",
-              "",
-              "async function encryptMessage() {",
-              "    const keyBytes = hexToBytes('a8f0e578e826086d3042a05022a78b26'); // 16 bytes",
-              "    const iv = crypto.getRandomValues(new Uint8Array(12)); // 12 bytes for GCM",
-              "    const message = \"Hello World! I am encrypted.\";",
-              "",
-              "    const key = await crypto.subtle.importKey(",
-              "        'raw',",
-              "        keyBytes,",
-              "        { name: 'AES-GCM' },",
-              "        false,",
-              "        ['encrypt']",
-              "    );",
-              "",
-              "    const encoded = new TextEncoder().encode(message);",
-              "",
-              "    const encryptedBuffer = await crypto.subtle.encrypt(",
-              "        { name: 'AES-GCM', iv },",
-              "        key,",
-              "        encoded",
-              "    );",
-              "",
-              "    // Prepend IV to ciphertext so the server can decrypt it",
-              "    const combined = new Uint8Array(iv.length + encryptedBuffer.byteLength);",
-              "    combined.set(iv, 0);",
-              "    combined.set(new Uint8Array(encryptedBuffer), iv.length);",
-              "",
-              "    const encryptedBase64 = btoa(String.fromCharCode(...combined));",
-              "    pm.environment.set('encryptedMessage', encryptedBase64);",
-              "}",
-              "",
-              "encryptMessage();"
-            ],
             "type": "text/javascript",
-            "packages": {},
-            "requests": {}
+            "exec": [
+              "pm.test(\"Decrypt log response\", function (done) {",
+              "    (async () => {",
+              "        pm.expect(pm.response.code).to.equal(200);",
+              "",
+              "        const keyHex = \"a8f0e578e826086d3042a05022a78b26\";",
+              "        const keyBytes = Uint8Array.from(",
+              "            keyHex.match(/../g), hex => parseInt(hex, 16)",
+              "        );",
+              "        const bytes = Uint8Array.from(",
+              "            atob(pm.response.text().trim()), char => char.charCodeAt(0)",
+              "        );",
+              "",
+              "        if (bytes.length < 28) throw new Error(\"Encrypted response is too short\");",
+              "",
+              "        const key = await crypto.subtle.importKey(",
+              "            \"raw\", keyBytes, { name: \"AES-GCM\" }, false, [\"decrypt\"]",
+              "        );",
+              "        const plaintext = await crypto.subtle.decrypt(",
+              "            { name: \"AES-GCM\", iv: bytes.slice(0, 12), tagLength: 128 },",
+              "            key,",
+              "            bytes.slice(12) // ciphertext followed by tag",
+              "        );",
+              "",
+              "        const response = JSON.parse(new TextDecoder().decode(plaintext));",
+              "        console.log(\"Decrypted log response:\", JSON.stringify(response, null, 2));",
+              "    })().then(() => done(), error => done(error));",
+              "});"
+            ]
           }
         }
       ],
@@ -168,13 +152,12 @@
         "header": [
           {
             "key": "X-Forwarded-For",
-            "value": "192.168.34.5",
-            "type": "text"
+            "value": "192.168.1.101"
           }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{{encryptedMessage}}",
+          "raw": "",
           "options": {
             "raw": {
               "language": "text"
@@ -182,7 +165,7 @@
           }
         },
         "url": {
-          "raw": "https://localhost:8443/request",
+          "raw": "https://localhost:8443/request?startTime=0&analysisType=All_Records&guardID=41",
           "protocol": "https",
           "host": [
             "localhost"
@@ -190,6 +173,30 @@
           "port": "8443",
           "path": [
             "request"
+          ],
+          "query": [
+            {
+              "key": "startTime",
+              "value": "0"
+            },
+            {
+              "key": "analysisType",
+              "value": "All_Records"
+            },
+            {
+              "key": "targetID",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "analysisType",
+              "value": "Target_History",
+              "disabled": true
+            },
+            {
+              "key": "guardID",
+              "value": "41"
+            }
           ]
         }
       },
@@ -201,6 +208,7 @@
         {
           "listen": "prerequest",
           "script": {
+            "type": "text/javascript",
             "exec": [
               "function hexToBytes(hex) {",
               "    const bytes = new Uint8Array(hex.length / 2);",
@@ -213,7 +221,8 @@
               "async function encryptMessage() {",
               "    const keyBytes = hexToBytes('a8f0e578e826086d3042a05022a78b26'); // 16 bytes",
               "    const iv = crypto.getRandomValues(new Uint8Array(12)); // 12 bytes for GCM",
-              "    const message = \"Hello World! I think I am encrypted...am i?!\";",
+              "    //const message = \"Hello World! I think I am encrypted...am i?\";",
+              "    const message = '{\"timestamp\":1729000000001,\"guardID\":89,\"deviceID\":8,\"hmdPosition\":{\"positionX\":100,\"positionY\":-25,\"positionZ\":350,\"orientationX\":0,\"orientationY\":0,\"orientationZ\":708,\"orientationW\":707},\"targetCount\":1,\"targets\":[{\"targetID\":1234,\"locationX\":500,\"locationY\":-100,\"locationZ\":25,\"assessment\":\"Threat\"}]}'",
               "",
               "    const key = await crypto.subtle.importKey(",
               "        'raw',",
@@ -256,10 +265,7 @@
               "}",
               "",
               "encryptMessage();"
-            ],
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {}
+            ]
           }
         }
       ],
@@ -268,8 +274,7 @@
         "header": [
           {
             "key": "X-Forwarded-For",
-            "value": "192.168.34.5",
-            "type": "text"
+            "value": "192.168.34.5"
           }
         ],
         "body": {
@@ -282,16 +287,115 @@
           }
         },
         "url": {
-          "raw": "https://192.168.40.6/hmd",
+          "raw": "https://192.168.40.11/hmd",
           "protocol": "https",
           "host": [
             "192",
             "168",
             "40",
-            "6"
+            "11"
           ],
           "path": [
             "hmd"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Request Log RPI4B",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Decrypt log response\", function (done) {",
+              "    (async () => {",
+              "        pm.expect(pm.response.code).to.equal(200);",
+              "",
+              "        const keyHex = \"a8f0e578e826086d3042a05022a78b26\";",
+              "        const keyBytes = Uint8Array.from(",
+              "            keyHex.match(/../g), hex => parseInt(hex, 16)",
+              "        );",
+              "        const bytes = Uint8Array.from(",
+              "            atob(pm.response.text().trim()), char => char.charCodeAt(0)",
+              "        );",
+              "",
+              "        if (bytes.length < 28) throw new Error(\"Encrypted response is too short\");",
+              "",
+              "        const key = await crypto.subtle.importKey(",
+              "            \"raw\", keyBytes, { name: \"AES-GCM\" }, false, [\"decrypt\"]",
+              "        );",
+              "        const plaintext = await crypto.subtle.decrypt(",
+              "            { name: \"AES-GCM\", iv: bytes.slice(0, 12), tagLength: 128 },",
+              "            key,",
+              "            bytes.slice(12) // ciphertext followed by tag",
+              "        );",
+              "",
+              "        const response = JSON.parse(new TextDecoder().decode(plaintext));",
+              "        console.log(\"Decrypted log response:\", JSON.stringify(response, null, 2));",
+              "    })().then(() => done(), error => done(error));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Forwarded-For",
+            "value": "192.168.1.101"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "text"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://192.168.40.11/request?startTime=0&analysisType=All_Records&guardID=89",
+          "protocol": "https",
+          "host": [
+            "192",
+            "168",
+            "40",
+            "11"
+          ],
+          "path": [
+            "request"
+          ],
+          "query": [
+            {
+              "key": "startTime",
+              "value": "0"
+            },
+            {
+              "key": "analysisType",
+              "value": "All_Records"
+            },
+            {
+              "key": "targetID",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "analysisType",
+              "value": "Target_History",
+              "disabled": true
+            },
+            {
+              "key": "guardID",
+              "value": "89"
+            }
           ]
         }
       },
