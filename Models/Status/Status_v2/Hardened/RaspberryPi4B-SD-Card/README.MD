@@ -35,6 +35,11 @@ To load the SD card with the necessary files, one can either
 2. Insert into Raspberry Pi 4B
 3. Power on Raspberry Pi 4B
 
+## Providing USB Storage
+1. Erase and format a USB 3.0 flash drive as FAT32
+2. Eject USB 3.0 flash drive from computer
+3. Plug USB 3.0 flash drive into USB 3.0 slot in the Raspberry Pi 4B (i.e., blue slot)
+
 ## Connecting to UART
 Once seL4 is booted, seL4 debug output will be redirected to the UART interface on the Raspberry Pi. Perform the following:
 1. Get a USB to UART TTL Cable.

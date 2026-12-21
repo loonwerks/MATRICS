@@ -11,6 +11,17 @@ This is a HAMR-generated system based on the [AADL model](../AADL-Model/).
 | `attestation/` | Attestation scripts and configuration. |
 | `bin/`, `scheduler/`, `types/`, `util/` | Build helpers and shared system code. |
 
+## Dependencies
+
+- Python 3.10 or newer to run the tests.
+- Docker (with Docker Compose) to build and run the Ground Station.
+- For Raspberry Pi 4B Deployment:
+  - Raspberry Pi 4B with 4GB of RAM (with applicable power supply)
+  - SD Card and Reader
+  - USB to UART TTL Cable
+  - USB 3.0 Flash Drive
+  - Local WiFi Network
+
 ## Running the Ground Station
 
 To run the ground station perform the following:
@@ -32,9 +43,11 @@ To run the ground station perform the following:
 
      ** Each subsequent run will use the same USB storage. To generate a fresh, empty USB run the following: `make RECREATE_USB_IMG=1 CONFIG=qemu.mk qemu`
      
-     b. To verify the ground station with Verus and build the Raspberry Pi 4B image perform the following command:
+     b. To verify the ground station with Verus and build the Raspberry Pi 4B image perform the following:
 
-          make CONFIG=rpi4b.mk
+     - Update the cpuSw_wifiDriver_wifiDriverVM_wifiDriver's [rootfs/etc/wpa_supplicant.conf](./components/cpuSw_wifiDriver_wifiDriverVM_wifiDriver/board/rpi4b_4gb/rootfs/etc/wpa_supplicant.conf) to reflect the name and password of your local WiFi network
+
+     - Run `make CONFIG=rpi4b.mk` within the Docker container
 
      To run on the Raspberry Pi 4B, take the `loader.img` that was just built in the `/build` directory and follow the additional instructions in [RaspberryPi4B-SD-Card](../RaspberryPi4B-SD-Card/README.MD) to load the SD Card for the Raspberry Pi 4B.
 

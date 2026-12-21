@@ -9,7 +9,6 @@ edition = "2021"
 data = { path = "../data" }
 linux-raw-sys = { version = "=0.12.1", default-features = false }
 log = "0.4.34"
-GUMBO_PLTL = { path = "../GUMBO_PLTL" }
 MATRICS_Model_Transformations = { path = "../MATRICS_Model_Transformations" }
 
 # -----------------------------------------------------------------------------
