@@ -19,12 +19,10 @@ To run the ground station perform the following:
 
           docker compose run --remove-orphans -P ground_station
 
-     > [!NOTE]
-     >  On Ubuntu, use the following to avoid permission errors with the mounted project directory:
-     >
-     >```sh
-     >docker compose run --remove-orphans -u "1001:$(id -g)" -P ground_station
-     >```
+     **NOTE:** On Ubuntu, use the following to avoid permission errors with the mounted project directory:
+     ```sh
+     docker compose run --remove-orphans -u "1001:$(id -g)" -P ground_station
+     ```
 
 2. There are two build targets for the ground station: QEMU and the Raspberry Pi 4B.
 
@@ -40,8 +38,8 @@ To run the ground station perform the following:
 
      To run on the Raspberry Pi 4B, take the `loader.img` that was just built in the `/build` directory and follow the additional instructions in [RaspberryPi4B-SD-Card](../RaspberryPi4B-SD-Card/README.MD) to load the SD Card for the Raspberry Pi 4B.
 
-     > [!NOTE]
-     >  If switching between QEMU and the Raspberry Pi 4B, delete the `/build` directory and then run `make clobber`.
+> [!NOTE]
+>  If switching between QEMU and the Raspberry Pi 4B, delete the `/build` directory and then run `make clobber`.
 
 > [!NOTE]
 >  There is an additional option to build the ground station with malware (e.g., qemu-dataStorage-malware.mk, qemu-dataAnalysis-bug.mk, etc.); this is used for testing as described in [Test-Suite](../Test-Suite/README.md). 
