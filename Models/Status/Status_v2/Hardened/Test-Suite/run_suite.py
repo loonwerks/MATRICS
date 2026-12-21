@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from verify_usb import verify_all_usb_files_encrypted
+from verify_usb import verify_all_usb_files_encrypted, wait_for_usb_visibility
 
 TEST_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TEST_DIR.parent
@@ -39,6 +39,7 @@ def ground_station_ready(base_url: str) -> bool:
             return False
         time.sleep(1)
 
+
 if __name__ == "__main__":
      target = "qemu"
      base_url = "https://localhost:8443"
@@ -62,6 +63,7 @@ if __name__ == "__main__":
 
      results = {}
      if target == "rpi4b":
+          usb_precheck_result = None
           if not ground_station_ready(base_url):
                sys.exit(2)
           for number in TEST_NUMBERS:
@@ -78,17 +80,34 @@ if __name__ == "__main__":
                          sys.exit(2)
                elif number == 7:
                     try:
-                         input(
-                              "\nPower down the Raspberry Pi 4B, insert the USB into a computer,\n"
-                               "and verify all data is encrypted.\n"
-                              "Then press Enter here to continue: "
-                         )
+                         wait_for_usb_visibility(USB_VISIBILITY_WAIT_SECONDS)
+                         location = input(
+                              "\nPress Enter to continue OR\n"
+                              "power down the Raspberry Pi, plug its USB into this computer, and "
+                              "enter the mounted USB directory to check its contents: "
+                         ).strip()
                     except EOFError:
-                         print("\nStopped: bug build confirmation requires interactive input.", file=sys.stderr)
+                         print("\nStopped: USB check prompt requires interactive input.", file=sys.stderr)
                          sys.exit(2)
+                    if location:
+                         try:
+                              checked_files = verify_all_usb_files_encrypted(
+                                   timeout_seconds=0, visibility_wait_seconds=0,
+                                   usb_mount=Path(location).expanduser(),
+                              )
+                              usb_precheck_result = True
+                              print(f"\nUSB: PASS ({checked_files} encrypted HMD logs checked)")
+                         except (OSError, ValueError) as error:
+                              usb_precheck_result = False
+                              print(f"\nUSB: FAIL ({error})")
+                    else:
+                         print("USB encryption check skipped.")
                     try:
                          input(
-                              "\nRestart the Raspberry Pi 4B with a loader.img compiled with: make CONFIG=rpi4b-dataStorage-malware.mk\n"
+                              "\nIf you moved the USB, eject it from this computer "
+                              "and reconnect it to the Raspberry Pi 4B. "
+                              "Restart with a loader.img compiled with: "
+                              "make CONFIG=rpi4b-dataStorage-malware.mk\n"
                               "Then press Enter here to continue: "
                          )
                     except EOFError:
@@ -104,8 +123,12 @@ if __name__ == "__main__":
                     cwd=REPO_ROOT,
                     check=False,
                )
+               if number == 1 and result.returncode == 2:
+                    sys.exit(2)
                results[number] = result.returncode == 0
                print(f"\nTest {number}: {'PASS' if results[number] else 'FAIL'}", flush=True)
+               if number == 1 and not ground_station_ready(base_url):
+                    sys.exit(2)
 
                if number == 3 or number == 4: # Restart the ground station after tests 3 and 4
                     try:
@@ -132,8 +155,9 @@ if __name__ == "__main__":
           print("\n=== Suite results ===")
           for number in TEST_NUMBERS:
                print(f"Test {number}: {'PASS' if results[number] else 'FAIL'}")
+          print(f"USB content: {('PASS' if usb_precheck_result else 'FAIL') if usb_precheck_result is not None else 'SKIPPED'}")
           print(f"Passed {sum(results.values())}/{len(TEST_NUMBERS)} tests.")
-          if all(results.values()):
+          if all(results.values()) and usb_precheck_result is not False:
                sys.exit(0)
           else:
                sys.exit(1)

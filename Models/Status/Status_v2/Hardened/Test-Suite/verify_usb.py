@@ -1,8 +1,9 @@
-"""Check stored HMD logs by reading the raw FAT32 USB image.
+"""Check stored HMD logs in a FAT32 image or mounted USB directory.
 
-This reader opens usb.img read-only. It needs no mount command and no storage
-decryption key. Its content checks can detect missing, incomplete, or obvious
-plaintext records; only decryption could prove a ciphertext is authentic.
+The QEMU reader opens usb.img read-only. A plugged-in USB is read through its
+mounted directory. No storage decryption key is needed. Content checks can
+detect missing, incomplete, or obvious plaintext records; only decryption
+could prove authenticity.
 """
 
 import csv
@@ -144,6 +145,18 @@ def read_image_files(image_path: Path, wanted: Optional[set[str]] = None) -> dic
         return found
 
 
+def read_usb_files(source: Path, wanted: Optional[set[str]] = None) -> dict[str, bytes]:
+    """Read files from the root of a mounted USB directory."""
+    if not source.is_dir() or not source.is_mount():
+        raise ValueError(f"{source} is not a mounted USB directory")
+    if wanted is None:
+        paths = [path for path in source.iterdir()
+                 if path.is_file() and path.suffix.lower() == ".hmdlog"]
+    else:
+        paths = [source / name for name in wanted if (source / name).is_file()]
+    return {path.name: path.read_bytes() for path in paths}
+
+
 def check_encrypted_file(name: str, data: bytes, plaintext: bytes = b"") -> None:
     """Check record shape and reject recognizable plaintext without a key."""
     # Old guest images wrote four zero bytes after the 4096-byte log frame.
@@ -184,15 +197,18 @@ def wait_for_usb_visibility(seconds: float) -> None:
 
 
 def verify_usb_image(csv_path: Path, timeout_seconds: float = 120,
-                     visibility_wait_seconds: float = 0) -> int:
-    """Wait for filesystem visibility, then check each expected file."""
+                     visibility_wait_seconds: float = 0,
+                     usb_mount: Optional[Path] = None) -> int:
+    """Check expected files in the QEMU image or a mounted USB directory."""
     expected = expected_files(csv_path)
     wait_for_usb_visibility(visibility_wait_seconds)
     deadline = time.monotonic() + timeout_seconds
+    source_name = "usb.img" if usb_mount is None else str(usb_mount)
     valid = 0
     while True:
         try:
-            found = read_image_files(USB_IMG, set(expected))
+            found = (read_image_files(USB_IMG, set(expected)) if usb_mount is None
+                     else read_usb_files(usb_mount, set(expected)))
             missing = set(expected) - set(found)
             invalid = []
             for name, data in found.items():
@@ -208,27 +224,32 @@ def verify_usb_image(csv_path: Path, timeout_seconds: float = 120,
             detail = f"{len(missing)} missing, {len(invalid)} incomplete"
         except ValueError as error:
             problem = str(error)
-            detail = "reading FAT32 image"
+            detail = "reading FAT32 image" if usb_mount is None else "reading mounted USB"
         show_progress("USB", valid, len(expected), detail)
         now = time.monotonic()
         if now >= deadline:
-            raise ValueError(f"usb.img verification failed: {problem}")
+            raise ValueError(f"{source_name} verification failed: {problem}")
         time.sleep(1)
 
 
 def verify_all_usb_files_encrypted(timeout_seconds: float = 120,
-                                   visibility_wait_seconds: float = 60) -> int:
+                                   visibility_wait_seconds: float = 60,
+                                   usb_mount: Optional[Path] = None) -> int:
     """Accept empty files and check nonempty files for encrypted log layout."""
     wait_for_usb_visibility(visibility_wait_seconds)
 
     deadline = time.monotonic() + timeout_seconds
+    source_name = "usb.img" if usb_mount is None else str(usb_mount)
     checked = 0
     total = 1
     while True:
         try:
-            found = read_image_files(USB_IMG)
+            found = (read_image_files(USB_IMG) if usb_mount is None
+                     else read_usb_files(usb_mount))
             if not found:
-                raise ValueError("no regular files found in usb.img")
+                if usb_mount is None:
+                    raise ValueError("no regular files found in usb.img")
+                raise ValueError(f"no HMD log files found in {source_name}")
             total = len(found)
             checked = 0
             show_progress("USB", checked, total, "checking stored files")
@@ -242,7 +263,7 @@ def verify_all_usb_files_encrypted(timeout_seconds: float = 120,
             problem = str(error)
         show_progress("USB", checked, total, "checking stored files")
         if time.monotonic() >= deadline:
-            raise ValueError(f"usb.img encryption check failed: {problem}")
+            raise ValueError(f"{source_name} encryption check failed: {problem}")
         time.sleep(1)
 
 

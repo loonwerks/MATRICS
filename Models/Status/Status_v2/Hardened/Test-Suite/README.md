@@ -1,6 +1,6 @@
 # Test Suite
 
-This suite tests the [Ground Station](../Ground-Station/README.md) running in QEMU.
+This suite tests the [Ground Station](../Ground-Station/README.md) running in QEMU or on a Raspberry Pi 4B.
 
 ## Dependencies
 
