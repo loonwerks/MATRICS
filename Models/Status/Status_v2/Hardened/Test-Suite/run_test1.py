@@ -44,7 +44,7 @@ def main(base_url: str) -> None:
         try:
             location = input(
                 "\nPress Enter to continue OR\n"
-                "power down the Raspberry Pi, plug its USB into this computer, and "
+                "Power down the Raspberry Pi, plug its USB into this computer, and "
                 "enter the mounted USB directory to check its contents: "
             ).strip()
         except EOFError:

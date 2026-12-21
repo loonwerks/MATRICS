@@ -83,7 +83,7 @@ if __name__ == "__main__":
                          wait_for_usb_visibility(USB_VISIBILITY_WAIT_SECONDS)
                          location = input(
                               "\nPress Enter to continue OR\n"
-                              "power down the Raspberry Pi, plug its USB into this computer, and "
+                              "Power down the Raspberry Pi, plug its USB into this computer, and "
                               "enter the mounted USB directory to check its contents: "
                          ).strip()
                     except EOFError:
@@ -133,7 +133,7 @@ if __name__ == "__main__":
                if number == 3 or number == 4: # Restart the ground station after tests 3 and 4
                     try:
                          input(
-                              "\nRestart the Raspberry Pi 4B with a loader.img compiled with: make CONFIG=rpi4b.mk\n"
+                              "\nRestart the Raspberry Pi 4B.\n"
                               "Then press Enter here to continue: "
                          )
                     except EOFError:

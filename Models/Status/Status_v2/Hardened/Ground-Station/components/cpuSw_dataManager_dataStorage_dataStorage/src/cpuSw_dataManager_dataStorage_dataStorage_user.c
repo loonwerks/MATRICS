@@ -183,7 +183,11 @@ void cpuSw_dataManager_dataStorage_dataStorage_timeTriggered(void) {
           response.payload.moreAvailable = false;
           response.payload.nextStartTime = 0;
           
-          char *name = (char *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x08);
+          uint32_t name_words[(0x300 - 0x08) / sizeof(uint32_t)] = {0};
+          copy_words_from_shared(name_words,
+               (const uint32_t *)(GroundStation_Impl_Instance_cpuSw_dataManager_dataStorage_dataStorage_VM_Guest_Log_Buffer_vaddr + 0x08),
+               sizeof(name_words));
+          char *name = (char *)name_words;
           for (int i = 0; i < Common_EncryptedResponseLog_Impl_DIM_0+1 && *name; ++i) {
                if (i < Common_EncryptedResponseLog_Impl_DIM_0) {
                     if (!parse_log_name(name, &response.payload.logs[i].metadata)) {
