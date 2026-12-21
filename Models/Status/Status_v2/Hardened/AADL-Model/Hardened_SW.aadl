@@ -11,7 +11,6 @@ public
 	with MATRICS_Model_Transformations;
 	renames MATRICS_Model_Transformations::all;
 	with Base_Types;
-	with GUMBO_PLTL;
 	
 	-- Processes introduced to isolate threads
 	
