@@ -97,7 +97,7 @@ python run_testN.py --base-url https://localhost:8443
 
    b. Run the Ground Station by performing the following:
    
-     - Update the cpuSw_wifiDriver_wifiDriverVM_wifiDriver's [rootfs/etc/wpa_supplicant.conf](./components/cpuSw_wifiDriver_wifiDriverVM_wifiDriver/board/rpi4b_4gb/rootfs/etc/wpa_supplicant.conf) to reflect the name and password of your local WiFi network
+     - Update the cpuSw_wifiDriver_wifiDriverVM_wifiDriver's [rootfs/etc/wpa_supplicant.conf](../Ground-Station/components/cpuSw_wifiDriver_wifiDriverVM_wifiDriver/board/rpi4b_4gb/rootfs/etc/wpa_supplicant.conf) to reflect the name and password of your local WiFi network
    
      - Run `make CONFIG=rpi4b.mk` within the Docker container
 

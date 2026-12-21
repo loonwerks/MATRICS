@@ -15,12 +15,7 @@ properties, along with AGREE contracts and Resolute claims.
 Status v2 carries forward the v1 checkpoint design of one head-mounted display
 (HMD) and one hardened ground station.
 
-Most of the v2 changes fill in the necessary implementation details the ground station.
-The model now says what each message contains, which process handles Wi-Fi and
-disk access, and how those processes are scheduled. Requests still pass through
-the firewall before analysis, and reports pass through the report monitor before
-transmission. V2 spells out how the ground station stores encrypted logs and how
-one log-monitor alert reaches both the stored data and the response path.
+Most of the v2 changes fill in the necessary implementation details for the ground station. The model now says what each message contains, which process handles Wi-Fi and disk access, and how those processes are scheduled. Requests still pass through the firewall before analysis, and reports pass through the report monitor before transmission. V2 spells out how the ground station stores encrypted logs and how one log monitor alert reaches both the stored data and the response path.
 
 AGREE and Resolute were rerun on the v2 AADL model. The AGREE changes below
 describe how the contracts apply to the new messages and component boundaries.

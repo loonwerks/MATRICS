@@ -165,7 +165,7 @@ if __name__ == "__main__":
                          print(f"\nUSB: FAIL ({error})")
                     try:
                          input(
-                              "\nIn the QEMU terminal, press Ctrl+A, then X to exit QEMU.\n"
+                              "\nIn the QEMU terminal, press ctrl+a, then x to exit QEMU.\n"
                               "Restart the ground station with: make CONFIG=qemu-dataStorage-malware.mk qemu\n"
                               "Then press Enter here to continue: "
                          )
@@ -188,7 +188,7 @@ if __name__ == "__main__":
                if number == 3 or number == 4: # Restart the ground station after tests 3 and 4
                     try:
                          input(
-                              "\nIn the QEMU terminal, press Ctrl+A, then X to exit QEMU.\n"
+                              "\nIn the QEMU terminal, press ctrl+a, then x to exit QEMU.\n"
                               "Restart the ground station with: make CONFIG=qemu.mk qemu\n"
                               "Then press Enter here to continue: "
                          )
