@@ -72,7 +72,6 @@ def main():
                                    if usb_path.is_mount():
                                         with open(usb_path/filename, "wb") as file:
                                              file.write(log)
-                                             print("Wrote HMD log to USB storage")
                               except Exception as e:
                                    print(f"Exception {e} occurred")
                          ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x00 # set to NOP
@@ -99,7 +98,6 @@ def main():
                                              write_shared_bytes(ptr, start, payload)
                                         data = file_names.encode("utf-8")
                                         write_shared_bytes(ptr, 0x08, data)
-                                        print("Read HMD logs from USB storage")
                                         ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x03 # set read complete byte
                                    else:
                                         ctypes.cast(ptr, ctypes.POINTER(ctypes.c_uint32)).contents.value = 0x04 # set read failure byte

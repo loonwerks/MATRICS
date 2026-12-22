@@ -597,6 +597,8 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
     # Custom Schedule (remove btDriver and usbDriver)
     ts_cpuSw_dataManager_dataStorage_dataStorage_MON_small = (channel_cpuSw_dataManager_dataStorage_dataStorage_MON, 2000000, True)
     ts_cpuSw_dataManager_dataManager_dataManager_MON_large = (channel_cpuSw_dataManager_dataManager_dataManager_MON, 10000000, True)
+    if board.name == "rpi4b_4gb": # The dataStorage VM on the Raspberry Pi 4B needs a longer slot
+          ts_cpuSw_dataManager_dataStorage_dataStorage_MON = (channel_cpuSw_dataManager_dataStorage_dataStorage_MON, 400000000, True)
     user_schedule = schedule(
       ts_cpuSw_wifiDriver_wifiDriverVM_wifiDriver_MON,
       ts_cpuSw_wifiDriver_wifiDriver_wifiDriver_MON,
