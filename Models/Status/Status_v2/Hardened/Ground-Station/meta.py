@@ -611,6 +611,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
       ts_cpuSw_dataAnalysis_dataAnalysis_MON,
       ts_cpuSw_encryptor_encryptor_MON,
       ts_cpuSw_reportMonitor_reportMonitor_MON,
+      ts_cpuSw_wifiDriver_wifiDriver_wifiDriver_MON,
     )
 
     sdf.add_pd(timer_driver)

@@ -11,9 +11,9 @@ from send_messages import (
 from verify_usb import verify_usb_zeroized
 
 
-MAX_REQUESTS = 100
+MAX_REQUESTS = 500
 QUIET_EVERY_REQUESTS = 10
-QUIET_SECONDS = 8
+QUIET_SECONDS = 3
 MESSAGES_CSV = Path(__file__).with_name("test7_hmds_logs_and_requests.csv")
 RESPONSE_FILE = Path(__file__).with_name("test7_analysis_responses.json")
 

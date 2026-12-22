@@ -80,7 +80,7 @@ if __name__ == "__main__":
                          sys.exit(2)
                elif number == 7:
                     try:
-                         wait_for_usb_visibility(USB_VISIBILITY_WAIT_SECONDS)
+                         wait_for_usb_visibility(60)
                          location = input(
                               "\nPress Enter to continue OR\n"
                               "Power down the Raspberry Pi, plug its USB into this computer, and "

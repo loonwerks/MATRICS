@@ -135,7 +135,7 @@ def main():
                     print("Couldn't access shared memory!")
                finally:
                     mm.close()
-          time.sleep(0.01)
+          time.sleep(0.001)
 
 if __name__ == "__main__":
     main()

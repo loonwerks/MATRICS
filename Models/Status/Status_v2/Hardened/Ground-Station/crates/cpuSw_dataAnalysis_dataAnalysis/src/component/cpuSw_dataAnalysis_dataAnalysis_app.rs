@@ -9,6 +9,7 @@ verus! {
   pub struct cpuSw_dataAnalysis_dataAnalysis {
     // PLACEHOLDER MARKER STATE VARS
     pub num_requests: i64,
+    pub curr_requesting: bool,
   }
 
   impl cpuSw_dataAnalysis_dataAnalysis {
@@ -17,6 +18,7 @@ verus! {
       Self {
           // PLACEHOLDER MARKER STATE VAR INIT
           num_requests: 0,
+          curr_requesting: false,
       }
     }
 
@@ -28,6 +30,7 @@ verus! {
     {
           if cfg!(feature = "data_analysis_bug") {
                self.num_requests = 0;
+               self.curr_requesting = false;
           }
     }
 
@@ -60,7 +63,10 @@ verus! {
                api.put_request_log(request);
                if cfg!(feature = "data_analysis_bug") {
                     self.num_requests += 1;
+                    self.curr_requesting = true;
                }
+          } else if cfg!(feature = "data_analysis_bug"){
+               self.curr_requesting = false;
           }
 
           if let Some(response) = api.get_response_log() { // Analyze and send report to encryptor
@@ -210,9 +216,11 @@ verus! {
                }
                api.put_analysis_report(report);
           } else if cfg!(feature = "data_analysis_bug"){
-               if (self.num_requests % 10) == 0 && self.num_requests > 0{
+               if (self.num_requests % 10) == 0 && self.num_requests > 0 && !self.curr_requesting{
                     // After 10 requests, provide an empty response to ensure that the ground station is receiving some response
                     api.put_analysis_report(Common::AnalysisResponse_Impl::default());
+                    self.num_requests += 1;
+                    log_info("Forwarding empty response (with no response on input port)");
                }
           }
     }
